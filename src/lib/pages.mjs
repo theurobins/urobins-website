@@ -4,8 +4,10 @@
 import { getCollection } from 'astro:content';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SITE, HOME, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG } from '../../content/site.mjs';
+import { SITE, HOME, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG, TEAM, ENGAGEMENT, SERVICES_PAGE, SOLUTIONS_PAGE, ESTIMATE_PAGE, LEGAL } from '../../content/site.mjs';
 import { WORK } from '../../content/work.mjs';
+import { SOLUTIONS } from '../../content/solutions.mjs';
+import { TYPES, SCOPES, ADDONS, USD_RATE } from '../../content/estimate.mjs';
 import { lastmod } from './lastmod.mjs';
 
 // newest first
@@ -14,20 +16,35 @@ export async function getPosts() {
   return posts.sort((a, b) => b.data.published - a.data.published || a.id.localeCompare(b.id));
 }
 
+// the three high-intent guides the home page features ("Notes from the build"), then the newest posts
+// fill any gap if one is renamed or removed
+export const HOME_GUIDES = ['custom-crm-vs-zoho-vs-hubspot', 'website-cost-india', 'how-long-does-it-take-to-build-an-app'];
+export const homeGuides = (posts) => [...HOME_GUIDES.map((id) => posts.find((p) => p.id === id)).filter(Boolean), ...posts.filter((p) => !HOME_GUIDES.includes(p.id))].slice(0, 3);
+
 // the home page's copy lives in its own markup as well as in content/site.mjs
 const homeSource = () => readFileSync(join(process.cwd(), 'src', 'pages', 'index.astro'), 'utf8');
 
 export async function pages() {
   const posts = await getPosts();
+  // what a page lists from elsewhere (a service page's case studies and guides) is part of its inputs,
+  // so adding a related post moves that page's date too
+  const cards = (list) => list.map((x) => (x.data ? [x.id, x.data.heading] : [x.slug, x.name]));
+  const related = (slugs) => [...WORK.filter((w) => w.related.some((r) => slugs.includes(r))), ...posts.filter((p) => p.data.related.some((r) => slugs.includes(r)))];
   const list = [
-    ['/', [SITE, HOME, homeSource()]],
-    ...SERVICES.map((s) => [`/${s.slug}/`, [s]]),
-    ['/about/', [ABOUT, SITE.founder, SITE.offices, SITE.commitments, HOME.process]],
+    ['/', [SITE, HOME, TEAM, homeSource(), cards(WORK), cards(homeGuides(posts)), SOLUTIONS.map((s) => [s.slug, s.short])]],
+    ['/services/', [SERVICES_PAGE, ENGAGEMENT, SERVICES.map((s) => [s.slug, s.name, s.blurb]), SOLUTIONS.map((s) => [s.slug, s.name])]],
+    ...SERVICES.map((s) => [`/${s.slug}/`, [s, SITE.booking, cards(related([s.slug]))]]),
+    ['/solutions/', [SOLUTIONS_PAGE, SOLUTIONS.map((s) => [s.slug, s.name, s.description])]],
+    ...SOLUTIONS.map((s) => [`/solutions/${s.slug}/`, [s, cards(related(s.services))]]),
+    ['/estimate/', [ESTIMATE_PAGE, TYPES, SCOPES, ADDONS, USD_RATE, SITE.booking]],
+    ['/about/', [ABOUT, TEAM, SITE.founder, SITE.offices, SITE.commitments, HOME.process, SITE.social]],
     ['/portfolio/', [PORTFOLIO, WORK.map((w) => [w.slug, w.name, w.kind, w.industry, w.summary])]],
     ...WORK.map((w) => [`/portfolio/${w.slug}/`, [w]]),
     ['/blog/', [BLOG, posts.map((p) => [p.id, p.data.heading, p.data.description, p.data.published])]],
     ...posts.map((p) => [`/blog/${p.id}/`, [p.data, p.body]]),
-    ['/contact/', [CONTACT, SITE.email, SITE.support, SITE.phone, SITE.offices, SITE.social]],
+    ['/contact/', [CONTACT, ENGAGEMENT, SITE.email, SITE.support, SITE.phone, SITE.offices, SITE.social, SITE.booking]],
+    ['/privacy-policy/', [LEGAL.privacy]],
+    ['/terms/', [LEGAL.terms]],
   ];
   return list.map(([path, inputs]) => ({ path, lastmod: lastmod(path, inputs) }));
 }

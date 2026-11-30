@@ -1,0 +1,208 @@
+---
+// /solutions/<slug>/: one page per product type in content/solutions.mjs. The problem, what matters in
+// India, core modules, a 45-day MVP plan, the stack, real related work, guides, FAQ and CTAs
+import { SERVICES } from '../../../../content/site.mjs';
+import { WORK } from '../../../../content/work.mjs';
+import { SOLUTIONS } from '../../../../content/solutions.mjs';
+import PageShell from '../../../components/PageShell.astro';
+import Glass from '../../../components/Glass.astro';
+import Arrow from '../../../components/Arrow.astro';
+import WorkCard from '../../../components/WorkCard.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { pad, lines, text, booking, postsFor } from '../../../lib/text.mjs';
+import { solutionLd } from '../../../lib/schema.mjs';
+import { lastmodOf, getPosts } from '../../../lib/pages.mjs';
+
+export function getStaticPaths() {
+  return SOLUTIONS.map((x) => ({ params: { slug: x.slug }, props: { x } }));
+}
+
+const { x } = Astro.props;
+const work = x.work.map((k: string) => WORK.find((w) => w.slug === k)).filter(Boolean);
+const services = x.services.map((k: string) => SERVICES.find((s) => s.slug === k)).filter(Boolean);
+const guides = postsFor(await getPosts(), x.services).slice(0, 3);
+const others = SOLUTIONS.filter((o) => o.slug !== x.slug);
+const waText = `Hi Urobins, I'd like to discuss building ${x.name.toLowerCase()}.`;
+const head = {
+  title: x.title,
+  description: x.description,
+  path: `/solutions/${x.slug}/`,
+  ogImage: `/assets/og/solution-${x.slug}.jpg`,
+  ogAlt: `Urobins: ${text(x.h1Html.join(' '))}`,
+  jsonld: solutionLd(x, await lastmodOf(`/solutions/${x.slug}/`)),
+};
+---
+<PageShell head={head} bodyClass="page" waText={waText} footer={{ ctaHtml: ['Planning something', '<em>like this?</em>'], waText, current: '/solutions/' }}>
+
+    <section class="page-hero" aria-labelledby="page-title">
+      <Glass />
+      <div class="page-hero__in">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li><a href="/solutions/">Solutions</a></li>
+            <li aria-current="page">{x.name}</li>
+          </ol>
+        </nav>
+        <p class="eyebrow page-hero__eyebrow">{x.eyebrow}</p>
+        <h1 class="page-hero__title" id="page-title" set:html={lines(x.h1Html)} />
+        <div class="page-hero__foot">
+          <p class="page-hero__lede">{x.lede}</p>
+          <div class="page-hero__actions">
+            <a class="pill pill--brand pill--lg" href="/estimate/" data-track="cta_click" data-track-label={`solution_${x.slug}_estimate`}>Estimate this project <Arrow /></a>
+            <a class="pill pill--glass pill--lg" href={booking()} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label={`solution_${x.slug}_book`}>Book a free 15-min call</a>
+          </div>
+        </div>
+        <ul class="page-hero__chips">
+          <li>MVP in about 45 days</li>
+          {services.slice(0, 3).map((s: any) => <li>{s.name}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="sp-sec why" aria-labelledby="problem-title">
+      <div class="why__head" data-rv>
+        <p class="eyebrow">The problem</p>
+        <h2 class="section__title" id="problem-title" set:html={lines(['What usually', '<em>goes wrong</em>'])} />
+      </div>
+      <div class="prose prose--lead" data-rv>
+        {x.problem.map((p: string) => <p>{p}</p>)}
+      </div>
+    </section>
+
+    <section class="sp-sec why" aria-labelledby="india-title">
+      <div class="why__head" data-rv>
+        <p class="eyebrow">Built for India</p>
+        <h2 class="section__title" id="india-title" set:html={lines(['What matters', '<em>in this market</em>'])} />
+      </div>
+      <ol class="why__list">
+        {x.india.map(([t, d]: string[], i: number) => (
+          <li data-rv>
+            <span class="why__num" aria-hidden="true">{pad(i + 1)}</span>
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="modules-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">Core modules</p>
+        <h2 class="section__title" id="modules-title" set:html={lines(['What we', '<em>would build</em>'])} />
+        <p class="section__lede">The usual building blocks. The first version takes only the ones your launch needs; the rest follow in two-week releases.</p>
+      </div>
+      <ul class="svc-grid">
+        {x.modules.map(([t, d]: string[], i: number) => (
+          <li class="svc" data-rv style={`--i:${i % 3}`}>
+            <span class="svc__num" aria-hidden="true">{pad(i + 1)}</span>
+            <h3 class="svc__title">{t}</h3>
+            <p class="svc__text">{d}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="plan-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">A 45-day MVP plan</p>
+        <h2 class="section__title" id="plan-title" set:html={lines(['Three releases,', '<em>one launch date</em>'])} />
+        <p class="section__lede">A realistic plan for a focused first version. Your plan is written down in this shape, with your scope, before we start.</p>
+      </div>
+      <ol class="plan">
+        {x.milestones.map(([d, t, m]: string[], i: number) => (
+          <li class="plan__step" data-rv style={`--i:${i}`}>
+            <p class="plan__days">{d}</p>
+            <h3 class="plan__title">{t}</h3>
+            <p class="plan__text">{m}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="stack" data-rv>
+        <h2 class="eyebrow">Recommended stack</h2>
+        <ul class="stack__list">
+          {x.stack.map((t: string) => <li>{t}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    {work.length > 0 && (
+      <section class="sp-sec" aria-labelledby="work-title">
+        <div class="section__head" data-rv>
+          <p class="eyebrow">Related work</p>
+          <h2 class="section__title" id="work-title" set:html={lines(['Live, online,', '<em>and real</em>'])} />
+          <p class="section__lede">Projects of ours in this space, live today. <a href="/portfolio/">View all case studies</a>.</p>
+        </div>
+        <ul class="work-grid">
+          {work.map((w: any, i: number) => <WorkCard w={w} i={i} level={3} />)}
+        </ul>
+      </section>
+    )}
+
+    <section class="sp-sec qa" id="faq" aria-labelledby="faq-title">
+      <div class="qa__head" data-rv>
+        <p class="eyebrow">FAQ</p>
+        <h2 class="section__title" id="faq-title" set:html={lines(['Questions,', '<em>answered</em>'])} />
+        <p class="section__lede">Something else on your mind? <a href="/contact/">Send us a brief</a>; we reply within one business day.</p>
+      </div>
+      <div class="faq qa__list" data-rv>
+        {x.faqs.map(([q, a]: string[]) => (
+          <details>
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-label="Next steps">
+      <div class="playbook" data-rv>
+        <p class="eyebrow">Next step</p>
+        <p class="playbook__text">See what a project like this might take: get an illustrative timeline and budget range in four steps, or talk it through with the founder.</p>
+        <div class="playbook__actions">
+          <a class="pill pill--brand" href="/estimate/" data-track="cta_click" data-track-label={`solution_${x.slug}_estimate_bottom`}>Estimate this project <Arrow /></a>
+          <a class="pill pill--glass" href="/contact/" data-track="cta_click" data-track-label={`solution_${x.slug}_contact`}>Send a brief</a>
+        </div>
+      </div>
+    </section>
+
+    {guides.length > 0 && (
+      <section class="sp-sec" aria-labelledby="guides-title">
+        <div class="blog-all__head">
+          <h2 class="eyebrow" id="guides-title">Related guides</h2>
+          <a class="blog-all__link" href="/blog/">Read all guides <Arrow /></a>
+        </div>
+        <ul class="pgrid">
+          {guides.map((p: any) => <PostCard p={p} level={3} />)}
+        </ul>
+      </section>
+    )}
+
+    <section class="sp-sec" aria-labelledby="related-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">Related services</p>
+        <h2 class="section__title" id="related-title" set:html={lines(['The services', '<em>behind it</em>'])} />
+      </div>
+      <ul class="rel">
+        {services.map((o: any, i: number) => (
+          <li data-rv>
+            <a class="rel__item" href={`/${o.slug}/`}>
+              <span class="rel__num" aria-hidden="true">{pad(i + 1)}</span>
+              <span class="rel__name">{o.name}</span>
+              <span class="rel__blurb">{o.blurb}</span>
+              <Arrow />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <nav class="sol-more" aria-label="Other solutions">
+        <p class="eyebrow">Other products we build</p>
+        <ul>
+          {others.map((o) => <li><a href={`/solutions/${o.slug}/`}>{o.name}</a></li>)}
+        </ul>
+      </nav>
+    </section>
+
+</PageShell>

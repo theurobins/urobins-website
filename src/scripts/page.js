@@ -1,16 +1,17 @@
-// Service pages and the 404 page (loaded by PageShell.astro): the nav, the floating call button, entrance
-// reveals, the footer marquee and the WebMCP tools. No GSAP or Lenis here; these pages scroll natively
-// and stay light.
+// Every inner page and the 404 page (loaded by PageShell.astro): the nav, the floating call button,
+// entrance reveals, the footer marquee, the contact form, analytics and the WebMCP tools. No GSAP or
+// Lenis here; these pages scroll natively and stay light.
 import { PHONE, isPhone } from './breakpoints.js';
 import { registerAgentTools } from './agent-tools.js';
-import { initGuard } from './guard.js';
+import { initAnalytics } from './analytics.js';
+import { initInquiry } from './inquiry.js';
 
 const root = document.documentElement;
 root.classList.add('js');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // tools for AI agents in the browser (WebMCP), where the browser supports them
 registerAgentTools();
-initGuard();
+initAnalytics();
 
 // ---------- nav ----------
 // on phones the menu is a full-screen sheet, as on the home page: focus moves into it, the page and the
@@ -74,24 +75,9 @@ if (contact) {
   new IntersectionObserver(([e]) => contact.classList.toggle('is-live', e.isIntersecting)).observe(contact);
 }
 
-// ---------- contact page: draft an inquiry ----------
-// the form only writes a message: it opens WhatsApp or the visitor's email app with it filled in, and the
-// visitor sends it from there. Without JavaScript the form still opens WhatsApp with the project text
+// ---------- contact page: the inquiry form (inquiry.js) ----------
 const inquiry = document.getElementById('inquiry');
-if (inquiry) {
-  inquiry.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = new FormData(inquiry);
-    const v = (k) => String(f.get(k) || '').trim();
-    const who = v('company') ? `${v('name')} from ${v('company')}` : v('name');
-    const body = `Hi Urobins, I'm ${who}. I'd like help with: ${v('service')}.\n\n${v('text')}`;
-    const url = e.submitter && e.submitter.value === 'email'
-      ? `mailto:${inquiry.dataset.email}?subject=${encodeURIComponent(`Project inquiry: ${v('service')}`)}&body=${encodeURIComponent(body)}`
-      : `${inquiry.dataset.wa}?text=${encodeURIComponent(body)}`;
-    if (url.startsWith('mailto:')) window.location.href = url;
-    else window.open(url, '_blank', 'noopener');
-  });
-}
+if (inquiry) initInquiry(inquiry);
 
 // ---------- blog: filter the guides by topic ----------
 // the chips show one category's cards (or all); the choice is kept in the URL (#topic=…) so it can be

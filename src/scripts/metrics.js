@@ -1,6 +1,10 @@
 // Impact: a bento of metric cards. The cards rise into place as the section scrolls into view,
 // every number counts up on a near-linear climb with a soft landing, the uptime card's stripes
 // grow in a staggered wave, and the tag icons run small CSS loops only while the section is on screen.
+// The numbers in the HTML are the real commitments (45 days, 99.9%, 2 weeks, 24h, 100%) and stay in
+// the DOM untouched until the section actually scrolls into view: only then does a counter drop to 0
+// and climb back, while its card is still invisible. Crawlers, link previews and anyone who never
+// reaches the section always read the real figures, never "0 days".
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { isPhone } from './breakpoints.js';
@@ -88,12 +92,13 @@ export function initMetrics({ reduced }) {
   if (mobile) {
     // phones: each row arrives on its own as it scrolls in, its hairline drawing in above it
     gsap.set(cards, { opacity: 0, y: 28 });
-    counts.forEach((c) => setCount(c, 0));
     cards.forEach((card) => {
       const own = counts.filter((c) => card.contains(c.el));
       ScrollTrigger.create({
         trigger: card, start: 'top 90%', once: true,
         onEnter: () => {
+          // the card is still at opacity 0 here, so the drop to 0 is never seen
+          own.forEach((c) => setCount(c, 0));
           card.classList.add('is-in');
           const tl = gsap.timeline();
           tl.to(card, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', clearProps: 'transform' }, 0);
@@ -109,11 +114,12 @@ export function initMetrics({ reduced }) {
   }
 
   gsap.set(cards, { opacity: 0, y: 48 });
-  counts.forEach((c) => setCount(c, 0));
   let played = false;
   const play = () => {
     if (played) return;
     played = true;
+    // the cards are still at opacity 0 here, so the drop to 0 is never seen
+    counts.forEach((c) => setCount(c, 0));
     // .is-in only draws the phone rows' hairlines: set here too, so a window narrowed to phone
     // width after the cards played still shows them
     cards.forEach((card) => card.classList.add('is-in'));

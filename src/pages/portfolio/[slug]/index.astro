@@ -1,12 +1,14 @@
 ---
-// /portfolio/<slug>/: one case study per entry in content/work.mjs
+// /portfolio/<slug>/: one case study per entry in content/work.mjs. Results and a client quote show
+// only when the entry has client-confirmed `outcome` / `quote` fields
 import { SERVICES } from '../../../../content/site.mjs';
 import { WORK } from '../../../../content/work.mjs';
+import { SOLUTIONS } from '../../../../content/solutions.mjs';
 import PageShell from '../../../components/PageShell.astro';
 import Glass from '../../../components/Glass.astro';
 import Arrow from '../../../components/Arrow.astro';
 import WorkCard from '../../../components/WorkCard.astro';
-import { wa, pad, lines, text } from '../../../lib/text.mjs';
+import { pad, lines, text, booking } from '../../../lib/text.mjs';
 import { workLd } from '../../../lib/schema.mjs';
 import { lastmodOf } from '../../../lib/pages.mjs';
 
@@ -20,6 +22,8 @@ const big = shots[`../../../assets/work/${w.shot}.webp`];
 const sm = shots[`../../../assets/work/${w.shot}-sm.webp`];
 const host = new URL(w.url).hostname.replace(/^www\./, '');
 const related = w.related.map((k: string) => SERVICES.find((s) => s.slug === k));
+// the solution pages this project is the live example for
+const playbooks = SOLUTIONS.filter((x) => x.work.includes(w.slug));
 // the next projects in the list, wrapping round
 const at = WORK.indexOf(w);
 const more = [1, 2].map((d) => WORK[(at + d) % WORK.length]);
@@ -50,7 +54,7 @@ const head = {
         <div class="page-hero__foot">
           <p class="page-hero__lede">{w.lede}</p>
           <div class="page-hero__actions">
-            <a class="pill pill--brand pill--lg" href={wa(waText)} target="_blank" rel="noopener">Start a similar project <Arrow /></a>
+            <a class="pill pill--brand pill--lg" href="/contact/" data-track="cta_click" data-track-label={`case_${w.slug}_start`}>Start a similar project <Arrow /></a>
             <a class="pill pill--glass pill--lg" href={w.url} target="_blank" rel="noopener">Visit {host}</a>
           </div>
         </div>
@@ -102,6 +106,38 @@ const head = {
         </ul>
       </div>
     </section>
+
+    {w.outcome && w.outcome.length > 0 && (
+      <section class="sp-sec" aria-labelledby="outcome-title">
+        <div class="section__head" data-rv>
+          <p class="eyebrow">Results</p>
+          <h2 class="section__title" id="outcome-title" set:html={lines(['What it', '<em>changed</em>'])} />
+          <p class="section__lede">Figures confirmed by the client.</p>
+        </div>
+        <ul class="outcome">
+          {w.outcome.map((o: string) => <li data-rv>{o}</li>)}
+        </ul>
+      </section>
+    )}
+
+    {w.quote && (
+      <section class="sp-sec" aria-label={`What ${w.client} says`}>
+        <figure class="quote" data-rv>
+          <blockquote><p>{w.quote.text}</p></blockquote>
+          <figcaption><strong>{w.quote.author}</strong>, {w.quote.role}</figcaption>
+        </figure>
+      </section>
+    )}
+
+    {playbooks.length > 0 && (
+      <section class="sp-sec" aria-label="Build something similar">
+        <div class="playbook" data-rv>
+          <p class="eyebrow">Build something similar</p>
+          {playbooks.map((x) => <p class="playbook__text">How we plan and build <a href={`/solutions/${x.slug}/`}>{x.name.toLowerCase()}</a>: the core modules, a 45-day MVP plan and the stack.</p>)}
+          <a class="pill pill--glass" href={booking()} target="_blank" rel="noopener" data-track="discovery_call_click">Book a free 15-min call <Arrow /></a>
+        </div>
+      </section>
+    )}
 
     <section class="sp-sec" aria-labelledby="related-title">
       <div class="section__head" data-rv>

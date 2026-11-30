@@ -1,0 +1,37 @@
+---
+// The engagement models (first sprint, 45-day MVP, dedicated pod) and the guarantees every engagement
+// comes with (mutual NDA, code and cloud ownership, 24h response, in-house only). Copy: ENGAGEMENT in
+// content/site.mjs. Used on /contact/, /services/, /estimate/ and the MVP service page
+import { ENGAGEMENT } from '../../content/site.mjs';
+import { lines, pad } from '../lib/text.mjs';
+
+interface Props { id?: string; level?: 2 | 3 }
+const { id = 'engage' } = Astro.props;
+---
+<section class="sp-sec engage" aria-labelledby={`${id}-title`}>
+  <div class="section__head" data-rv>
+    <p class="eyebrow">Engagement models</p>
+    <h2 class="section__title" id={`${id}-title`} set:html={lines(ENGAGEMENT.titleHtml)} />
+    <p class="section__lede">{ENGAGEMENT.lede}</p>
+  </div>
+  <ul class="engage__grid">
+    {ENGAGEMENT.models.map((m, i) => (
+      <li class="engage__card" data-rv style={`--i:${i}`}>
+        <p class="engage__time"><span aria-hidden="true">{pad(i + 1)}</span>{m.time}</p>
+        <h3 class="engage__name">{m.name}</h3>
+        <p class="engage__text">{m.text}</p>
+        <ul class="engage__points">
+          {m.points.map((p) => <li>{p}</li>)}
+        </ul>
+      </li>
+    ))}
+  </ul>
+  <ul class="trust" aria-label="Included in every engagement" data-rv>
+    {ENGAGEMENT.trust.map(([t, d]) => (
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+        <div><strong>{t}</strong><span>{d}</span></div>
+      </li>
+    ))}
+  </ul>
+</section>

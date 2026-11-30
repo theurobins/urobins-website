@@ -1,12 +1,12 @@
 ---
 // /about/: the company, its founder, principles and where the team works. Copy: ABOUT in content/site.mjs
-import { SITE, HOME, SERVICES, ABOUT } from '../../../content/site.mjs';
+import { SITE, HOME, SERVICES, ABOUT, TEAM } from '../../../content/site.mjs';
 import { WORK } from '../../../content/work.mjs';
 import PageShell from '../../components/PageShell.astro';
 import Glass from '../../components/Glass.astro';
 import Arrow from '../../components/Arrow.astro';
 import WorkCard from '../../components/WorkCard.astro';
-import { wa, pad, lines, text, officeLine } from '../../lib/text.mjs';
+import { pad, lines, text, officeLine, booking } from '../../lib/text.mjs';
 import { aboutLd } from '../../lib/schema.mjs';
 import { lastmodOf } from '../../lib/pages.mjs';
 // the founder's portrait from the home page's team section (same file, same duotone)
@@ -38,7 +38,7 @@ const n = HOME.process.length;
         <div class="page-hero__foot">
           <p class="page-hero__lede">{ABOUT.lede}</p>
           <div class="page-hero__actions">
-            <a class="pill pill--brand pill--lg" href={wa(ABOUT.whatsappText)} target="_blank" rel="noopener">Talk to us <Arrow /></a>
+            <a class="pill pill--brand pill--lg" href={booking()} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label="about_hero_book">Book a free 15-min call <Arrow /></a>
             <a class="pill pill--glass pill--lg" href="/portfolio/">See our work</a>
           </div>
         </div>
@@ -69,8 +69,31 @@ const n = HOME.process.length;
           <h2 class="person__name">{SITE.founder.name}</h2>
           <p class="person__role">{SITE.founder.role}</p>
           <p class="person__text">{SITE.founder.name} founded Urobins and leads it as {SITE.founder.role}, responsible for {SITE.founder.focus.toLowerCase()}.</p>
+          <ul class="person__social" aria-label="Urobins on social media">
+            {SITE.social.map(([n, h, ic]) => (
+              <li><a href={h} target="_blank" rel="noopener me"><svg aria-hidden="true"><use href={`#${ic}`} /></svg>{n}</a></li>
+            ))}
+          </ul>
         </div>
       </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="pods-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">The team</p>
+        <h2 class="section__title" id="pods-title" set:html={lines(TEAM.titleHtml)} />
+        <p class="section__lede">{TEAM.lede}</p>
+      </div>
+      <ul class="svc-grid">
+        {TEAM.pods.map((p, i) => (
+          <li class="svc" data-rv style={`--i:${i % 3}`}>
+            <span class="svc__num" aria-hidden="true">{pad(i + 1)}</span>
+            <h3 class="svc__title">{p.name}</h3>
+            <p class="svc__role">{p.role}</p>
+            <p class="svc__text">{p.focus}.</p>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <section class="sp-sec why" aria-labelledby="principles-title">

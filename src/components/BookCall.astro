@@ -1,14 +1,15 @@
 ---
-// The floating "Book a call" button every page ends with
-import { wa } from '../lib/text.mjs';
+// The floating "Book a call" button every page ends with: the founder's free 15-minute Cal.com call
+// ('discuss' for a build, 'scaling' for growth pages)
+import { booking } from '../lib/text.mjs';
 import Arrow from './Arrow.astro';
 
-interface Props { waText: string }
-const { waText } = Astro.props;
+interface Props { kind?: string }
+const { kind = 'discuss' } = Astro.props;
 ---
   <aside aria-label="Book a call">
-    <a class="book" id="book" href={wa(waText)} target="_blank" rel="noopener"><svg class="book__ic" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5Z" />
-        <path d="M9.2 8.6c.3-.4.8-.4 1 0l.7 1.5c.1.3 0 .6-.2.8l-.5.5c.5 1.1 1.4 2 2.5 2.5l.5-.5c.2-.2.5-.3.8-.2l1.5.7c.4.2.4.7 0 1-1.2 1.1-2.8.9-4.6-.6-1.6-1.4-2.6-3.1-2.4-4.4.1-.5.4-1 .7-1.3Z" />
-      </svg><span class="book__label">Book a call</span> <Arrow /></a>
+    <a class="book" id="book" href={booking(kind)} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label="floating_book"><svg class="book__ic" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5ZM3.5 10h17M8 3.5v4M16 3.5v4" />
+        <path d="M13.5 13.5h3v3h-3z" />
+      </svg><span class="book__label">Book a free call</span> <Arrow /></a>
   </aside>

@@ -13,6 +13,7 @@ import { TECH_INNER, TECH_OUTER, techMark } from './tech-icons.js';
 const setText = (el, v) => { v = String(v); if (el.textContent !== v) el.textContent = v; };
 const lines = (ws) => ws.map((w) => `<s style="--w:${w}"></s>`).join('');
 const CHART_H = [42, 58, 50, 74, 90, 108, 122, 152, 178];
+// an illustrative dashboard (badged "Sample view" in the card), not client data
 const RANKS = [['crm for startups', 14, 1], ['cloud migration partner', 9, 2], ['mobile app agency', 22, 3]];
 
 const scenes = {
@@ -56,7 +57,7 @@ const scenes = {
       `<path class="chart__area" d="${area}"/><path class="chart__line" d="${line}"/>` +
       `<g class="chart__end" transform="translate(${pts[8][0]} ${pts[8][1]})"><circle r="6"/><circle class="chart__halo" r="12"/></g>` +
       `<g class="chart__label" transform="translate(${pts[8][0] - 118} ${pts[8][1] - 54})"><rect width="118" height="30" rx="15"/><text x="59" y="20" text-anchor="middle">Organic traffic</text></g></svg>` +
-      `<div class="ranks"><p class="ranks__hd">Keyword rankings</p>${RANKS.map(([k, a, b]) => `<div class="ranks__row"><span>${k}</span><b>#<em class="rk" data-from="${a}" data-to="${b}">${a}</em><i></i></b></div>`).join('')}</div></div>`;
+      `<div class="ranks"><p class="ranks__hd"><span>Keyword rankings</span><b class="ranks__sample" title="An illustrative dashboard, not client data">Sample view</b></p>${RANKS.map(([k, a, b]) => `<div class="ranks__row"><span>${k}</span><b>#<em class="rk" data-from="${a}" data-to="${b}">${a}</em><i></i></b></div>`).join('')}</div></div>`;
   },
 };
 

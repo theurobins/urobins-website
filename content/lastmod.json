@@ -1,11 +1,11 @@
 {
   "/": {
-    "date": "2026-11-22",
-    "hash": "aae1955dd211d25c"
+    "date": "2026-11-30",
+    "hash": "37bb03806b5d9364"
   },
   "/about/": {
-    "date": "2026-11-22",
-    "hash": "8e349f65d25c9eb3"
+    "date": "2026-11-30",
+    "hash": "5c7bed90cec3bace"
   },
   "/blog/": {
     "date": "2026-11-22",
@@ -72,24 +72,32 @@
     "hash": "63a186e0f1ce21aa"
   },
   "/cloud-devops/": {
-    "date": "2026-11-21",
-    "hash": "ce6414d494fdd897"
+    "date": "2026-11-30",
+    "hash": "b6069d1601979686"
   },
   "/contact/": {
-    "date": "2026-11-22",
-    "hash": "23d66ded2b8ed899"
+    "date": "2026-11-30",
+    "hash": "b47f7ea428e29c2f"
   },
   "/crm-development/": {
-    "date": "2026-11-21",
-    "hash": "7a76aa636eeb38ce"
+    "date": "2026-11-30",
+    "hash": "bc56e18732ea0c5b"
   },
   "/digital-marketing/": {
-    "date": "2026-11-22",
-    "hash": "ac0d357c311a6e8e"
+    "date": "2026-11-30",
+    "hash": "59b77feb356519cb"
+  },
+  "/estimate/": {
+    "date": "2026-11-30",
+    "hash": "b3d999f0756a888a"
   },
   "/mobile-app-development/": {
-    "date": "2026-11-22",
-    "hash": "385eaaf8a7c4266c"
+    "date": "2026-11-30",
+    "hash": "ad52f07b9645848d"
+  },
+  "/mvp-development/": {
+    "date": "2026-11-30",
+    "hash": "2a74fdc9d4bfca7e"
   },
   "/portfolio/": {
     "date": "2026-11-21",
@@ -115,12 +123,68 @@
     "date": "2026-11-22",
     "hash": "008183fecd90245a"
   },
+  "/privacy-policy/": {
+    "date": "2026-11-30",
+    "hash": "11fa2ee6b21daf28"
+  },
   "/seo-services/": {
-    "date": "2026-11-22",
-    "hash": "52cbfd6f0361beb2"
+    "date": "2026-11-30",
+    "hash": "2bd595a46cfbe222"
+  },
+  "/services/": {
+    "date": "2026-11-30",
+    "hash": "cb9955a40f5d1ad1"
+  },
+  "/solutions/": {
+    "date": "2026-11-30",
+    "hash": "3ac8bdf9371e358f"
+  },
+  "/solutions/analytics-platform/": {
+    "date": "2026-11-30",
+    "hash": "f6e13bc2851840a8"
+  },
+  "/solutions/ecommerce-app/": {
+    "date": "2026-11-30",
+    "hash": "3ca8d5654c5ba1c9"
+  },
+  "/solutions/fintech-dashboard/": {
+    "date": "2026-11-30",
+    "hash": "58dbfa3518b805cd"
+  },
+  "/solutions/healthcare-app/": {
+    "date": "2026-11-30",
+    "hash": "abfc53290452a969"
+  },
+  "/solutions/insurance-portal/": {
+    "date": "2026-11-30",
+    "hash": "a6777e5a661d4378"
+  },
+  "/solutions/logistics-crm/": {
+    "date": "2026-11-30",
+    "hash": "3a8a42b178ac184c"
+  },
+  "/solutions/real-estate-portal/": {
+    "date": "2026-11-30",
+    "hash": "e01d2a10dfd74d57"
+  },
+  "/solutions/restaurant-ordering/": {
+    "date": "2026-11-30",
+    "hash": "6ab5d6fa6055704f"
+  },
+  "/solutions/saas-website/": {
+    "date": "2026-11-30",
+    "hash": "d863b91a0783db7e"
+  },
+  "/solutions/travel-booking-app/": {
+    "date": "2026-11-30",
+    "hash": "05a3808400ac3c2d"
+  },
+  "/terms/": {
+    "date": "2026-11-30",
+    "hash": "f24cb2221c845270"
   },
   "/web-development/": {
-    "date": "2026-11-22",
-    "hash": "a8bab7db24c6a0c2"
+    "date": "2026-11-30",
+    "hash": "3d006e0d41ae2b22"
   }
 }

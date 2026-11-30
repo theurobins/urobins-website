@@ -1,14 +1,21 @@
 ---
-// /contact/: every way to reach the team, and a short form that drafts a WhatsApp message or an email
-// for the visitor to send from their own app (page.js; nothing is stored or sent by the site).
-// Copy: CONTACT in content/site.mjs
-import { SITE, SERVICES, CONTACT } from '../../../content/site.mjs';
+// /contact/: every way to start. A free 15-minute call (Cal.com), the inquiry form (Web3Forms with
+// hCaptcha, sent with fetch by src/scripts/inquiry.js; it always offers WhatsApp and email instead),
+// direct details, the engagement models and an FAQ. Copy: CONTACT and ENGAGEMENT in content/site.mjs
+import { SITE, CONTACT } from '../../../content/site.mjs';
 import PageShell from '../../components/PageShell.astro';
 import Glass from '../../components/Glass.astro';
 import Arrow from '../../components/Arrow.astro';
+import TrustModels from '../../components/TrustModels.astro';
 import { wa, tel, mailto, lines, officeLine } from '../../lib/text.mjs';
 import { contactLd } from '../../lib/schema.mjs';
 import { lastmodOf } from '../../lib/pages.mjs';
+
+// the form's endpoint and Web3Forms access key (a public key, safe in the page; see .env)
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || 'https://api.web3forms.com/submit';
+const formKey = import.meta.env.PUBLIC_WEB3FORMS_KEY || '';
+// Web3Forms' hCaptcha sitekey for its free plan (turn hCaptcha on for the form in the Web3Forms dashboard)
+const captchaKey = import.meta.env.PUBLIC_HCAPTCHA_SITEKEY || '50b2fe65-b00b-4b9e-ad62-3ba471098be2';
 
 const head = {
   title: CONTACT.title,
@@ -19,6 +26,7 @@ const head = {
   jsonld: contactLd(await lastmodOf('/contact/')),
 };
 const cities = SITE.offices.map((o) => o.city).join(' & ');
+const calls = [SITE.booking.discuss, SITE.booking.scaling];
 ---
 <PageShell head={head} bodyClass="page" waText={CONTACT.whatsappText} footer={{ ctaHtml: ['Ready when', '<em>you are</em>'], waText: CONTACT.whatsappText, current: '/contact/' }}>
 
@@ -36,16 +44,43 @@ const cities = SITE.offices.map((o) => o.city).join(' & ');
         <div class="page-hero__foot">
           <p class="page-hero__lede">{CONTACT.lede}</p>
           <div class="page-hero__actions">
-            <a class="pill pill--brand pill--lg" href={wa(CONTACT.whatsappText)} target="_blank" rel="noopener">WhatsApp us <Arrow /></a>
-            <a class="pill pill--glass pill--lg" href={mailto('Project inquiry')}>Email us</a>
+            <a class="pill pill--brand pill--lg" href={SITE.booking.discuss.url} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label="contact_hero_book">Book a free 15-min call <Arrow /></a>
+            <a class="pill pill--glass pill--lg" href="#inquiry" data-track="cta_click" data-track-label="contact_hero_brief">Send a brief</a>
           </div>
         </div>
         <ul class="page-hero__chips">
           <li>Reply within one business day</li>
+          <li>Mutual NDA on request</li>
           <li>{cities}</li>
           <li>Clients across India &amp; worldwide</li>
         </ul>
       </div>
+    </section>
+
+    <section class="sp-sec start" aria-labelledby="start-title">
+      <h2 class="sr-only" id="start-title">Three ways to start</h2>
+      <ul class="start__grid">
+        <li class="start__card" data-rv style="--i:0">
+          <p class="start__num" aria-hidden="true">01</p>
+          <h3 class="start__name">Book a free call</h3>
+          <p class="start__text">{SITE.booking.discuss.minutes} minutes with the founder to talk through what you are building. Pick a slot that suits you.</p>
+          <div class="start__links">
+            {calls.map((c, i) => <a class={`pill ${i ? 'pill--glass' : 'pill--brand'}`} href={c.url} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label={`contact_${c.label}`}>{c.label} <Arrow /></a>)}
+          </div>
+        </li>
+        <li class="start__card" data-rv style="--i:1">
+          <p class="start__num" aria-hidden="true">02</p>
+          <h3 class="start__name">Get a rough estimate</h3>
+          <p class="start__text">Four quick steps give you a ballpark timeline and an illustrative budget range before you talk to anyone.</p>
+          <div class="start__links"><a class="pill pill--glass" href="/estimate/" data-track="cta_click" data-track-label="contact_estimate">Open the estimator <Arrow /></a></div>
+        </li>
+        <li class="start__card" data-rv style="--i:2">
+          <p class="start__num" aria-hidden="true">03</p>
+          <h3 class="start__name">Chat right now</h3>
+          <p class="start__text">Message us on WhatsApp or write to <a href={mailto('Project inquiry')}>{SITE.email}</a>. A real person replies within one business day.</p>
+          <div class="start__links"><a class="pill pill--glass" href={wa(CONTACT.whatsappText)} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-label="contact_card">WhatsApp us <Arrow /></a></div>
+        </li>
+      </ul>
     </section>
 
     <section class="sp-sec reach" aria-labelledby="reach-title">
@@ -58,12 +93,16 @@ const cities = SITE.offices.map((o) => o.city).join(' & ');
             <dd><a href={mailto('Project inquiry')}>{SITE.email}</a></dd>
           </div>
           <div>
+            <dt>Free {SITE.booking.discuss.minutes}-minute calls</dt>
+            <dd>{calls.map((c, i) => <Fragment>{i > 0 && ' · '}<a href={c.url} target="_blank" rel="noopener" data-track="discovery_call_click">{c.label}</a></Fragment>)}</dd>
+          </div>
+          <div>
             <dt>Client &amp; technical support</dt>
             <dd><a href={`mailto:${SITE.support}`}>{SITE.support}</a></dd>
           </div>
           <div>
             <dt>Phone &amp; WhatsApp</dt>
-            <dd><a href={tel} set:html={SITE.phone.replace(/ /g, '&nbsp;')} /> · <a href={wa(CONTACT.whatsappText)} target="_blank" rel="noopener">WhatsApp</a></dd>
+            <dd><a href={tel} set:html={SITE.phone.replace(/ /g, '&nbsp;')} /> · <a href={wa(CONTACT.whatsappText)} target="_blank" rel="noopener" data-track="whatsapp_click">WhatsApp</a></dd>
           </div>
           {SITE.offices.map((o) => (
             <div>
@@ -78,40 +117,86 @@ const cities = SITE.offices.map((o) => o.city).join(' & ');
         </dl>
       </div>
 
-      <form class="inquiry" id="inquiry" data-rv action={SITE.whatsapp} method="get" target="_blank" data-wa={SITE.whatsapp} data-email={SITE.email}>
-        <p class="eyebrow">Draft your message</p>
-        <p class="inquiry__note">Fill in what you can. We open WhatsApp or your email app with the message ready; nothing is sent until you press send there.</p>
-        <label class="field">
-          <span>Your name</span>
-          <input name="name" autocomplete="name" required>
-        </label>
-        <label class="field">
-          <span>Company <i>(optional)</i></span>
-          <input name="company" autocomplete="organization">
-        </label>
-        <label class="field">
-          <span>What do you need?</span>
-          <select name="service">
-            {SERVICES.map((s) => <option>{s.name}</option>)}
-            <option>Something else</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>About your project</span>
-          <textarea name="text" rows="5" required placeholder={CONTACT.brief.join('. ') + '.'}></textarea>
-        </label>
-        <div class="inquiry__actions">
-          <button class="pill pill--brand pill--lg" type="submit" value="whatsapp">Send on WhatsApp <Arrow /></button>
-          <button class="pill pill--glass pill--lg" type="submit" value="email">Send by email</button>
+      <div class="inquiry-wrap" data-rv>
+        <form class="inquiry" id="inquiry" action={endpoint} method="post" data-endpoint={endpoint} data-wa={SITE.whatsapp} data-email={SITE.email}>
+          <p class="eyebrow">Send a brief</p>
+          <p class="inquiry__note">Fill in what you can; a few lines is enough. It comes straight to our inbox and we reply within one business day.</p>
+          <input type="hidden" name="access_key" value={formKey}>
+          <input type="hidden" name="from_name" value="urobins.com contact form">
+          <input type="hidden" name="redirect" value="https://urobins.com/contact/">
+          <input class="inquiry__hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="inquiry__row">
+            <label class="field">
+              <span>Your name</span>
+              <input name="name" autocomplete="name" required>
+            </label>
+            <label class="field">
+              <span>Work email</span>
+              <input name="email" type="email" autocomplete="email" inputmode="email" required>
+            </label>
+          </div>
+          <div class="inquiry__row">
+            <label class="field">
+              <span>Company <i>(optional)</i></span>
+              <input name="company" autocomplete="organization">
+            </label>
+            <label class="field">
+              <span>Project type</span>
+              <select name="project_type" required>
+                {CONTACT.projectTypes.map((t) => <option>{t}</option>)}
+              </select>
+            </label>
+          </div>
+          <div class="inquiry__row">
+            <label class="field">
+              <span>Timeline</span>
+              <select name="timeline">
+                {CONTACT.timelines.map((t) => <option>{t}</option>)}
+              </select>
+            </label>
+            <label class="field">
+              <span>Budget range <i>(optional)</i></span>
+              <select name="budget">
+                <option value="">Prefer not to say</option>
+                {CONTACT.budgets.map((b) => <option>{b}</option>)}
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Project brief</span>
+            <textarea name="message" rows="6" required placeholder={CONTACT.brief.join('. ') + '.'}></textarea>
+          </label>
+          <div class="inquiry__captcha" data-sitekey={captchaKey}></div>
+          <p class="inquiry__status" role="status" aria-live="polite"></p>
+          <div class="inquiry__actions">
+            <button class="pill pill--brand pill--lg" type="submit" data-send>Send inquiry <Arrow /></button>
+          </div>
+          <div class="inquiry__alt">
+            <span>Or send the same brief from your own app:</span>
+            <button class="pill pill--glass" type="button" data-via="whatsapp"><svg class="inquiry__wa" aria-hidden="true"><use href="#i-whatsapp" /></svg>Send via WhatsApp instead</button>
+            <button class="pill pill--glass" type="button" data-via="email">Open in email</button>
+          </div>
+          <p class="inquiry__legal">We use your details only to reply about your project: no newsletters, no lists, no selling. See our <a href="/privacy-policy/">privacy policy</a>.</p>
+        </form>
+        <div class="inquiry-done" id="inquiry-done" tabindex="-1" hidden>
+          <p class="eyebrow">Brief received</p>
+          <h3 class="inquiry-done__title">Thank you. <em>We are on it.</em></h3>
+          <p>Your brief is in our inbox. Expect a reply within one business day with next steps and a rough timeline. Want to talk sooner?</p>
+          <div class="inquiry__actions">
+            <a class="pill pill--brand" href={SITE.booking.discuss.url} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label="contact_thanks_book">Book a free 15-min call <Arrow /></a>
+            <button class="pill pill--glass" type="button" data-again>Send another brief</button>
+          </div>
         </div>
-      </form>
+      </div>
     </section>
+
+    <TrustModels id="contact-engage" />
 
     <section class="sp-sec qa" id="faq" aria-labelledby="faq-title">
       <div class="qa__head" data-rv>
         <p class="eyebrow">FAQ</p>
         <h2 class="section__title" id="faq-title" set:html={lines(['Before you', '<em>write</em>'])} />
-        <p class="section__lede">A few lines is enough to start. Not sure what you need yet? <a href="/#capabilities">Browse our services</a> or <a href="/portfolio/">see our work</a>.</p>
+        <p class="section__lede">A few lines is enough to start. Not sure what you need yet? <a href="/services/">Browse our services</a>, <a href="/estimate/">estimate your project</a> or <a href="/portfolio/">see our work</a>.</p>
       </div>
       <div class="faq qa__list" data-rv>
         {CONTACT.faqs.map(([q, a]) => (

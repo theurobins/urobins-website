@@ -1,15 +1,17 @@
 ---
-// The service pages' and 404's footer: the call to action, contact details, every service and the
-// company links
+// The inner pages' and 404's footer: the call to action (send a brief, or book a free call), contact
+// details, every service, the company links and the legal links
 import { SITE, SERVICES } from '../../content/site.mjs';
-import { wa, tel, lines, YEAR, COMPANY_LINKS } from '../lib/text.mjs';
+import { wa, tel, lines, booking, YEAR, COMPANY_LINKS, LEGAL_LINKS } from '../lib/text.mjs';
 import Arrow from './Arrow.astro';
 
 // current: the service slug, or the path of a company page ('/about/'), marked as the current page
-interface Props { ctaHtml: string[]; waText: string; current?: string | null }
-const { ctaHtml, waText, current = null } = Astro.props;
-const marquee = ['Websites', 'Mobile apps', 'CRM workflows', 'Cloud infrastructure', 'Technical SEO', 'Performance marketing'];
+// bookKind: which Cal.com call the footer offers ('discuss' or 'scaling')
+interface Props { ctaHtml: string[]; waText: string; current?: string | null; bookKind?: string }
+const { ctaHtml, waText, current = null, bookKind = 'discuss' } = Astro.props;
+const marquee = ['Websites', 'Mobile apps', 'MVPs', 'CRM workflows', 'Cloud infrastructure', 'Technical SEO', 'Performance marketing'];
 const company = [['Home', '/'], ...COMPANY_LINKS, ['FAQ', '/#faq']];
+const isCurrent = (h: string) => (current && current.startsWith('/') && current.startsWith(h) && h !== '/' ? 'page' : undefined);
 ---
   <footer class="contact" id="contact">
     <div class="marquee" aria-hidden="true">
@@ -19,7 +21,10 @@ const company = [['Home', '/'], ...COMPANY_LINKS, ['FAQ', '/#faq']];
       <h2 class="contact__title" set:html={lines(ctaHtml)} />
       <div class="contact__actions">
         <p>Tell us what you are building. We reply within one business day with next steps and a rough timeline.</p>
-        <a class="pill pill--brand pill--lg" href={wa(waText)} target="_blank" rel="noopener">Start a project <Arrow /></a>
+        <div class="contact__btns">
+          <a class="pill pill--brand pill--lg" href="/contact/" data-track="cta_click" data-track-label="footer_start_project">Start a project <Arrow /></a>
+          <a class="pill pill--glass pill--lg" href={booking(bookKind)} target="_blank" rel="noopener" data-track="discovery_call_click">Book a free 15-min call</a>
+        </div>
         <dl class="contact__list">
           <div>
             <dt>General inquiries</dt>
@@ -31,7 +36,7 @@ const company = [['Home', '/'], ...COMPANY_LINKS, ['FAQ', '/#faq']];
           </div>
           <div>
             <dt>Phone / WhatsApp</dt>
-            <dd><a href={tel} set:html={SITE.phone.replace(/ /g, '&nbsp;')} /> &middot; <a href={SITE.whatsapp} target="_blank" rel="noopener">WhatsApp</a></dd>
+            <dd><a href={tel} set:html={SITE.phone.replace(/ /g, '&nbsp;')} /> &middot; <a href={wa(waText)} target="_blank" rel="noopener" data-track="whatsapp_click">WhatsApp</a></dd>
           </div>
         </dl>
       </div>
@@ -48,7 +53,7 @@ const company = [['Home', '/'], ...COMPANY_LINKS, ['FAQ', '/#faq']];
       <nav class="resources" aria-labelledby="ft-company">
         <h2 class="eyebrow" id="ft-company">Company</h2>
         <ul>
-          {company.map(([n, h]) => <li><a href={h} aria-current={current && current.startsWith('/') && current.startsWith(h) && h !== '/' ? 'page' : undefined}>{n} <Arrow /></a></li>)}
+          {company.map(([n, h]) => <li><a href={h} aria-current={isCurrent(h)}>{n} <Arrow /></a></li>)}
         </ul>
       </nav>
     </div>
@@ -63,7 +68,7 @@ const company = [['Home', '/'], ...COMPANY_LINKS, ['FAQ', '/#faq']];
             <li><a href={h} target="_blank" rel="noopener me" aria-label={`Urobins on ${n}`} title={n}><svg aria-hidden="true"><use href={`#${ic}`} /></svg></a></li>
           ))}
         </ul>
-        <p>&copy; {YEAR} Urobins. Engineering and growth for ambitious brands.</p>
+        <p>&copy; {YEAR} Urobins. Engineering and growth for ambitious brands. <span class="contact__legal">{LEGAL_LINKS.map(([n, h]) => <a href={h} aria-current={isCurrent(h)}>{n}</a>)}</span></p>
       </div>
     </div>
   </footer>

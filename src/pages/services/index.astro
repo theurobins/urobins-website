@@ -1,0 +1,103 @@
+---
+// /services/: the hub. Every service page, the products we build (solutions) and the engagement models,
+// so search engines and visitors reach every service from one indexable page. Copy: SERVICES_PAGE
+import { SERVICES, SERVICES_PAGE } from '../../../content/site.mjs';
+import { SOLUTIONS } from '../../../content/solutions.mjs';
+import PageShell from '../../components/PageShell.astro';
+import Glass from '../../components/Glass.astro';
+import Arrow from '../../components/Arrow.astro';
+import TrustModels from '../../components/TrustModels.astro';
+import { pad, lines, booking } from '../../lib/text.mjs';
+import { servicesLd } from '../../lib/schema.mjs';
+import { lastmodOf } from '../../lib/pages.mjs';
+
+const waText = "Hi Urobins, I'd like to discuss a project.";
+const head = {
+  title: SERVICES_PAGE.title,
+  description: SERVICES_PAGE.description,
+  path: '/services/',
+  ogImage: '/assets/og/services.jpg',
+  ogAlt: 'Urobins services: MVPs, web and app development, CRM, cloud, SEO and digital marketing',
+  jsonld: servicesLd(await lastmodOf('/services/')),
+};
+const [flagship, ...rest] = SERVICES;
+---
+<PageShell head={head} bodyClass="page" waText={waText} footer={{ ctaHtml: ['Not sure where', '<em>to start?</em>'], waText, current: '/services/' }}>
+
+    <section class="page-hero" aria-labelledby="page-title">
+      <Glass />
+      <div class="page-hero__in">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li aria-current="page">Services</li>
+          </ol>
+        </nav>
+        <p class="eyebrow page-hero__eyebrow">{SERVICES_PAGE.eyebrow}</p>
+        <h1 class="page-hero__title" id="page-title" set:html={lines(SERVICES_PAGE.h1Html)} />
+        <div class="page-hero__foot">
+          <p class="page-hero__lede">{SERVICES_PAGE.lede}</p>
+          <div class="page-hero__actions">
+            <a class="pill pill--brand pill--lg" href={booking()} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label="services_hero_book">Book a free 15-min call <Arrow /></a>
+            <a class="pill pill--glass pill--lg" href="/estimate/" data-track="cta_click" data-track-label="services_hero_estimate">Get a rough estimate</a>
+          </div>
+        </div>
+        <ul class="page-hero__chips">
+          <li>One in-house team</li>
+          <li>45-day production MVPs</li>
+          <li>Code &amp; cloud you own</li>
+          <li>Bengaluru &amp; Mathura</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="svc-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">What we do</p>
+        <h2 class="section__title" id="svc-title" set:html={lines(['Seven services,', '<em>one accountable team</em>'])} />
+        <p class="section__lede">Most products need more than one of these. Pick the one you need now; the same team can take on the rest.</p>
+      </div>
+      <a class="flagship" href={`/${flagship.slug}/`} data-rv>
+        <span class="flagship__tag">Flagship</span>
+        <span class="flagship__name">{flagship.name}</span>
+        <span class="flagship__text">{flagship.blurb}</span>
+        <span class="flagship__chips">{flagship.chips.map((c) => <i>{c}</i>)}</span>
+        <span class="flagship__more">See the 45-day plan <Arrow /></span>
+      </a>
+      <ul class="rel">
+        {rest.map((o, i) => (
+          <li data-rv>
+            <a class="rel__item" href={`/${o.slug}/`}>
+              <span class="rel__num" aria-hidden="true">{pad(i + 2)}</span>
+              <span class="rel__name">{o.name}</span>
+              <span class="rel__blurb">{o.blurb}</span>
+              <Arrow />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="sol-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">Solutions</p>
+        <h2 class="section__title" id="sol-title" set:html={lines(['Products we', '<em>know how to build</em>'])} />
+        <p class="section__lede">Ten kinds of product, each with its core modules, a realistic 45-day MVP plan and the stack we would use. <a href="/solutions/">All solutions</a>.</p>
+      </div>
+      <ul class="sol-grid">
+        {SOLUTIONS.map((x) => (
+          <li data-rv>
+            <a class="sol-card" href={`/solutions/${x.slug}/`} style={`--acc:${x.acc}`}>
+              <span class="sol-card__dot" aria-hidden="true"></span>
+              <span class="sol-card__name">{x.name}</span>
+              <span class="sol-card__text">{x.lede}</span>
+              <span class="sol-card__more">See the playbook <Arrow /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <TrustModels id="services-engage" />
+
+</PageShell>

@@ -5,6 +5,10 @@
 // each lamp is and where it points (logo-light.js). The giants lean in for a closer look, blink,
 // settle back, and the camera dives into the crossing beams: the light fills the frame and the hero's
 // glass fades in from that same colour.
+// The film runs about 6 seconds, which is too long to hold a visitor: the intro now plays only its
+// last beat (the giants settling as the lit logo assembles, then the dive), under 1.5 seconds in all,
+// once per visit (main.js decides when it plays at all), and a "Skip intro" button or Escape ends it
+// at once. The earlier keyframes stay so the scene can be re-cut without re-measuring the reference.
 // The scene is drawn on a canvas as a pure function of time in a 1600x900 design space; the logo
 // is DOM on top, mapped into the same space, so no light is ever painted behind or over it; its
 // shadows are painted on the wall, under it.
@@ -20,7 +24,11 @@ const LOGO = { x: 800, y: 490 };      // the logo's centre
 const TARGET = { x: 800, y: 548 };    // where the beams cross: just under the logo, so the hot spot
 // is a pool below it, not a wash behind it
 const HOLD = 5.05;                    // reference seconds: the wide shot the scene holds until the fonts are in
-const DIVE_DUR = 0.95;                // seconds: the dive into the light
+const DIVE_DUR = 0.55;                // seconds: the dive into the light
+const START = 4.3;                    // reference seconds: where the short intro joins the film
+const POSE = 0.75;                    // seconds the short intro holds the scene before the dive
+// the scene's own dark, for a skip: the glass fades in from it rather than from the light's wash
+const DARK = [0.063, 0.063, 0.165];
 export const WASH = [0.812, 0.8, 1.0];   // the light's colour at the end of the dive (#cfccff)
 
 const ease = {
@@ -463,9 +471,16 @@ export function runPreloader({ el, reduced, onReveal, onDone }) {
     window.removeEventListener('resize', resize);
     if (clock) clock.kill();
     canvas.width = canvas.height = 1;
+    document.removeEventListener('keydown', onKey);
+    // a keyboard user who pressed "Skip intro" keeps their place: focus moves to the hero's first CTA
+    const hadFocus = el.contains(document.activeElement);
     el.remove();
+    if (hadFocus) document.querySelector('.hero__actions a')?.focus({ preventScroll: true });
     onDone && onDone();
   };
+  let leaving = false;
+  const skipBtn = el.querySelector('.preloader__skip');
+  const onKey = (e) => { if (e.key === 'Escape') skip(); };
 
   // the logo assembles in the dark: pieces slide in along their own slants (each layer's copy of a
   // piece together), the wordmark is revealed left to right
@@ -487,9 +502,10 @@ export function runPreloader({ el, reduced, onReveal, onDone }) {
   gsap.set(wordClip, { attr: { width: 0 } });
   gsap.set(fill, { scaleX: 0, transformOrigin: '0% 50%' });
   gsap.set(count, { opacity: 0, y: 40 });
+  st.tau = START * TS;
   gsap.ticker.add(tick);
-  // the scene clock runs through the hold pose and idles there until the exit
-  clock = gsap.to(st, { tau: 40, duration: 40, ease: 'none' });
+  // the scene clock runs on from the film's last beat and idles in the hold pose until the exit
+  clock = gsap.fromTo(st, { tau: START * TS }, { tau: START * TS + 40, duration: 40, ease: 'none' });
 
   const c = { v: 0 };
   let shown = -1;
@@ -498,32 +514,43 @@ export function runPreloader({ el, reduced, onReveal, onDone }) {
     if (v !== shown) { shown = v; num.textContent = v; }
     fill.style.transform = `scaleX(${(c.v / 100).toFixed(4)})`;
   };
-  const T = (ref) => ref * TS;
   const tl = gsap.timeline();
-  tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'none' }, 0)
-    .to(count, { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out' }, T(0.5))
-    .to(c, { v: 100, duration: T(HOLD) - T(0.6), ease: 'power2.inOut', onUpdate: setCount }, T(0.6))
-    .to(pieces, { x: 0, y: 0, duration: 1.3, ease: SNAP, stagger: (i) => (i % 6) * 0.08 }, T(0.9))
-    .to(pieces, { opacity: 1, duration: 0.35, ease: 'power1.out', stagger: (i) => (i % 6) * 0.08 }, T(0.9))
-    .to(wordClip, { attr: { width: 290 }, duration: 1.0, ease: 'power3.inOut' }, T(1.45));
+  tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'none' }, 0)
+    .to(count, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' }, 0.05)
+    .to(c, { v: 100, duration: POSE - 0.05, ease: 'power2.inOut', onUpdate: setCount }, 0.05)
+    .to(pieces, { x: 0, y: 0, duration: 0.6, ease: SNAP, stagger: (i) => (i % 6) * 0.03 }, 0.04)
+    .to(pieces, { opacity: 1, duration: 0.2, ease: 'power1.out', stagger: (i) => (i % 6) * 0.03 }, 0.04)
+    .to(wordClip, { attr: { width: 290 }, duration: 0.42, ease: 'power3.inOut' }, 0.24);
 
   const exit = () => {
+    if (leaving) return;
+    leaving = true;
     const [lx, ly] = toScreen(LOGO.x, LOGO.y);
     const r = count.getBoundingClientRect();
     gsap.timeline()
       .to(st, { dive: 1, duration: DIVE_DUR, ease: 'none' }, 0)
-      .to(count, { scale: 5, opacity: 0, transformOrigin: `${lx - r.left}px ${ly - r.top}px`, duration: 0.6, ease: 'power2.in' }, 0.1)
-      .to(bar, { opacity: 0, duration: 0.3 }, 0.2)
+      .to(count, { scale: 5, opacity: 0, transformOrigin: `${lx - r.left}px ${ly - r.top}px`, duration: 0.4, ease: 'power2.in' }, 0)
+      .to([bar, skipBtn], { opacity: 0, duration: 0.2 }, 0)
       // the frame is a flat wash now: the hero starts drawing in the same colour underneath
       .add(() => { onReveal && onReveal(); }, DIVE_DUR - 0.18)
-      .to(el, { opacity: 0, duration: 0.3, ease: 'none' }, DIVE_DUR - 0.1)
+      .to(el, { opacity: 0, duration: 0.22, ease: 'none' }, DIVE_DUR - 0.12)
       .add(finish);
   };
-  // leave once the scene has reached its hold pose and the fonts the hero needs are in (but never wait long)
-  const posed = new Promise((r) => tl.call(r, null, T(HOLD)));
-  const fonts = document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => { }) : Promise.resolve();
-  const cap = new Promise((r) => setTimeout(r, T(HOLD) * 1000 + 1500));
-  Promise.all([posed, Promise.race([fonts, cap])]).then(exit);
+  // "Skip intro" (or Escape): hand over at once, the glass fading in from the scene's dark
+  const skip = () => {
+    if (leaving) return;
+    leaving = true;
+    tl.kill();
+    gsap.timeline()
+      .add(() => { onReveal && onReveal(DARK); })
+      .to(el, { opacity: 0, duration: 0.2, ease: 'none' })
+      .add(finish);
+  };
+  if (skipBtn) skipBtn.addEventListener('click', skip);
+  document.addEventListener('keydown', onKey);
+  // leave once the short pose has played (at most ~1.4s in all, fonts or not: they are preloaded, and
+  // the hero's text swaps in cleanly if one is late)
+  tl.call(exit, null, POSE);
   return tl;
 }
 

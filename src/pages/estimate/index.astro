@@ -1,0 +1,158 @@
+---
+// /estimate/: the scope and rough-estimate calculator. Four steps (what, how big, add-ons, result),
+// worked by src/scripts/estimate.js with no dependencies; its numbers live in content/estimate.mjs and
+// are labelled as illustrative wherever they show. Without JavaScript every step shows, with a static
+// table of the base ranges, and the contact links still work.
+import { SITE, ESTIMATE_PAGE } from '../../../content/site.mjs';
+import { TYPES, SCOPES, ADDONS } from '../../../content/estimate.mjs';
+import PageShell from '../../components/PageShell.astro';
+import Glass from '../../components/Glass.astro';
+import Arrow from '../../components/Arrow.astro';
+import TrustModels from '../../components/TrustModels.astro';
+import { lines, booking } from '../../lib/text.mjs';
+import { range, timeline } from '../../lib/money.mjs';
+import { estimateLd } from '../../lib/schema.mjs';
+import { lastmodOf } from '../../lib/pages.mjs';
+
+const waText = "Hi Urobins, I used your estimator and I'd like to discuss my project.";
+const head = {
+  title: ESTIMATE_PAGE.title,
+  description: ESTIMATE_PAGE.description,
+  path: '/estimate/',
+  ogImage: '/assets/og/estimate.jpg',
+  ogAlt: 'Urobins project estimator: a rough timeline and budget range in four steps',
+  jsonld: estimateLd(await lastmodOf('/estimate/')),
+};
+const LABEL = `Illustrative planning range — exact fixed scope follows a ${SITE.booking.discuss.minutes}-min discovery call`;
+---
+<PageShell head={head} bodyClass="page" waText={waText} footer={{ ctaHtml: ['Want an exact', '<em>number?</em>'], waText, current: '/estimate/' }}>
+
+    <section class="page-hero page-hero--short" aria-labelledby="page-title">
+      <Glass />
+      <div class="page-hero__in">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li aria-current="page">Project estimator</li>
+          </ol>
+        </nav>
+        <p class="eyebrow page-hero__eyebrow">{ESTIMATE_PAGE.eyebrow}</p>
+        <h1 class="page-hero__title" id="page-title" set:html={lines(ESTIMATE_PAGE.h1Html)} />
+        <div class="page-hero__foot">
+          <p class="page-hero__lede">{ESTIMATE_PAGE.lede}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-label="Estimator">
+      <form class="est" id="est" data-wa={SITE.whatsapp} data-book={booking()} novalidate>
+        <ol class="est__progress" aria-hidden="true">
+          <li class="is-on">What</li><li>Scope</li><li>Add-ons</li><li>Estimate</li>
+        </ol>
+
+        <fieldset class="est__step" data-step="1">
+          <legend class="est__legend" tabindex="-1"><span>Step 1 of 4</span>What are you building?</legend>
+          <div class="est__opts">
+            {TYPES.map((t, i) => (
+              <label class="opt">
+                <input type="radio" name="type" value={t.id} checked={i === 1}>
+                <span class="opt__name">{t.name}</span>
+                <span class="opt__text">{t.text}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="est__step" data-step="2">
+          <legend class="est__legend" tabindex="-1"><span>Step 2 of 4</span>How big is the first version?</legend>
+          <div class="est__opts est__opts--3">
+            {SCOPES.map((sc, i) => (
+              <label class="opt">
+                <input type="radio" name="scope" value={sc.id} checked={i === 0}>
+                <span class="opt__name">{sc.name}</span>
+                <span class="opt__text">{sc.text}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="est__step" data-step="3">
+          <legend class="est__legend" tabindex="-1"><span>Step 3 of 4</span>Which add-on modules do you need?</legend>
+          <p class="est__hint">Optional. Pick any that apply.</p>
+          <div class="est__opts">
+            {ADDONS.map((a) => (
+              <label class="opt opt--check">
+                <input type="checkbox" name="addons" value={a.id}>
+                <span class="opt__name">{a.name}</span>
+                <span class="opt__text">{a.text}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div class="est__step est__result" data-step="4" role="region" aria-labelledby="est-result-title">
+          <h2 class="est__legend" id="est-result-title" tabindex="-1"><span>Step 4 of 4</span>Your rough estimate</h2>
+          <div class="est__cur" role="radiogroup" aria-label="Currency">
+            <label><input type="radio" name="cur" value="inr" checked><span>₹ INR</span></label>
+            <label><input type="radio" name="cur" value="usd"><span>$ USD</span></label>
+          </div>
+          <div class="est__out" aria-live="polite">
+            <div class="est__figure">
+              <p class="est__k">Ballpark timeline</p>
+              <p class="est__v" data-out="time">Pick your options above</p>
+            </div>
+            <div class="est__figure">
+              <p class="est__k">Indicative budget</p>
+              <p class="est__v" data-out="budget">–</p>
+            </div>
+          </div>
+          <p class="est__label">{LABEL}</p>
+          <div class="est__detail">
+            <div>
+              <p class="est__k">Your scope</p>
+              <ul class="est__list" data-out="scope"></ul>
+            </div>
+            <div>
+              <p class="est__k">Recommended stack</p>
+              <ul class="est__chips" data-out="stack"></ul>
+            </div>
+          </div>
+          <div class="est__actions">
+            <a class="pill pill--brand pill--lg" href={booking()} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label="estimate_book">Book a free 15-min call <Arrow /></a>
+            <a class="pill pill--glass pill--lg" href={SITE.whatsapp} target="_blank" rel="noopener" data-out="wa" data-track="whatsapp_click" data-track-label="estimate_whatsapp">Send scope on WhatsApp</a>
+            <a class="pill pill--glass pill--lg" href="/contact/#inquiry" data-out="brief" data-track="cta_click" data-track-label="estimate_prefill_brief">Pre-fill a project brief</a>
+          </div>
+        </div>
+
+        <div class="est__nav">
+          <button class="pill pill--glass" type="button" data-back hidden>Back</button>
+          <button class="pill pill--brand" type="button" data-next hidden>Next <Arrow /></button>
+        </div>
+      </form>
+
+      <noscript>
+        <div class="est-table">
+          <p class="eyebrow">Base ranges</p>
+          <p>{LABEL}.</p>
+          <table>
+            <thead><tr><th scope="col">Project</th>{SCOPES.map((sc) => <th scope="col">{sc.name}</th>)}</tr></thead>
+            <tbody>
+              {TYPES.map((t) => (
+                <tr><th scope="row">{t.name}</th>{SCOPES.map((sc) => <td>{timeline(t.scope[sc.id].days)}<br>{range(t.scope[sc.id].inr)}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+          <p>Add-ons: {ADDONS.map((a) => `${a.name} (+${a.days} days, ${range(a.inr)})`).join('; ')}.</p>
+        </div>
+      </noscript>
+    </section>
+
+    <TrustModels id="estimate-engage" />
+
+    <script>
+      import { initEstimator } from '../../scripts/estimate.js';
+      const form = document.getElementById('est');
+      if (form) initEstimator(form);
+    </script>
+
+</PageShell>

@@ -41,6 +41,11 @@ const HOLD = GLINT[1] + 0.1;          // the finished logo the scene holds until
 const SLICE = 0.32;                   // the exit: the laser crosses the screen, the cut glows a beat,
 const PART = [0.48, 1.12];            // then the halves part
 const EXIT = 1.18;
+// the short intro (under 1.5 seconds in all): it joins the scene as the wordmark finishes rastering,
+// holds a beat for the glint, then plays the slice at EXIT_SPEED
+const START = RASTER[1] - 0.25;
+const POSE = 0.5;
+const EXIT_SPEED = 1.45;
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -606,9 +611,15 @@ export function runMobilePreloader({ el, reduced, onReveal, onDone, grain }) {
     window.removeEventListener('resize', onResize);
     // free the canvases' backing stores now rather than whenever they are collected
     for (const c of [canvas, metal, work, gridSpr, bg]) if (c) c.width = c.height = 1;
+    document.removeEventListener('keydown', onKey);
+    const hadFocus = el.contains(document.activeElement);
     el.remove();
+    if (hadFocus) document.querySelector('.hero__actions a')?.focus({ preventScroll: true });
     onDone && onDone();
   };
+  let leaving = false;
+  const skipBtn = el.querySelector('.preloader__skip');
+  const onKey = (e) => { if (e.key === 'Escape') skip(); };
 
   if (reduced) {
     st.t = HOLD;
@@ -625,9 +636,11 @@ export function runMobilePreloader({ el, reduced, onReveal, onDone, grain }) {
 
   gsap.set(fill, { scaleX: 0, transformOrigin: '0% 50%' });
   gsap.set(count, { opacity: 0, y: 40 });
+  st.t = START;
+  renderBg(DRAFT[1] + 1);
   gsap.ticker.add(tick);
-  // the scene clock runs through the finished pose and idles there until the exit
-  clock = gsap.to(st, { t: 40, duration: 40, ease: 'none' });
+  // the scene clock runs on from the short intro's start and idles in the finished pose until the exit
+  clock = gsap.fromTo(st, { t: START }, { t: START + 40, duration: 40, ease: 'none' });
 
   const c = { v: 0 };
   let shown = -1;
@@ -637,25 +650,36 @@ export function runMobilePreloader({ el, reduced, onReveal, onDone, grain }) {
     fill.style.transform = `scaleX(${(c.v / 100).toFixed(4)})`;
   };
   const tl = gsap.timeline();
-  tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'none' }, 0)
-    .to(count, { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out' }, 0.4)
-    .to(c, { v: 100, duration: HOLD - 0.5, ease: 'power1.inOut', onUpdate: setCount }, 0.5);
+  tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'none' }, 0)
+    .to(count, { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' }, 0.05)
+    .to(c, { v: 100, duration: POSE - 0.05, ease: 'power1.inOut', onUpdate: setCount }, 0.05);
 
   const exit = () => {
+    if (leaving) return;
+    leaving = true;
     el.classList.add('is-out');
     // the canvas draws the plate itself from here, so the page can show where it opens
     el.style.background = 'transparent';
+    gsap.to(skipBtn, { opacity: 0, duration: 0.15 });
     gsap.timeline()
-      .fromTo(st, { e: 0 }, { e: EXIT, duration: EXIT, ease: 'none' }, 0)
+      .fromTo(st, { e: 0 }, { e: EXIT, duration: EXIT / EXIT_SPEED, ease: 'none' }, 0)
       // the glass starts fading in from the plate's colour under it as the slice begins, so it is
       // there when the halves part
       .add(() => { onReveal && onReveal(MOBILE_HAND); }, 0)
-      .add(finish, EXIT);
+      .add(finish, EXIT / EXIT_SPEED);
   };
-  // leave once the logo is finished and the fonts the hero needs are in (but never wait long)
-  const posed = new Promise((r) => tl.call(r, null, HOLD));
-  const fonts = document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => { }) : Promise.resolve();
-  const cap = new Promise((r) => setTimeout(r, HOLD * 1000 + 1500));
-  Promise.all([posed, Promise.race([fonts, cap])]).then(exit);
+  // "Skip intro" (or Escape): hand over at once
+  const skip = () => {
+    if (leaving) return;
+    leaving = true;
+    tl.kill();
+    gsap.timeline()
+      .add(() => { onReveal && onReveal(MOBILE_HAND); })
+      .to(el, { opacity: 0, duration: 0.2, ease: 'none' })
+      .add(finish);
+  };
+  if (skipBtn) skipBtn.addEventListener('click', skip);
+  document.addEventListener('keydown', onKey);
+  tl.call(exit, null, POSE);
   return tl;
 }

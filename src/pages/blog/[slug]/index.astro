@@ -8,7 +8,7 @@ import PageShell from '../../../components/PageShell.astro';
 import Glass from '../../../components/Glass.astro';
 import Arrow from '../../../components/Arrow.astro';
 import PostCard from '../../../components/PostCard.astro';
-import { wa, pad, longDate, isoDate, readMinutes } from '../../../lib/text.mjs';
+import { pad, longDate, isoDate, readMinutes, postOg } from '../../../lib/text.mjs';
 import { postLd } from '../../../lib/schema.mjs';
 import { getPosts, lastmodOf } from '../../../lib/pages.mjs';
 // the founder's small portrait, as in the home page's About chip
@@ -34,7 +34,8 @@ const head = {
   title: p.data.title,
   description: p.data.description,
   path,
-  ogImage: '/assets/og/home.jpg',
+  // the share image of the service the post's category belongs to
+  ogImage: postOg(p),
   ogAlt: p.data.heading,
   jsonld: postLd(p, modified),
 };
@@ -101,7 +102,8 @@ const head = {
           <div class="post__cta">
             <p class="eyebrow">Work with Urobins</p>
             <p>Want this handled for you? Tell us about your project and we reply within one business day.</p>
-            <a class="pill pill--brand" href={wa(waText)} target="_blank" rel="noopener">Start a project <Arrow /></a>
+            <a class="pill pill--brand" href="/contact/" data-track="cta_click" data-track-label="post_aside_start">Start a project <Arrow /></a>
+            <a class="post__est" href="/estimate/">Or get a rough estimate <Arrow /></a>
           </div>
         </aside>
       </div>

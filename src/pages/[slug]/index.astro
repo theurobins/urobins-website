@@ -1,12 +1,16 @@
 ---
-// One page per service in content/site.mjs (SERVICES), each aimed at one cluster of searches
+// One page per service in content/site.mjs (SERVICES), each aimed at one cluster of searches. Its case
+// studies (content/work.mjs `related`) and guides (a post's `related`) are listed automatically
 import { SITE, SERVICES } from '../../../content/site.mjs';
 import PageShell from '../../components/PageShell.astro';
 import Glass from '../../components/Glass.astro';
 import Arrow from '../../components/Arrow.astro';
-import { wa, mailto, pad, text, lines } from '../../lib/text.mjs';
+import WorkCard from '../../components/WorkCard.astro';
+import PostCard from '../../components/PostCard.astro';
+import TrustModels from '../../components/TrustModels.astro';
+import { wa, pad, text, lines, booking, workFor, postsFor } from '../../lib/text.mjs';
 import { serviceLd } from '../../lib/schema.mjs';
-import { lastmodOf } from '../../lib/pages.mjs';
+import { lastmodOf, getPosts } from '../../lib/pages.mjs';
 
 export function getStaticPaths() {
   return SERVICES.map((s) => ({ params: { slug: s.slug }, props: { s } }));
@@ -17,6 +21,9 @@ const { s } = Astro.props;
 const others = [...s.related, ...SERVICES.map((o) => o.slug).filter((k) => k !== s.slug && !s.related.includes(k))]
   .map((k) => SERVICES.find((o) => o.slug === k));
 const n = s.process.length;
+const bookKind = s.booking || 'discuss';
+const work = workFor(s.slug);
+const guides = postsFor(await getPosts(), [s.slug]).slice(0, 3);
 const head = {
   title: s.title,
   description: s.description,
@@ -26,7 +33,7 @@ const head = {
   jsonld: serviceLd(s, await lastmodOf(`/${s.slug}/`)),
 };
 ---
-<PageShell head={head} bodyClass="page" waText={s.whatsappText} footer={{ ctaHtml: s.ctaHtml, waText: s.whatsappText, current: s.slug }}>
+<PageShell head={head} bodyClass="page" waText={s.whatsappText} bookKind={bookKind} footer={{ ctaHtml: s.ctaHtml, waText: s.whatsappText, current: s.slug }}>
 
     <section class="page-hero" aria-labelledby="page-title">
       <Glass />
@@ -34,7 +41,7 @@ const head = {
         <nav class="crumbs" aria-label="Breadcrumb">
           <ol>
             <li><a href="/">Home</a></li>
-            <li><a href="/#capabilities">Services</a></li>
+            <li><a href="/services/">Services</a></li>
             <li aria-current="page">{s.name}</li>
           </ol>
         </nav>
@@ -43,8 +50,8 @@ const head = {
         <div class="page-hero__foot">
           <p class="page-hero__lede">{s.lede}</p>
           <div class="page-hero__actions">
-            <a class="pill pill--brand pill--lg" href={wa(s.whatsappText)} target="_blank" rel="noopener">Start a project <Arrow /></a>
-            <a class="pill pill--glass pill--lg" href={mailto(`${s.name} project`)}>Email us</a>
+            <a class="pill pill--brand pill--lg" href={booking(bookKind)} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label={`${s.slug}_hero_book`}>Book a free 15-min call <Arrow /></a>
+            <a class="pill pill--glass pill--lg" href="/estimate/" data-track="cta_click" data-track-label={`${s.slug}_hero_estimate`}>Get a rough estimate</a>
           </div>
         </div>
         <ul class="page-hero__chips">
@@ -105,6 +112,27 @@ const head = {
       </ol>
     </section>
 
+    {s.sprint && (
+      <section class="sp-sec" aria-labelledby="sprint-title">
+        <div class="section__head" data-rv>
+          <p class="eyebrow">The 45-day plan</p>
+          <h2 class="section__title" id="sprint-title" set:html={lines(['Three releases,', '<em>one launch date</em>'])} />
+          <p class="section__lede">A typical MVP, day by day. Your plan is written down in the same shape before we start, so you know what you will click through and when.</p>
+        </div>
+        <ol class="plan">
+          {s.sprint.map(([d, t, x]: string[], i: number) => (
+            <li class="plan__step" data-rv style={`--i:${i}`}>
+              <p class="plan__days">{d}</p>
+              <h3 class="plan__title">{t}</h3>
+              <p class="plan__text">{x}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {s.slug === 'mvp-development' && <TrustModels id="mvp-engage" />}
+
     <section class="sp-sec" aria-labelledby="facts-title">
       <div class="facts" data-rv>
         <div class="facts__head">
@@ -124,6 +152,19 @@ const head = {
       </div>
     </section>
 
+    {work.length > 0 && (
+      <section class="sp-sec" aria-labelledby="cases-title">
+        <div class="section__head" data-rv>
+          <p class="eyebrow">Case studies</p>
+          <h2 class="section__title" id="cases-title" set:html={lines(['Shipped,', '<em>and live today</em>'])} />
+          <p class="section__lede">Real projects where this service did the heavy lifting. <a href="/portfolio/">View all case studies</a>.</p>
+        </div>
+        <ul class="work-grid">
+          {work.slice(0, 4).map((w, i) => <WorkCard w={w} i={i} level={3} />)}
+        </ul>
+      </section>
+    )}
+
     <section class="sp-sec qa" id="faq" aria-labelledby="faq-title">
       <div class="qa__head" data-rv>
         <p class="eyebrow">FAQ</p>
@@ -140,11 +181,23 @@ const head = {
       </div>
     </section>
 
+    {guides.length > 0 && (
+      <section class="sp-sec" aria-labelledby="guides-title">
+        <div class="blog-all__head">
+          <h2 class="eyebrow" id="guides-title">Guides on {s.name.toLowerCase()}</h2>
+          <a class="blog-all__link" href="/blog/">Read all guides <Arrow /></a>
+        </div>
+        <ul class="pgrid">
+          {guides.map((p: any) => <PostCard p={p} level={3} />)}
+        </ul>
+      </section>
+    )}
+
     <section class="sp-sec" aria-labelledby="related-title">
       <div class="section__head" data-rv>
         <p class="eyebrow">More from Urobins</p>
         <h2 class="section__title" id="related-title" set:html={lines(['Everything under', '<em>one roof</em>'])} />
-        <p class="section__lede">Most products need more than one of these. One accountable team means nothing gets lost between agencies.</p>
+        <p class="section__lede">Most products need more than one of these. One accountable team means nothing gets lost between agencies. <a href="/services/">See every service</a>.</p>
       </div>
       <ul class="rel">
         {others.map((o, i) => (

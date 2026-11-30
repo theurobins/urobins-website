@@ -1,66 +1,51 @@
-**Urobins** is a full-suite digital solutions and technology agency built to scale modern businesses from the ground up. We bridge the gap between powerful engineering and strategic growth, delivering high-performance websites, custom mobile applications, enterprise CRM systems, and scalable cloud infrastructure.
+# Urobins — [urobins.com](https://urobins.com)
 
-Beyond core development, **urobins** drives revenue through data-backed marketing strategies and search engine optimization (SEO), ensuring businesses not only build exceptional digital products but also reach, engage, and convert their ideal audience.
+**Urobins** (say it *"you-robins"*) is a digital agency headquartered in Bengaluru, Karnataka, with its regional office in Mathura, Uttar Pradesh. One in-house team designs, builds and grows websites, mobile apps, custom CRMs and cloud infrastructure, then markets them with SEO and performance marketing, for startups and growing businesses across India and worldwide.
 
----
+- Website: **https://urobins.com**
+- New projects: **hello@urobins.com** · Client and technical support: **support@urobins.com**
+- Phone / WhatsApp: **+91 8755060559** ([wa.me/918755060559](https://wa.me/918755060559))
+- Book a free 15-minute call: [Project discussion](https://cal.com/theurobins/discuss) · [Brand scaling call](https://cal.com/theurobins/call)
+- Founder: Nikhil Chauhan, CEO & CTO
 
-### Versatile Taglines
+People also search for the brand as U Robins, You Robins, Yurobins or Eurobins. It is one word, and the only website is urobins.com. The social handle is **@theurobins** everywhere.
 
-* **Slogan / Pitch:** *"Engineered for Growth. Powered by Innovation."*
-* **Short Tagline:** *"Your End-to-End Digital Transformation Partner."*
-* **One-Liner:** *"At urobins, we design, build, and scale web applications, cloud architecture, and data-driven marketing systems to accelerate your business."*
+## Official profiles
 
----
+- Instagram: https://www.instagram.com/theurobins/
+- LinkedIn: https://www.linkedin.com/company/theurobins/
+- X: https://x.com/theurobins
+- Facebook: https://www.facebook.com/theurobins/
+- GitHub: https://github.com/theurobins
+- YouTube: https://www.youtube.com/@TheUrobins
 
-### Description Variants by Use Case
+## Services
 
-#### 1. Short Bio / Website Hero Section (30 words)
+- [MVP development](https://urobins.com/mvp-development/): a production-ready MVP in about 45 days
+- [Web development](https://urobins.com/web-development/): business websites, web apps, SaaS platforms and online stores
+- [Mobile app development](https://urobins.com/mobile-app-development/): iOS, Android and Flutter apps with their backend and admin
+- [CRM development](https://urobins.com/crm-development/): custom CRMs, CRM integrations and workflow automation
+- [Cloud & DevOps](https://urobins.com/cloud-devops/): AWS and Google Cloud architecture, migration, CI/CD and managed support
+- [SEO services](https://urobins.com/seo-services/): technical, on-page, content and local SEO
+- [Digital marketing](https://urobins.com/digital-marketing/): Google and Meta ads, social, content and lead generation
 
-> **urobins** is a full-service technology and digital agency. We build custom websites, mobile applications, CRM workflows, and secure cloud infrastructure, paired with strategic SEO and performance marketing to scale your brand.
+All services: https://urobins.com/services/ · Products we build: https://urobins.com/solutions/ · Project estimator: https://urobins.com/estimate/
 
-#### 2. Professional / Client Proposal Pitch (75 words)
+## Offices
 
-> At **urobins**, we empower enterprises and growing startups to thrive in a digital-first economy. As a comprehensive technology and marketing partner, we seamlessly integrate custom web and app development, robust CRM setups, and enterprise cloud solutions with high-impact SEO and performance marketing campaigns. Whether you need to streamline operations, modernize your cloud stack, or dominate search visibility, **urobins** delivers end-to-end digital solutions tailored to driving measurable business growth.
+- Registered head office: 475, 80 Feet Rd, 6th Block, Koramangala, Bengaluru, Karnataka 560095, India
+- Regional office: E-20, 2nd Floor, Shri Radha Florence, Rukmani Vihar, Vrindavan, Mathura, Uttar Pradesh, 281121
 
-#### 3. Bulleted Capabilities Overview (For Portfolios / Service Pages)
+## Commitments
 
-* **Custom Software & Mobile Apps:** Native and cross-platform mobile apps, progressive web apps, and modern front-end/back-end architecture tailored to your business goals.
-* **Web Design & Development:** High-converting, responsive websites optimized for speed, user experience, and accessibility.
-* **CRM & Cloud Infrastructure:** Tailored CRM integrations, cloud migration, automated workflows, and secure server management.
-* **SEO & Growth Marketing:** Programmatic and technical SEO, content marketing, and performance advertising designed to drive organic reach and user acquisition.
+These are standards Urobins works to on every project, not claimed past results: about 45 days from kickoff to a production-ready MVP, a release you can click through every two weeks, a 99.9% uptime target for every environment it runs, a reply to every inquiry within one business day, and 100% of design and engineering done in-house.
 
-Urobins is an end-to-end digital engineering and growth agency. We partner with ambitious startups and enterprises to design, build, and scale high-performance web applications, mobile platforms, cloud systems, and data-driven growth strategies.
+## This repository
 
-🛠️ What We Do
+The source of urobins.com: an [Astro](https://astro.build) static site deployed to Firebase Hosting. See [DEVELOPMENT.md](DEVELOPMENT.md) to run, edit and deploy it.
 
-We offer a complete suite of technology and marketing solutions tailored to accelerate modern businesses:
-
-🕸️ Web Development: High-converting, responsive websites, custom web apps, and enterprise CMS implementations.
-
-📱 Mobile App Development: Native (iOS & Android) and cross-platform application development built for speed, scalability, and seamless user experiences.
-
-🔍 Search Engine Optimization (SEO): Technical SEO, programmatic SEO, and continuous keyword strategy designed to dominate search rankings and drive organic traffic.
-
-📈 Performance Marketing: Data-backed marketing campaigns, content strategies, and lead generation funnels designed for measurable ROI.
-
-⚙️ CRM & Automation: Custom CRM deployments, workflow integrations, and sales pipeline automation to streamline business operations.
-
-☁️ Cloud Infrastructure & Services: Secure cloud architecture, DevOps, migration, server management, and continuous deployment workflows.
-
-💡 Why Choose urobins?
-
-End-to-End Execution: From initial concept and architecture to post-launch marketing and cloud maintenance, we cover the full product lifecycle.
-
-Scalable Engineering: Clean, modern codebases designed to handle growing traffic and business needs without friction.
-
-Data-Driven Growth: We don't just build—we optimize for user conversion, retention, and search visibility.
-
-📬 Contact & Support
-
-Ready to build, scale, or transform your business? Reach out to our team:
-
-General Inquiries: hellourobins@gmail.com
-
-Client & Technical Support: support@urobins.com
-
-Phone / WhatsApp: +91 8755060559
+```bash
+npm install
+npm run dev       # http://localhost:4321
+npm run build     # writes dist/
+```

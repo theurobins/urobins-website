@@ -1,8 +1,9 @@
 ---
-// The inner pages' and 404's nav: the home page's floating bar, linking the About, Portfolio and Blog
-// pages and the home page's Services section
+// The inner pages' and 404's nav: the home page's floating bar. Work, Services, Process, About and
+// Blog, then WhatsApp beside the primary CTA (the contact page). On phones the menu is a sheet with
+// the ways to reach us and the social profiles under the links
 import { SITE } from '../../content/site.mjs';
-import { wa, tel, QUOTE_TEXT } from '../lib/text.mjs';
+import { wa, tel } from '../lib/text.mjs';
 import Arrow from './Arrow.astro';
 
 interface Props { waText: string }
@@ -21,24 +22,30 @@ const { waText } = Astro.props;
         </svg>
       </a>
       <nav class="nav__menu" id="nav-menu" aria-label="Primary">
-        <a href="/about/">About</a>
-        <a href="/#capabilities">Services</a>
         <a href="/portfolio/">Work</a>
+        <a href="/services/">Services</a>
+        <a href="/#process">Process</a>
+        <a href="/about/">About</a>
         <a href="/blog/">Blog</a>
         <div class="nav__reach">
           <p class="nav__avail"><i aria-hidden="true"></i>Taking on new projects</p>
-          <a class="nav__mail" href={`mailto:${SITE.support}`}>{SITE.support}</a>
+          <a class="nav__mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
           <div class="nav__reach-row">
-            <a href={wa(waText)} target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</a>
+            <a href={wa(waText)} target="_blank" rel="noopener" data-track="whatsapp_click"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</a>
             <a href={tel}><svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" />
               </svg>Call&nbsp;us</a>
           </div>
+          <ul class="nav__social" aria-label="Urobins on social media">
+            {SITE.social.map(([n, h, ic]) => (
+              <li><a href={h} target="_blank" rel="noopener me" aria-label={`Urobins on ${n}`} title={n}><svg aria-hidden="true"><use href={`#${ic}`} /></svg></a></li>
+            ))}
+          </ul>
         </div>
       </nav>
       <div class="nav__right">
-        <a class="nav__wa" href={wa(waText)} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg></a>
-        <a class="nav__cta pill pill--brand" href={wa(QUOTE_TEXT)} target="_blank" rel="noopener"><span class="nav__cta-full">Contact</span><span class="nav__cta-quote">Get a quote</span> <Arrow /></a>
+        <a class="nav__wa" href={wa(waText)} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" data-track="whatsapp_click"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg></a>
+        <a class="nav__cta pill pill--brand" href="/contact/" data-track="cta_click" data-track-label="nav_start_project"><span class="nav__cta-full">Start a project</span><span class="nav__cta-quote">Get a quote</span> <Arrow /></a>
         <button class="nav__toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu"><span></span><span></span></button>
       </div>
     </div>

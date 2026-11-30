@@ -13,10 +13,11 @@ interface Props {
   head: Record<string, any>;
   bodyClass: string;
   waText: string;
-  bookText?: string;
+  // which Cal.com call the floating button and the footer offer ('discuss' or 'scaling')
+  bookKind?: string;
   footer: { ctaHtml: string[]; waText: string; current?: string | null };
 }
-const { head, bodyClass, waText, bookText = waText, footer } = Astro.props;
+const { head, bodyClass, waText, bookKind = 'discuss', footer } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -35,9 +36,9 @@ const { head, bodyClass, waText, bookText = waText, footer } = Astro.props;
 <slot />
   </main>
 
-<SiteFooter {...footer} />
+<SiteFooter {...footer} bookKind={bookKind} />
 
-<BookCall waText={bookText} />
+<BookCall kind={bookKind} />
 
   <script>
     import '../scripts/page.js';

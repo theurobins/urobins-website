@@ -162,6 +162,15 @@ html:not(.lenis) body.is-loading {
   overflow: hidden;
 }
 
+/* no intro this visit (see the inline script in index.astro): the loader never paints */
+html.no-intro .preloader {
+  display: none;
+}
+
+html.no-intro:not(.lenis) body.is-loading {
+  overflow: visible;
+}
+
 /* reduced motion: no Lenis to hold the page */
 
 body {
@@ -178,16 +187,6 @@ img,
 video {
   display: block;
   max-width: 100%;
-}
-
-/* no dragging media out, no long-press "Save Image" on iOS (the rest is in src/guard.js) */
-img,
-video,
-svg,
-canvas {
-  -webkit-user-drag: none;
-  -webkit-touch-callout: none;
-  user-select: none;
 }
 
 p,
@@ -244,6 +243,11 @@ em {
 
 .skip:focus {
   transform: none;
+}
+
+/* the hidden attribute always wins over a component's own display (a .pill is inline-flex) */
+[hidden] {
+  display: none !important;
 }
 
 /* read by screen readers and search engines, not drawn */
@@ -690,6 +694,31 @@ a.pill:hover .arr {
   will-change: transform;
 }
 
+/* "Skip intro": quiet, but a real button (keyboard, screen readers) with a 44px tap target */
+.preloader__skip {
+  position: absolute;
+  z-index: 4;
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  right: calc(3.95vw + env(safe-area-inset-right, 0px));
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.86);
+  font: 500 13px/1 var(--sans);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+}
+
+.preloader__skip:hover,
+.preloader__skip:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fff;
+}
+
 /* phones: the laser-cut scene (preloader-mobile.js), drawn wholly on the canvas, so the DOM logo the
    desktop scene lights stays hidden. Fixed gutters rather than viewport fractions; the vignette and the
    grain lift as the plate is sliced open, so the page shows through clean. Every phone block uses PHONE
@@ -842,10 +871,32 @@ a.pill:hover .arr {
 /* phones only: a WhatsApp button beside the quote button in the bar, and on the sheet the ways to
    reach us; the CTA reads "Contact" on wider screens, "Get a quote" on phones. The brand marks are
    white on glass, as the footer's social links */
-.nav__wa,
 .nav__reach,
 .nav__cta-quote {
   display: none;
+}
+
+.nav__wa {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.25s;
+}
+
+.nav__wa:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.nav__wa svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
 }
 
 @media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
@@ -3095,7 +3146,7 @@ body.is-scrolled .hero__scroll {
   position: absolute;
   left: 6%;
   top: 4%;
-  width: 232px;
+  width: 262px;
   padding: 12px 14px 8px;
   border-radius: 16px;
   background: rgba(14, 14, 18, 0.92);
@@ -3104,11 +3155,28 @@ body.is-scrolled .hero__scroll {
 }
 
 .ranks__hd {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font: 500 10.5px/1 var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.45);
   margin-bottom: 8px;
+}
+
+/* the dashboard is illustrative, and says so */
+.ranks__sample {
+  flex: none;
+  padding: 4px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 197, 74, 0.5);
+  background: rgba(246, 197, 74, 0.12);
+  color: #f6c54a;
+  font: 600 9px/1 var(--sans);
+  letter-spacing: 0.1em;
 }
 
 .ranks__row {
@@ -3517,6 +3585,401 @@ body.is-scrolled .hero__scroll {
   outline-offset: 3px;
 }
 
+/* ---------- Products we build (the Process wall as a plain list of solution pages) ---------- */
+a.mock {
+  display: block;
+  color: inherit;
+}
+
+.sols,
+.ship,
+.notes {
+  position: relative;
+  background: var(--ink);
+  color: var(--paper);
+  padding-left: max(16px, 4.1vw, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, 4.1vw, env(safe-area-inset-right, 0px));
+}
+
+.sols {
+  padding-top: 10vh;
+}
+
+.sols__head,
+.notes__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 32px;
+  margin-bottom: 26px;
+}
+
+.sols__head .eyebrow,
+.notes__head .eyebrow {
+  flex-basis: 100%;
+}
+
+.sols__title,
+.notes__title {
+  font: 400 clamp(32px, 3.6vw, 60px)/0.98 var(--serif);
+  letter-spacing: -0.02em;
+}
+
+.sols__all,
+.notes__all,
+.caps__hub {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 14px/1 var(--sans);
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.25s;
+}
+
+.sols__all:hover,
+.notes__all:hover,
+.caps__hub:hover {
+  text-decoration-color: currentColor;
+}
+
+.caps .caps__hub {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: -14px;
+}
+
+.sols__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sols__list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px 0 14px;
+  border-radius: 999px;
+  background: #15151a;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font: 500 14px/1.2 var(--sans);
+  color: rgba(255, 255, 255, 0.88);
+  transition: border-color 0.3s, background-color 0.3s, color 0.3s;
+}
+
+.sols__list a i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--acc, var(--brand-2));
+  box-shadow: 0 0 10px var(--acc, var(--brand-2));
+}
+
+.sols__list a:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: #1b1b22;
+  color: #fff;
+}
+
+.sols__list .arr {
+  width: 0.9em;
+  height: 0.9em;
+  opacity: 0.6;
+}
+
+/* ---------- Shipped work: the client projects ---------- */
+.ship {
+  padding-top: 14vh;
+  padding-bottom: 4vh;
+}
+
+.ship__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ship__link {
+  display: grid;
+  gap: 10px;
+  height: 100%;
+  padding: 12px 12px 22px;
+  border-radius: 24px;
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: border-color 0.4s, transform 0.6s cubic-bezier(.2, .8, .2, 1);
+}
+
+.ship__link:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  transform: translateY(-4px);
+}
+
+.ship__shot {
+  display: block;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #1a1a22;
+}
+
+.ship__shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 1.2s cubic-bezier(.2, .8, .2, 1);
+}
+
+.ship__link:hover .ship__shot img {
+  transform: scale(1.03);
+}
+
+.ship__meta,
+.ship__stack,
+.ship__more,
+.ship__name,
+.ship__text {
+  padding: 0 8px;
+}
+
+.ship__meta {
+  font: 500 12px/1.2 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8f8dff;
+}
+
+.ship__name {
+  font: 400 clamp(28px, 2.4vw, 40px)/1 var(--serif);
+  letter-spacing: -0.015em;
+}
+
+.ship__text {
+  max-width: 34em;
+  font: 400 15px/1.5 var(--sans);
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.ship__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.ship__stack i {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font: 500 12px/1 var(--sans);
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.ship__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font: 500 14px/1 var(--sans);
+}
+
+.ship__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 32px;
+  margin-top: 28px;
+}
+
+.ship__note {
+  max-width: 44em;
+  font: 400 14.5px/1.5 var(--sans);
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.ship__note b {
+  font-weight: 600;
+  color: #fff;
+}
+
+.ship__note a {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-underline-offset: 3px;
+}
+
+/* ---------- Team: the three pods carry a mark instead of a portrait ---------- */
+.member__img--pod {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(70% 60% at 30% 20%, rgba(75, 72, 255, 0.55), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 22px),
+    #121219;
+}
+
+.member__img--pod::after {
+  display: none;
+}
+
+.member__img--pod svg {
+  width: 34%;
+  height: auto;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.92;
+}
+
+/* ---------- Latest notes from the build ---------- */
+.notes {
+  padding-top: 4vh;
+  padding-bottom: 16vh;
+}
+
+.notes__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 24px 24px 26px;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: border-color 0.4s, transform 0.6s cubic-bezier(.2, .8, .2, 1);
+}
+
+.note:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  transform: translateY(-4px);
+}
+
+.note__meta {
+  font: 500 12px/1.2 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8f8dff;
+}
+
+.note__title {
+  font: 400 clamp(24px, 1.9vw, 32px)/1.05 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+.note__text {
+  flex: 1;
+  font: 400 14.5px/1.5 var(--sans);
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.note__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 14px/1 var(--sans);
+}
+
+/* ---------- Footers: two CTAs, the legal links, the phone sheet's social row ---------- */
+.contact__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.contact__legal {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-left: 10px;
+}
+
+.contact__legal a {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.25);
+  text-underline-offset: 3px;
+}
+
+.contact__legal a:hover,
+.contact__legal a[aria-current] {
+  color: #fff;
+}
+
+.nav__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nav__social a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.nav__social svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+@media (max-width: 980px) {
+  .notes__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
+  .ship__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ship {
+    padding-top: 10vh;
+  }
+
+  .ship__foot .pill {
+    width: 100%;
+  }
+
+  .sols__list a {
+    font-size: 13.5px;
+  }
+
+  .contact__legal {
+    display: flex;
+    margin: 10px 0 0;
+  }
+
+  /* the sheet scrolls if a short phone cannot fit the links, the reach block and the social row */
+  .nav__menu {
+    overflow-y: auto;
+  }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 980px), (pointer: coarse) and (max-height: 500px) {
   .nav {
@@ -3579,6 +4042,11 @@ body.is-scrolled .hero__scroll {
   .section__head {
     grid-template-columns: 1fr;
     align-items: start;
+  }
+
+  .caps .caps__hub {
+    grid-column: 1;
+    margin-top: 0;
   }
 
   .section__lede {

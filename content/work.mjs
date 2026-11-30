@@ -3,6 +3,10 @@
 // with numbers the client has confirmed and agreed to publish. Screenshots: src/assets/work/<shot>.webp
 // (1440x900) and <shot>-sm.webp (760 wide); share image: public/assets/og/work-<shot>.jpg (1200x630).
 // `related` lists service pages that fit the project, shown as "Related services".
+// Optional, only once the client has confirmed them in writing and agreed to publish:
+//   outcome: ['<a result the client confirmed>', ...]   one line per result, shown as "Results"
+//   quote:   { text: '...', author: 'Full Name', role: 'Founder, Company' }   shown as a testimonial
+// Never estimate, round up or invent these: leave the field out until there is a confirmed number.
 
 export const WORK = [
   {

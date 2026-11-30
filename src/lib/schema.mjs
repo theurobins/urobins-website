@@ -1,8 +1,9 @@
 // The pages' structured data (JSON-LD), built from content/site.mjs so the facts, the FAQ and the
 // visible copy can never drift apart.
 // Every builder takes the page's own dateModified (src/lib/pages.mjs lastmodOf), never a site-wide date.
-import { SITE, HOME, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG } from '../../content/site.mjs';
-import { ORG, WEBSITE, FOUNDER, abs, pageUrl, workUrl, postUrl, isoDate } from './text.mjs';
+import { SITE, HOME, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG, SERVICES_PAGE, SOLUTIONS_PAGE, ESTIMATE_PAGE, LEGAL, ENGAGEMENT } from '../../content/site.mjs';
+import { SOLUTIONS } from '../../content/solutions.mjs';
+import { ORG, WEBSITE, FOUNDER, abs, pageUrl, solutionUrl, workUrl, postUrl, postOg, isoDate } from './text.mjs';
 
 const phoneLd = SITE.phone.replace(' ', '-');
 const logo = {
@@ -241,7 +242,7 @@ export function postLd(p, date) {
       orgRef,
       websiteRef,
       founder,
-      webPage('WebPage', url, p.data.title, p.data.description, date, '/assets/og/home.jpg', { mainEntity: { '@id': `${url}#post` } }),
+      webPage('WebPage', url, p.data.title, p.data.description, date, postOg(p), { mainEntity: { '@id': `${url}#post` } }),
       {
         '@type': 'BlogPosting',
         '@id': `${url}#post`,
@@ -249,7 +250,7 @@ export function postLd(p, date) {
         description: p.data.description,
         url,
         mainEntityOfPage: { '@id': `${url}#webpage` },
-        image: abs('/assets/og/home.jpg'),
+        image: abs(postOg(p)),
         datePublished: isoDate(p.data.published),
         dateModified: date,
         author: { '@id': FOUNDER },
@@ -341,10 +342,124 @@ export function serviceLd(s, date) {
         '@id': `${url}#breadcrumb`,
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.origin}/` },
-          { '@type': 'ListItem', position: 2, name: s.name, item: url },
+          { '@type': 'ListItem', position: 2, name: 'Services', item: abs('/services/') },
+          { '@type': 'ListItem', position: 3, name: s.name, item: url },
         ],
       },
       faqLd(url, s.faqs),
+    ],
+  };
+}
+
+// /services/: the hub, an ItemList of every service page, and the engagement models as offers
+export function servicesLd(date) {
+  const url = abs('/services/');
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      orgRef,
+      websiteRef,
+      webPage('CollectionPage', url, SERVICES_PAGE.title, SERVICES_PAGE.description, date, '/assets/og/services.jpg', {
+        about: { '@id': ORG },
+        mainEntity: {
+          '@type': 'ItemList',
+          name: `${SITE.name} services`,
+          itemListElement: SERVICES.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: pageUrl(s) })),
+        },
+      }),
+      {
+        '@type': 'OfferCatalog',
+        '@id': `${url}#engagement`,
+        name: `${SITE.name} engagement models`,
+        itemListElement: ENGAGEMENT.models.map((m) => ({ '@type': 'Offer', name: m.name, description: m.text, seller: { '@id': ORG } })),
+      },
+      breadcrumb(url, [['Services', '/services/']]),
+    ],
+  };
+}
+
+export function solutionsLd(date) {
+  const url = abs('/solutions/');
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      orgRef,
+      websiteRef,
+      webPage('CollectionPage', url, SOLUTIONS_PAGE.title, SOLUTIONS_PAGE.description, date, '/assets/og/solutions.jpg', {
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: SOLUTIONS.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: solutionUrl(s) })),
+        },
+      }),
+      breadcrumb(url, [['Solutions', '/solutions/']]),
+    ],
+  };
+}
+
+export function solutionLd(s, date) {
+  const url = solutionUrl(s);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      orgRef,
+      websiteRef,
+      webPage('WebPage', url, s.title, s.description, date, `/assets/og/solution-${s.slug}.jpg`, { about: { '@id': `${url}#service` }, mainEntity: { '@id': `${url}#service` } }),
+      {
+        '@type': 'Service',
+        '@id': `${url}#service`,
+        name: s.name,
+        serviceType: s.eyebrow,
+        description: s.lede,
+        url,
+        provider: { '@id': ORG },
+        areaServed,
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: `${s.name}: core modules`,
+          itemListElement: s.modules.map(([n, d]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: n, description: d } })),
+        },
+      },
+      breadcrumb(url, [['Solutions', '/solutions/'], [s.name, `/solutions/${s.slug}/`]]),
+      faqLd(url, s.faqs),
+    ],
+  };
+}
+
+export function estimateLd(date) {
+  const url = abs('/estimate/');
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      orgRef,
+      websiteRef,
+      webPage('WebPage', url, ESTIMATE_PAGE.title, ESTIMATE_PAGE.description, date, '/assets/og/estimate.jpg', { about: { '@id': ORG } }),
+      {
+        '@type': 'WebApplication',
+        '@id': `${url}#app`,
+        name: `${SITE.name} project estimator`,
+        url,
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Any (runs in the browser)',
+        isAccessibleForFree: true,
+        description: ESTIMATE_PAGE.lede,
+        publisher: { '@id': ORG },
+      },
+      breadcrumb(url, [['Project estimator', '/estimate/']]),
+    ],
+  };
+}
+
+export function legalLd(kind, date) {
+  const L = LEGAL[kind];
+  const path = kind === 'privacy' ? '/privacy-policy/' : '/terms/';
+  const url = abs(path);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      orgRef,
+      websiteRef,
+      webPage('WebPage', url, L.title, L.description, date, '/assets/og/home.jpg', { about: { '@id': ORG } }),
+      breadcrumb(url, [[kind === 'privacy' ? 'Privacy policy' : 'Terms of use', path]]),
     ],
   };
 }
