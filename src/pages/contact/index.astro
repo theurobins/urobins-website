@@ -63,7 +63,7 @@ const calls = [SITE.booking.discuss, SITE.booking.scaling];
         <li class="start__card" data-rv style="--i:0">
           <p class="start__num" aria-hidden="true">01</p>
           <h3 class="start__name">Book a free call</h3>
-          <p class="start__text">{SITE.booking.discuss.minutes} minutes with the founder to talk through what you are building. Pick a slot that suits you.</p>
+          <p class="start__text">{SITE.booking.discuss.minutes} minutes with our team to talk through what you are building. Pick a slot that suits you.</p>
           <div class="start__links">
             {calls.map((c, i) => <a class={`pill ${i ? 'pill--glass' : 'pill--brand'}`} href={c.url} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label={`contact_${c.label}`}>{c.label} <Arrow /></a>)}
           </div>

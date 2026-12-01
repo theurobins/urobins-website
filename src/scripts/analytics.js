@@ -12,7 +12,7 @@ const LIVE = /^(www\.)?urobins\.com$/.test(location.hostname);
 const ON = LIVE && Boolean(GA || PIXEL);
 
 // the Pixel's standard events for the ones it understands
-const PIXEL_STANDARD = { contact_form_submit: 'Lead', discovery_call_click: 'Schedule', whatsapp_click: 'Contact' };
+const PIXEL_STANDARD = { contact_form_submit: 'Lead', estimate_unlocked: 'Lead', discovery_call_click: 'Schedule', whatsapp_click: 'Contact' };
 
 export function track(name, params = {}) {
   if (!ON) return;

@@ -1,10 +1,11 @@
 ---
-// /estimate/: the scope and rough-estimate calculator. Four steps (what, how big, add-ons, result),
-// worked by src/scripts/estimate.js with no dependencies; its numbers live in content/estimate.mjs and
-// are labelled as illustrative wherever they show. Without JavaScript every step shows, with a static
-// table of the base ranges, and the contact links still work.
+// /estimate/: the project estimator. Five steps (the problem, how big, add-ons, unlock, result), worked
+// by src/scripts/estimate.js with no dependencies; its numbers live in content/estimate.mjs. The visitor
+// starts from a problem they recognise (or their own words), and leaves a name and phone number to see
+// the price, which is filed as a lead in Urobins Desk (PUBLIC_LEADS_ENDPOINT). Without JavaScript the
+// first three steps show, with a static table of starting prices, and the contact links still work.
 import { SITE, ESTIMATE_PAGE } from '../../../content/site.mjs';
-import { TYPES, SCOPES, ADDONS } from '../../../content/estimate.mjs';
+import { INDUSTRIES, PROBLEMS, SCOPES, ADDONS, AGENCY_TIME, MAX_DAYS, estimateFor } from '../../../content/estimate.mjs';
 import PageShell from '../../components/PageShell.astro';
 import Glass from '../../components/Glass.astro';
 import Arrow from '../../components/Arrow.astro';
@@ -14,16 +15,20 @@ import { range, timeline } from '../../lib/money.mjs';
 import { estimateLd } from '../../lib/schema.mjs';
 import { lastmodOf } from '../../lib/pages.mjs';
 
+const leadsEndpoint = import.meta.env.PUBLIC_LEADS_ENDPOINT || '';
+const formEndpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || 'https://api.web3forms.com/submit';
+const formKey = import.meta.env.PUBLIC_WEB3FORMS_KEY || '';
 const waText = "Hi Urobins, I used your estimator and I'd like to discuss my project.";
 const head = {
   title: ESTIMATE_PAGE.title,
   description: ESTIMATE_PAGE.description,
   path: '/estimate/',
   ogImage: '/assets/og/estimate.jpg',
-  ogAlt: 'Urobins project estimator: a rough timeline and budget range in four steps',
+  ogAlt: 'Urobins project estimator: pick your problem, see the price and timeline',
   jsonld: estimateLd(await lastmodOf('/estimate/')),
 };
-const LABEL = `Illustrative planning range — exact fixed scope follows a ${SITE.booking.discuss.minutes}-min discovery call`;
+const LABEL = `Planning range. Your exact fixed price follows a free ${SITE.booking.discuss.minutes}-min call, and nothing is payable until you approve the scope.`;
+const industryName = Object.fromEntries(INDUSTRIES.map((i) => [i.id, i.name]));
 ---
 <PageShell head={head} bodyClass="page" waText={waText} footer={{ ctaHtml: ['Want an exact', '<em>number?</em>'], waText, current: '/estimate/' }}>
 
@@ -45,26 +50,35 @@ const LABEL = `Illustrative planning range — exact fixed scope follows a ${SIT
     </section>
 
     <section class="sp-sec" aria-label="Estimator">
-      <form class="est" id="est" data-wa={SITE.whatsapp} data-book={booking()} novalidate>
+      <form class="est" id="est" data-wa={SITE.whatsapp} data-book={booking()} data-leads={leadsEndpoint} data-endpoint={formEndpoint} data-key={formKey} novalidate>
         <ol class="est__progress" aria-hidden="true">
-          <li class="is-on">What</li><li>Scope</li><li>Add-ons</li><li>Estimate</li>
+          <li class="is-on">Problem</li><li>Size</li><li>Add-ons</li><li>Unlock</li><li>Estimate</li>
         </ol>
 
         <fieldset class="est__step" data-step="1">
-          <legend class="est__legend" tabindex="-1"><span>Step 1 of 4</span>What are you building?</legend>
-          <div class="est__opts">
-            {TYPES.map((t, i) => (
-              <label class="opt">
-                <input type="radio" name="type" value={t.id} checked={i === 1}>
-                <span class="opt__name">{t.name}</span>
-                <span class="opt__text">{t.text}</span>
+          <legend class="est__legend" tabindex="-1"><span>Step 1 of 5</span>Which problem sounds like yours?</legend>
+          <p class="est__hint">Pick the one closest to your business, or describe your own.</p>
+          <div class="est__filters" role="group" aria-label="Filter by industry" hidden>
+            {INDUSTRIES.map((ind, i) => <button type="button" class="est__filter" data-industry={ind.id} aria-pressed={i === 0 ? 'true' : 'false'}>{ind.name}</button>)}
+          </div>
+          <div class="est__opts est__opts--problems">
+            {PROBLEMS.map((s, i) => (
+              <label class={`opt opt--problem${s.custom ? ' opt--custom' : ''}`} data-industry={s.industry}>
+                <input type="radio" name="solution" value={s.id} checked={i === 0}>
+                <span class="opt__tag">{s.custom ? 'Your own problem' : industryName[s.industry]}</span>
+                <span class="opt__name">“{s.problem}”</span>
+                <span class="opt__text"><b>We build:</b> {s.name}</span>
               </label>
             ))}
           </div>
+          <label class="est__field est__field--details">
+            <span class="est__field-k">Tell us in your own words <em data-details-hint>(optional)</em></span>
+            <textarea name="details" rows="3" maxlength="3000" placeholder="e.g. We run 3 cafés. Orders come on WhatsApp and calls, and we lose track at rush hour…"></textarea>
+          </label>
         </fieldset>
 
         <fieldset class="est__step" data-step="2">
-          <legend class="est__legend" tabindex="-1"><span>Step 2 of 4</span>How big is the first version?</legend>
+          <legend class="est__legend" tabindex="-1"><span>Step 2 of 5</span>How big should the first version be?</legend>
           <div class="est__opts est__opts--3">
             {SCOPES.map((sc, i) => (
               <label class="opt">
@@ -77,34 +91,77 @@ const LABEL = `Illustrative planning range — exact fixed scope follows a ${SIT
         </fieldset>
 
         <fieldset class="est__step" data-step="3">
-          <legend class="est__legend" tabindex="-1"><span>Step 3 of 4</span>Which add-on modules do you need?</legend>
-          <p class="est__hint">Optional. Pick any that apply.</p>
+          <legend class="est__legend" tabindex="-1"><span>Step 3 of 5</span>Anything to add?</legend>
+          <p class="est__hint">Optional. Pick any that apply; what your solution already includes costs nothing extra.</p>
           <div class="est__opts">
             {ADDONS.map((a) => (
-              <label class="opt opt--check">
+              <label class="opt opt--check" data-addon={a.id}>
                 <input type="checkbox" name="addons" value={a.id}>
                 <span class="opt__name">{a.name}</span>
                 <span class="opt__text">{a.text}</span>
+                <span class="opt__incl" hidden>Included</span>
               </label>
             ))}
           </div>
+          <label class="est__field">
+            <span class="est__field-k">Anything else you need? <em>(optional)</em></span>
+            <input type="text" name="extras" maxlength="1000" placeholder="e.g. Tally sync, loyalty points, a delivery partner app…">
+          </label>
         </fieldset>
 
-        <div class="est__step est__result" data-step="4" role="region" aria-labelledby="est-result-title">
-          <h2 class="est__legend" id="est-result-title" tabindex="-1"><span>Step 4 of 4</span>Your rough estimate</h2>
+        <div class="est__step est__unlock" data-step="4" role="region" aria-labelledby="est-unlock-title">
+          <h2 class="est__legend" id="est-unlock-title" tabindex="-1"><span>Step 4 of 5</span>Your estimate is ready</h2>
+          <div class="est__teaser" aria-hidden="true">
+            <div class="est__figure"><p class="est__k">Ready in</p><p class="est__v" data-out="teaser-time">~21 days</p></div>
+            <div class="est__figure est__figure--locked"><p class="est__k">Your price</p><p class="est__v"><span class="est__blur">₹48,999–₹86,999</span><i class="est__lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" /></svg></i></p></div>
+          </div>
+          <p class="est__unlock-lede">This build costs about <strong data-out="teaser-save">80%</strong> less than a typical agency quote. Tell us who to send it to and see it instantly.</p>
+          <div class="est__lead">
+            <label class="est__field">
+              <span class="est__field-k">Your name</span>
+              <input type="text" name="name" autocomplete="name" maxlength="120" required>
+            </label>
+            <label class="est__field">
+              <span class="est__field-k">Phone / WhatsApp</span>
+              <input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="98765 43210" required>
+            </label>
+            <label class="est__field est__field--wide">
+              <span class="est__field-k">Business name <em>(optional)</em></span>
+              <input type="text" name="business" autocomplete="organization" maxlength="160">
+            </label>
+            {/* a field people never see: bots fill it in */}
+            <label class="est__hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+          <p class="est__status" role="status" aria-live="polite"></p>
+          <button class="pill pill--brand pill--lg est__unlock-btn" type="button" data-unlock>Show my estimate <Arrow /></button>
+          <p class="est__consent">We will call or WhatsApp you once about this estimate. No spam, never shared. <a href="/privacy-policy/">Privacy policy</a></p>
+        </div>
+
+        <div class="est__step est__result" data-step="5" role="region" aria-labelledby="est-result-title">
+          <h2 class="est__legend" id="est-result-title" tabindex="-1"><span>Step 5 of 5</span><b class="est__hi" data-out="hello">Your rough estimate</b></h2>
           <div class="est__cur" role="radiogroup" aria-label="Currency">
             <label><input type="radio" name="cur" value="inr" checked><span>₹ INR</span></label>
             <label><input type="radio" name="cur" value="usd"><span>$ USD</span></label>
           </div>
           <div class="est__out" aria-live="polite">
-            <div class="est__figure">
-              <p class="est__k">Ballpark timeline</p>
-              <p class="est__v" data-out="time">Pick your options above</p>
+            <div class="est__figure est__figure--ours">
+              <p class="est__k">Live in</p>
+              <p class="est__v" data-out="time">–</p>
+              <p class="est__vs">Other agencies: <s>{AGENCY_TIME}</s></p>
             </div>
-            <div class="est__figure">
-              <p class="est__k">Indicative budget</p>
+            <div class="est__figure est__figure--ours">
+              <p class="est__k">Urobins price</p>
               <p class="est__v" data-out="budget">–</p>
+              <p class="est__vs">Other agencies: <s data-out="agency">–</s></p>
             </div>
+          </div>
+          <div class="est__save">
+            <p class="est__save-k">You save up to <strong data-out="save-pct">–</strong> <span data-out="save-amt"></span></p>
+            <div class="est__bars" aria-hidden="true">
+              <div class="est__bar est__bar--them"><span>Typical agency</span><i style="--w:1"></i><b data-out="bar-them">–</b></div>
+              <div class="est__bar est__bar--us"><span>Urobins</span><i data-out="bar-us-w" style="--w:.2"></i><b data-out="bar-us">–</b></div>
+            </div>
+            <p class="est__why"><strong>Why so affordable?</strong> One in-house team (no freelancers or middlemen), proven modules we reuse instead of building from zero, and a fixed weekly demo so nothing drifts. You own 100% of the code.</p>
           </div>
           <p class="est__label">{LABEL}</p>
           <div class="est__detail">
@@ -113,12 +170,12 @@ const LABEL = `Illustrative planning range — exact fixed scope follows a ${SIT
               <ul class="est__list" data-out="scope"></ul>
             </div>
             <div>
-              <p class="est__k">Recommended stack</p>
+              <p class="est__k">What you get</p>
               <ul class="est__chips" data-out="stack"></ul>
             </div>
           </div>
           <div class="est__actions">
-            <a class="pill pill--brand pill--lg" href={booking()} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label="estimate_book">Book a free 15-min call <Arrow /></a>
+            <a class="pill pill--brand pill--lg" href={booking()} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label="estimate_book">Lock this price on a free call <Arrow /></a>
             <a class="pill pill--glass pill--lg" href={SITE.whatsapp} target="_blank" rel="noopener" data-out="wa" data-track="whatsapp_click" data-track-label="estimate_whatsapp">Send scope on WhatsApp</a>
             <a class="pill pill--glass pill--lg" href="/contact/#inquiry" data-out="brief" data-track="cta_click" data-track-label="estimate_prefill_brief">Pre-fill a project brief</a>
           </div>
@@ -132,13 +189,13 @@ const LABEL = `Illustrative planning range — exact fixed scope follows a ${SIT
 
       <noscript>
         <div class="est-table">
-          <p class="eyebrow">Base ranges</p>
-          <p>{LABEL}.</p>
+          <p class="eyebrow">Starting prices</p>
+          <p>{LABEL} Every build goes live within {MAX_DAYS} days.</p>
           <table>
-            <thead><tr><th scope="col">Project</th>{SCOPES.map((sc) => <th scope="col">{sc.name}</th>)}</tr></thead>
+            <thead><tr><th scope="col">Problem</th><th scope="col">We build</th>{SCOPES.map((sc) => <th scope="col">{sc.name}</th>)}<th scope="col">Other agencies</th></tr></thead>
             <tbody>
-              {TYPES.map((t) => (
-                <tr><th scope="row">{t.name}</th>{SCOPES.map((sc) => <td>{timeline(t.scope[sc.id].days)}<br>{range(t.scope[sc.id].inr)}</td>)}</tr>
+              {PROBLEMS.filter((s) => !s.custom).map((s) => (
+                <tr><td>{s.problem}</td><th scope="row">{s.name}</th>{SCOPES.map((sc) => { const e = estimateFor(s, sc); return <td>{timeline(e.days)}<br>{range(e.inr)}</td>; })}<td>{range(s.agency)}</td></tr>
               ))}
             </tbody>
           </table>

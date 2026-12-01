@@ -4,10 +4,10 @@
 import { getCollection } from 'astro:content';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SITE, HOME, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG, TEAM, ENGAGEMENT, SERVICES_PAGE, SOLUTIONS_PAGE, ESTIMATE_PAGE, LEGAL } from '../../content/site.mjs';
+import { SITE, HOME, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG, TEAM, GLANCE, ENGAGEMENT, SERVICES_PAGE, SOLUTIONS_PAGE, ESTIMATE_PAGE, LEGAL } from '../../content/site.mjs';
 import { WORK } from '../../content/work.mjs';
 import { SOLUTIONS } from '../../content/solutions.mjs';
-import { TYPES, SCOPES, ADDONS, USD_RATE } from '../../content/estimate.mjs';
+import { PROBLEMS, SCOPES, ADDONS, USD_RATE, AGENCY_TIME, MAX_DAYS } from '../../content/estimate.mjs';
 import { lastmod } from './lastmod.mjs';
 
 // newest first
@@ -31,13 +31,13 @@ export async function pages() {
   const cards = (list) => list.map((x) => (x.data ? [x.id, x.data.heading] : [x.slug, x.name]));
   const related = (slugs) => [...WORK.filter((w) => w.related.some((r) => slugs.includes(r))), ...posts.filter((p) => p.data.related.some((r) => slugs.includes(r)))];
   const list = [
-    ['/', [SITE, HOME, TEAM, homeSource(), cards(WORK), cards(homeGuides(posts)), SOLUTIONS.map((s) => [s.slug, s.short])]],
+    ['/', [SITE, HOME, TEAM, GLANCE, homeSource(), cards(WORK), cards(homeGuides(posts)), SOLUTIONS.map((s) => [s.slug, s.short])]],
     ['/services/', [SERVICES_PAGE, ENGAGEMENT, SERVICES.map((s) => [s.slug, s.name, s.blurb]), SOLUTIONS.map((s) => [s.slug, s.name])]],
     ...SERVICES.map((s) => [`/${s.slug}/`, [s, SITE.booking, cards(related([s.slug]))]]),
     ['/solutions/', [SOLUTIONS_PAGE, SOLUTIONS.map((s) => [s.slug, s.name, s.description])]],
     ...SOLUTIONS.map((s) => [`/solutions/${s.slug}/`, [s, cards(related(s.services))]]),
-    ['/estimate/', [ESTIMATE_PAGE, TYPES, SCOPES, ADDONS, USD_RATE, SITE.booking]],
-    ['/about/', [ABOUT, TEAM, SITE.founder, SITE.offices, SITE.commitments, HOME.process, SITE.social]],
+    ['/estimate/', [ESTIMATE_PAGE, PROBLEMS, SCOPES, ADDONS, USD_RATE, AGENCY_TIME, MAX_DAYS, SITE.booking]],
+    ['/about/', [ABOUT, TEAM, GLANCE, SITE.offices, SITE.commitments, HOME.process, SITE.social]],
     ['/portfolio/', [PORTFOLIO, WORK.map((w) => [w.slug, w.name, w.kind, w.industry, w.summary])]],
     ...WORK.map((w) => [`/portfolio/${w.slug}/`, [w]]),
     ['/blog/', [BLOG, posts.map((p) => [p.id, p.data.heading, p.data.description, p.data.published])]],

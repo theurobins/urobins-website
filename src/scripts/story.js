@@ -47,7 +47,7 @@ const PORTRAIT_LINE = 'M -12 24 C 40 34, 92 70, 132 112 C 168 150, 206 176, 248 
   'C 294 74, 258 78, 254 108 C 250 146, 292 196, 342 212 C 364 219, 386 222, 404 222';
 // phones in landscape: the title holds the left of the stage and the copy the right, so the line (over
 // the whole stage, 844x390) enters low on the left, runs under the title, loops once in the gap
-// between the two and leaves along the bottom under the founder
+// between the two and leaves along the bottom under the studio
 const LANDSCAPE_LINE = 'M -12 352 C 70 346, 150 318, 236 318 C 322 318, 372 346, 410 330 C 446 315, 452 278, 428 262 ' +
   'C 404 246, 380 270, 392 296 C 404 322, 452 336, 500 338 C 590 342, 690 350, 760 390 C 790 407, 830 412, 860 412';
 
@@ -365,11 +365,11 @@ export function initStory({ reduced, smooth }) {
 
   // the grid text reveals in two timed beats (they finish even if scrolling pauses): the first
   // paragraph line by line with the labels as the letters land, then the second paragraph and the
-  // founder during the glide. Scrolling back well above a beat reverses it.
+  // studio during the glide. Scrolling back well above a beat reverses it.
   const eyebrows = [...section.querySelectorAll('.about__grid .eyebrow')];
   const [p1, p2] = section.querySelectorAll('.about__copy p');
-  const founderImg = section.querySelector('.founder__img');
-  const founderText = section.querySelector('.founder__text');
+  const studioImg = section.querySelector('.studio__img');
+  const studioText = section.querySelector('.studio__text');
   const beat1 = gsap.timeline({ paused: true });
   const beat2 = gsap.timeline({ paused: true });
   const buildBeats = () => {
@@ -386,8 +386,8 @@ export function initStory({ reduced, smooth }) {
       beat1.fromTo(pathWord, { skewX: -14 }, { skewX: 0, duration: 0.3, ease: 'power2.inOut' }, 0);
       beat2.fromTo(eyebrows[0], rise, { ...to, duration: 0.7 }, 0)
         .fromTo(lines1, rise, { ...to, duration: 0.7, stagger: 0.067 }, 0.06)
-        .fromTo(founderImg, rise, { ...to, duration: 0.7 }, 0.3)
-        .fromTo(founderText, rise, { ...to, duration: 0.7 }, 0.42);
+        .fromTo(studioImg, rise, { ...to, duration: 0.7 }, 0.3)
+        .fromTo(studioText, rise, { ...to, duration: 0.7 }, 0.42);
       beat1.progress(progress[0]); beat2.progress(progress[1]);
       return;
     }
@@ -396,8 +396,8 @@ export function initStory({ reduced, smooth }) {
       .fromTo(eyebrows[1], rise, to, 0.27)
       .fromTo(pathWord, { skewX: -14 }, { skewX: 0, duration: 0.3, ease: 'power2.inOut' }, 0);
     beat2.fromTo(lines2, rise, { ...to, duration: 0.7, stagger: 0.067 }, 0)
-      .fromTo(founderImg, rise, { ...to, duration: 0.7 }, 0.03)
-      .fromTo(founderText, rise, { ...to, duration: 0.7 }, 0.17);
+      .fromTo(studioImg, rise, { ...to, duration: 0.7 }, 0.03)
+      .fromTo(studioText, rise, { ...to, duration: 0.7 }, 0.17);
     beat1.progress(progress[0]); beat2.progress(progress[1]);
   };
   if (!reduced) {
@@ -413,7 +413,7 @@ export function initStory({ reduced, smooth }) {
     beat(beat2, mobile ? 100 : 111);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildBeats);
   } else {
-    gsap.set([...eyebrows, p1, p2, founderImg, founderText], { opacity: 1 });
+    gsap.set([...eyebrows, p1, p2, studioImg, studioText], { opacity: 1 });
   }
 
   // the stage's moving parts keep their layers from the start (is-live), but the smoke only drifts

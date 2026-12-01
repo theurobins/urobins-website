@@ -9,7 +9,6 @@ import PostCard from '../../components/PostCard.astro';
 import { lines } from '../../lib/text.mjs';
 import { blogLd } from '../../lib/schema.mjs';
 import { getPosts, lastmodOf } from '../../lib/pages.mjs';
-import avatar from '../../assets/team/team-1-sm.webp?url';
 
 const posts = await getPosts();
 const featured = posts.find((p) => p.data.featured) ?? posts[0];
@@ -61,7 +60,7 @@ const head = {
       <ul class="pgrid" id="blog-grid">
         {rest.map((p) => <PostCard p={p} />)}
       </ul>
-      <p class="posts__by"><img class="byline__img" src={avatar} alt="" width="36" height="36">Written by <a href="/about/">{SITE.founder.name}</a>, {SITE.founder.role} at Urobins.</p>
+      <p class="posts__by"><span class="byline__img byline__img--mark" aria-hidden="true"><svg viewBox="0 0 340 303"><use href="#logo-mark" /></svg></span>Written by <a href="/about/">the Urobins team</a>: the engineers, designers and marketers who build and grow the products these guides describe.</p>
     </section>
 
 </PageShell>

@@ -35,7 +35,7 @@ Most business owners we talk to have already been told three different things: â
 
 Shopify is a hosted e-commerce platform. You pay a monthly subscription, and Shopify handles hosting, security and checkout. You choose a theme, add products and connect a payment gateway.
 
-**Best for:** brands whose website is mainly a shop. Two of our own projects, [Swarica](/portfolio/swarica/) and [Ajar Organics](/portfolio/ajar-organics/), run on Shopify for exactly this reason: the teams can add products and run promotions without a developer.
+**Best for:** brands whose website is mainly a shop. Our client [Ajar Organics](/portfolio/ajar-organics/) runs on Shopify for exactly this reason: the team can add products and run promotions without a developer.
 
 **Watch for:**
 - Monthly subscription plus paid apps, which add up as you grow.
@@ -63,7 +63,7 @@ A custom site is written for your business, typically with a modern framework su
 - Sites that must integrate deeply with a CRM, ERP or your own software.
 - Brands where speed, design freedom and security are priorities.
 
-Our property platform [95Acre](/portfolio/95acre/) and the [Couponbaazi](/portfolio/couponbaazi/) website are custom builds, because their search, listings and product stories needed more than a template could give.
+Our property platform [95Acre](/portfolio/95acre/), the [Couponbaazi](/portfolio/couponbaazi/) website and the [Swarica](/portfolio/swarica/) fragrance store are custom builds, because their search, listings, scent quiz and product stories needed more than a template could give.
 
 **Watch for:**
 - Higher up-front cost than a theme.

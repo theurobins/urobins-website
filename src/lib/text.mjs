@@ -2,15 +2,14 @@
 // rss.xml, the pages' Markdown twins, the agent skill and the WebMCP facts. The endpoints in src/pages
 // serve these strings; the .astro pages use the helpers.
 import { createHash } from 'node:crypto';
-import { SITE, HOME, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG, TEAM, ENGAGEMENT, SERVICES_PAGE, SOLUTIONS_PAGE, ESTIMATE_PAGE, LEGAL } from '../../content/site.mjs';
+import { SITE, HOME, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG, TEAM, GLANCE, ENGAGEMENT, SERVICES_PAGE, SOLUTIONS_PAGE, ESTIMATE_PAGE, LEGAL } from '../../content/site.mjs';
 import { WORK } from '../../content/work.mjs';
 import { SOLUTIONS } from '../../content/solutions.mjs';
-import { TYPES, SCOPES, ADDONS } from '../../content/estimate.mjs';
+import { PROBLEMS, SCOPES, ADDONS, AGENCY_TIME, MAX_DAYS, estimateFor } from '../../content/estimate.mjs';
 import { range, timeline } from './money.mjs';
 
 export const ORG = `${SITE.origin}/#organization`;
 export const WEBSITE = `${SITE.origin}/#website`;
-export const FOUNDER = `${SITE.origin}/#founder`;
 export const YEAR = String(new Date().getFullYear());
 export const QUOTE_TEXT = "Hi Urobins, I'd like a quote for a project.";
 
@@ -114,11 +113,10 @@ ${SOLUTIONS.map((s) => `- [${s.name}](${solutionUrl(s)}): ${s.description}`).joi
 ## Company
 
 - [Home page](${SITE.origin}/): who we are, how we work, commitments, shipped work and FAQ
-- [About Urobins](${abs('/about/')}): the company, the founder, the team, principles and where we work
+- [About Urobins](${abs('/about/')}): the company at a glance, the team, principles and where we work
 - [Contact](${abs('/contact/')}): book a call, send a brief, email, phone and WhatsApp
-- [Project estimator](${abs('/estimate/')}): an illustrative timeline and budget range in four steps
-- Founder: ${SITE.founder.name}, ${SITE.founder.role}
-- Team: ${TEAM.pods.map((p) => p.name).join(', ')}, led by the founder; no other named people
+- [Project estimator](${abs('/estimate/')}): pick a business problem and see a timeline (within 45 days) and price beside typical agency quotes
+- Team: one in-house team in ${TEAM.pods.length} pods (${TEAM.pods.map((p) => p.name).join(', ')}); nothing is outsourced
 - Location: ${located}
 - Good fit for: startups and growing businesses that want one accountable partner to build a website, app, CRM or cloud platform and then grow it with SEO and digital marketing
 
@@ -176,7 +174,9 @@ Every engagement includes:
 ${ENGAGEMENT.trust.map(([t, d]) => `- **${t}**: ${d}`).join('\n')}
 `;
 
-const teamMd = () => `${SITE.founder.name}, ${SITE.founder.role}, leads every engagement. ${TEAM.pods.map((p) => `**${p.name}** (${p.role}): ${p.focus}.`).join(' ')}`;
+const teamMd = () => `${TEAM.lede}\n\n${TEAM.pods.map((p) => `- **${p.name}** (${p.role}): ${p.focus}.`).join('\n')}`;
+// the company's key facts (GLANCE in content/site.mjs) as a question, its answer and a list
+const glanceMd = (h = '##') => `${h} ${GLANCE.question}\n\n${GLANCE.answer}\n\n${GLANCE.facts.map(([k, v]) => `- **${k}:** ${v}`).join('\n')}\n`;
 
 function serviceBody(s, h = '#') {
   return `${h} ${text(s.h1Html.join(' '))}
@@ -238,8 +238,9 @@ ${contactMd()}`;
 function homeBody() {
   return `${HOME.about.join('\n\n')}
 
-Founder: ${SITE.founder.name}, ${SITE.founder.role}. Urobins is ${located}.
+Urobins is ${located}.
 
+${glanceMd()}
 ## Commitments
 
 These are targets and cadences, not claimed past results.
@@ -316,7 +317,7 @@ ${WORK.map((w) => `${workBody(w, '###')}\nURL: ${workUrl(w)}\n`).join('\n')}
 
 ${posts.map((p) => `### ${p.data.heading}
 
-${p.data.category}. Published ${isoDate(p.data.published)} by ${SITE.founder.name}. URL: ${postUrl(p)}
+${p.data.category}. Published ${isoDate(p.data.published)} by the Urobins team. URL: ${postUrl(p)}
 
 ${postExtras(p, '####').takeaways}${demote(p.body, 3)}
 ${postExtras(p, '####').faqs}`).join('\n')}
@@ -367,6 +368,7 @@ export function aboutMd() {
 
 ${ABOUT.lede}
 
+${glanceMd()}
 ${aboutBody()}
 ## Our commitments
 
@@ -464,7 +466,7 @@ export function postMd(p) {
   const x = postExtras(p, '##');
   return frontmatter(p.data.title, p.data.description, postUrl(p)) + `# ${p.data.heading}
 
-By ${SITE.founder.name}, ${SITE.founder.role} · ${p.data.category} · Published ${isoDate(p.data.published)}
+By the Urobins team · ${p.data.category} · Published ${isoDate(p.data.published)}
 
 ${x.takeaways}${p.body.trim()}
 ${x.faqs}
@@ -552,11 +554,13 @@ ${contactMd()}`;
 function estimateBody(h = '##') {
   return `${ESTIMATE_PAGE.lede}
 
-Every figure below is an illustrative planning range in Indian rupees, not a quote. The exact fixed scope and price follow a free ${SITE.booking.discuss.minutes}-minute discovery call.
+Every figure below is a planning range in Indian rupees, not a quote. Every build goes live within ${MAX_DAYS} days; other agencies typically take ${AGENCY_TIME}. The exact fixed price follows a free ${SITE.booking.discuss.minutes}-minute call, and nothing is payable until the scope is approved.
 
-${h} Base timelines and ranges
+${h} Problems we solve, with starting prices
 
-${TYPES.map((t) => `- **${t.name}**: ${SCOPES.map((sc) => `${sc.name.toLowerCase()} ${timeline(t.scope[sc.id].days)}, ${range(t.scope[sc.id].inr)}`).join('; ')}`).join('\n')}
+${PROBLEMS.filter((s) => !s.custom).map((s) => `- **${s.name}** (for: "${s.problem}"): ${SCOPES.map((sc) => { const e = estimateFor(s, sc); return `${sc.name.toLowerCase()} ${timeline(e.days)}, ${range(e.inr)}`; }).join('; ')}. Typical agency quote: ${range(s.agency)}.`).join('\n')}
+
+Something else? Describe the problem in your own words on the estimator and we price it on a call.
 
 ${h} Add-on modules
 
@@ -631,7 +635,7 @@ ${SITE.commitments.map(([b, d]) => `- ${b} ${d}`).join('\n')}
 
 Every engagement comes with a mutual NDA, 100% code and cloud ownership for the client, and a reply within one business day.
 
-Founder: ${SITE.founder.name} (${SITE.founder.role}). Full site text: ${SITE.origin}/llms-full.txt
+${GLANCE.answer} Full site text: ${SITE.origin}/llms-full.txt
 `;
 }
 

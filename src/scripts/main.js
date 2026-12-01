@@ -1,7 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { runPreloader, WASH } from './preloader.js';
 import { HeroGL } from './hero-gl.js';
 import { heroFunnel } from './funnel.js';
 import { initStory } from './story.js';
@@ -9,19 +8,18 @@ import { initMetrics } from './metrics.js';
 import { initProcess } from './process.js';
 import { initCapabilities } from './capabilities.js';
 import { initTorch } from './torch.js';
+import { initTheme } from './theme.js';
 import { revealLines, revealText, revealRise, resplitTexts, setReduced, LINE_FROM } from './reveal.js';
 import { splitLines } from './lines.js';
 import { vp, measureViewport } from './viewport.js';
 import { PHONE, isPhone } from './breakpoints.js';
 import { registerAgentTools } from './agent-tools.js';
-import { softwareRendering } from './gpu.js';
 import { initAnalytics } from './analytics.js';
 
 gsap.registerPlugin(ScrollTrigger);
 // mobile toolbars resize the viewport height constantly; don't recompute every trigger for that.
 // Window resizes go through the debounced handler below (canvases first, then one refresh).
-// no refresh on 'load': no box depends on image sizes, and it would land at a random point in the
-// preloader; fonts.ready refreshes below
+// no refresh on 'load': no box depends on image sizes; fonts.ready refreshes below
 ScrollTrigger.config({ ignoreMobileResize: true, autoRefreshEvents: 'visibilitychange,DOMContentLoaded' });
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,15 +27,8 @@ setReduced(reduced);
 // tools for AI agents in the browser (WebMCP), where the browser supports them
 registerAgentTools({ onHome: true });
 initAnalytics();
+initTheme();
 document.documentElement.classList.add('js');
-// The intro plays once per visit, and only for a plain first visit. The inline script in the head has
-// already skipped it (html.no-intro) for a repeat visit this session, a link to a section, paid-campaign
-// traffic (utm_*, gclid, fbclid, msclkid) or reduced motion; a page drawn without a GPU (headless
-// crawlers, PageSpeed, low-end devices) skips it too. Skipped, the hero is there at once.
-const root = document.documentElement;
-if (!root.classList.contains('no-intro') && softwareRendering()) root.classList.add('no-intro');
-const skipIntro = root.classList.contains('no-intro');
-try { sessionStorage.setItem('urobins_seen', '1'); } catch (e) { /* private mode: the intro may play again */ }
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
 
@@ -64,7 +55,7 @@ const scrollY = () => (lenis ? lenis.scroll : window.scrollY);
 const heroSection = document.querySelector('.hero');
 const heroContent = document.querySelector('.hero__content');
 const hero = new HeroGL(document.querySelector('.hero__gl'));
-hero.render(0); // first draw (program link, buffers) while the preloader still covers it
+hero.render(0); // first draw (program link, buffers) before the glass fades in
 
 const hs = { y: 0, e: 0, out: 0 };
 const auto = { mix: 0 };
@@ -144,7 +135,7 @@ const placeMark = () => {
   m[3] = markIn.a;
 };
 
-// electric -> violet: plays on its own a while after the intro, or as soon as the visitor scrolls
+// electric -> violet: plays on its own a few seconds after load, or as soon as the visitor scrolls
 const colorTween = gsap.to(auto, { mix: 1, duration: 3.2, ease: 'power3.inOut', paused: true, onUpdate: applyHero });
 const startColor = () => { if (!colorTween.isActive() && colorTween.progress() === 0) colorTween.play(); };
 
@@ -168,8 +159,8 @@ const torch = initTorch({ reduced });
 // to the toggle
 const behind = [document.querySelector('main'), document.querySelector('body > footer'), book];
 let locked = false;
-// Lenis stays stopped until the intro hands the page over, so closing a sheet opened during the intro
-// leaves it to the intro to start it
+// Lenis stays stopped until the hero starts (heroNow), so closing a sheet opened before then leaves it
+// to heroNow to start it
 let scrollReady = false;
 const setMenu = (open) => {
   nav.classList.toggle('is-open', open);
@@ -267,8 +258,8 @@ document.addEventListener('click', (e) => {
     window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
   }
 });
-// a link from another page (a service page's "/#process") lands on its section once the intro has
-// handed the page over: the page itself always loads at the top, under the loader
+// a link from another page (a service page's "/#process") lands on its section once the hero has
+// started: the page itself always loads at the top
 const landOnHash = () => {
   const { hash } = window.location;
   if (!/^#[\w-]+$/.test(hash) || hash === '#top') return;
@@ -279,8 +270,8 @@ const landOnHash = () => {
 };
 
 // ---------- render loop ----------
-let heroLive = false; // the preloader covers the hero until it hands over
-let heroSettled = false; // the intro's rib animation is over
+let heroLive = false; // set once the hero starts (heroNow)
+let heroSettled = false;
 let heroFinal = false, heroY = -1, heroT = 0;
 gsap.ticker.add((time) => {
   const y = scrollY();
@@ -297,8 +288,14 @@ gsap.ticker.add((time) => {
     } else if (!heroFinal) { hero.render(time); heroFinal = true; }
   }
 });
+// a theme switch repaints the glass at once, inside the switch's view transition, so its circle opens
+// on the new colours rather than a frame of the old ones
+window.addEventListener('urobins:theme', () => {
+  heroFinal = false;
+  if (heroLive) hero.render(gsap.ticker.time);
+});
 
-// ---------- intro ----------
+// ---------- hero start ----------
 const T = {
   lines: document.querySelectorAll('.hero__title .line__in, .hero__eyebrow .line__in'),
   sub: document.querySelector('.hero__sub'),
@@ -378,8 +375,10 @@ if (document.fonts && document.fonts.ready) {
   });
 }
 
-// hand: the colour the loader's last frame leaves on screen, which the glass fades in from
-function heroIntro(hand = WASH) {
+// the hero's entrance: the glass fades in from the page's own colour while its ribs focus from wide to
+// fine and a faint hourglass curvature relaxes to straight ribs; the headline lines slide up out of
+// their masks, the copy rises line by line and the buttons pop. The page is usable from the first frame
+function heroIntro(hand) {
   introStarted = true;
   placeMark();
   const tl = gsap.timeline();
@@ -389,8 +388,6 @@ function heroIntro(hand = WASH) {
     tl.set(el, { scale: 0, opacity: 1, transformOrigin: origin }, at)
       .to(el, { keyframes: [{ scale: 1, duration: 0.3, ease: 'none' }, { scale: ov, duration: 0.1, ease: 'sine.out' }, { scale: 1, duration: 0.22, ease: 'sine.inOut' }] }, at);
   };
-  // the glass fades in from the colour the preloader ended on, while its ribs focus from wide to fine
-  // and a faint hourglass curvature relaxes to straight ribs: one continuous settle
   tl.set(hero.state, { reveal: 0, hyp: 0.55, flash: 0, lg: 30, fan: 0, pitch: () => hero.restPitch * 2.4 }, 0)
     .add(() => { hero.state.hand = hand; }, 0)
     .to(hero.state, { reveal: 1, duration: 0.85, ease: 'power2.inOut' }, 0.05)
@@ -398,39 +395,38 @@ function heroIntro(hand = WASH) {
     .to(hero.state, { pitch: () => hero.restPitch, duration: 1.9, ease: 'power3.out', onComplete: () => { heroSettled = true; introDone = true; } }, 0.05)
     // the mark comes up behind the glass as the ribs focus on it
     .to(markIn, { a: 1, duration: 1.5, ease: 'power2.inOut', onUpdate: () => { if (hero.state.mark[2]) hero.state.mark[3] = markIn.a; } }, 0.25);
-  // the page is the visitor's the moment the loader hands over: scrolling, the nav and the CTAs work
-  // from the first frame while the copy settles in around them
   tl.add(() => {
-    document.body.classList.remove('is-loading');
     scrollReady = true;
     if (lenis && !locked) lenis.start();
   }, 0);
   tl.to(navBar, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', clearProps: 'transform' }, 0.1);
-  // headline lines slide up out of their masks, then the copy rises line by line
   tl.to(T.lines, { yPercent: 0, rotate: 0, duration: 1.0, ease: 'expo.out', stagger: 0.08, clearProps: 'willChange' }, 0.15)
     .to(subLines, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.05 }, 0.45);
   T.ctas.forEach((el, i) => pop(el, 0.55 + i * 0.08, 1.06, '50% 50%'));
   tl.to(T.hint, { opacity: 1, duration: 0.8 }, 1.1)
     // hand the pills back to CSS once they have settled
-    .add(() => { gsap.set(T.ctas, { clearProps: 'transform' }); story.buffer(); landOnHash(); }, 1.3)
+    .add(() => { gsap.set(T.ctas, { clearProps: 'transform' }); story.buffer(); }, 1.3)
     .add(startColor, 3.2);
 }
 
-// no intro: the hero as the HTML already shows it (nothing hidden and re-revealed, so nothing flickers),
-// with the glass fading in from the page's own ink
+// no entrance (reduced motion, or a link to a section): the hero as the HTML already shows it, with the
+// glass fading in from the page's own colour
 const INK = [9 / 255, 9 / 255, 11 / 255];
+// the page's background as a 0-1 RGB triple (it changes with the theme)
+const pageInk = () => {
+  const m = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g);
+  return m && m.length >= 3 ? m.slice(0, 3).map((v) => +v / 255) : INK;
+};
 function heroNow() {
-  document.getElementById('preloader')?.remove();
   heroLive = true;
   introDone = true;
   introStarted = true;
-  Object.assign(hero.state, { reveal: reduced ? 1 : 0, hyp: 0, flash: 0, lg: 30, fan: 0, pitch: hero.restPitch, hand: INK });
+  Object.assign(hero.state, { reveal: reduced ? 1 : 0, hyp: 0, flash: 0, lg: 30, fan: 0, pitch: hero.restPitch, hand: pageInk() });
   markIn.a = 1;
   heroSettled = true;
   placeMark();
   applyHero();
   subLines = splitLines(T.sub, 'hl');
-  document.body.classList.remove('is-loading');
   scrollReady = true;
   if (lenis && !locked) lenis.start();
   if (reduced) {
@@ -446,18 +442,22 @@ function heroNow() {
   requestAnimationFrame(() => requestAnimationFrame(landOnHash));
 }
 
-if (skipIntro || reduced) {
+// the head's inline script has hidden the hero copy (html.hero-intro) when the entrance will play, so
+// nothing paints and then jumps; the states are set here and the class comes off in the same frame
+if (reduced || location.hash.length > 1) {
+  document.documentElement.classList.remove('hero-intro');
   heroNow();
 } else {
+  // the class comes off before GSAP reads the lines (it would keep the CSS offset as its own y); both
+  // happen before the next paint, so nothing shows in between
+  document.documentElement.classList.remove('hero-intro');
   gsap.set(T.lines, { ...LINE_FROM, willChange: 'transform' });
   subLines = splitLines(T.sub, 'hl');
   gsap.set(subLines, { opacity: 0, y: 12 });
-  gsap.set(T.ctas, { scale: 0 });
+  gsap.set(T.ctas, { scale: 0, opacity: 0 });
   gsap.set(T.hint, { opacity: 0 });
   gsap.set(navBar, { opacity: 0, y: -18 });
-  runPreloader({
-    el: document.getElementById('preloader'),
-    reduced: false,
-    onReveal: heroIntro,
-  });
+  // the about video buffers once the hero settles (heroIntro), or when its stage is reached
+  heroIntro(pageInk());
+  requestAnimationFrame(() => requestAnimationFrame(landOnHash));
 }

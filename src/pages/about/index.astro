@@ -1,6 +1,6 @@
 ---
-// /about/: the company, its founder, principles and where the team works. Copy: ABOUT in content/site.mjs
-import { SITE, HOME, SERVICES, ABOUT, TEAM } from '../../../content/site.mjs';
+// /about/: the company at a glance, its team, principles and where it works. Copy: ABOUT in content/site.mjs
+import { SITE, HOME, SERVICES, ABOUT, TEAM, GLANCE } from '../../../content/site.mjs';
 import { WORK } from '../../../content/work.mjs';
 import PageShell from '../../components/PageShell.astro';
 import Glass from '../../components/Glass.astro';
@@ -9,8 +9,6 @@ import WorkCard from '../../components/WorkCard.astro';
 import { pad, lines, text, officeLine, booking } from '../../lib/text.mjs';
 import { aboutLd } from '../../lib/schema.mjs';
 import { lastmodOf } from '../../lib/pages.mjs';
-// the founder's portrait from the home page's team section (same file, same duotone)
-import portrait from '../../assets/team/team-1.webp?url';
 
 const head = {
   title: ABOUT.title,
@@ -61,20 +59,25 @@ const n = HOME.process.length;
       </div>
     </section>
 
-    <section class="sp-sec" aria-labelledby="founder-title">
-      <div class="person" data-rv>
-        <div class="person__img"><img src={portrait} alt={`Portrait of ${SITE.founder.name}`} width="800" height="1000" loading="lazy" decoding="async"></div>
-        <div class="person__body">
-          <p class="eyebrow" id="founder-title">Founder</p>
-          <h2 class="person__name">{SITE.founder.name}</h2>
-          <p class="person__role">{SITE.founder.role}</p>
-          <p class="person__text">{SITE.founder.name} founded Urobins and leads it as {SITE.founder.role}, responsible for {SITE.founder.focus.toLowerCase()}.</p>
+    {/* the company's key facts: a question, its direct answer and short pairs (GLANCE in content/site.mjs),
+       mirrored in the Organization structured data, the Markdown twin and llms.txt */}
+    <section class="sp-sec" aria-labelledby="glance-title">
+      <div class="glance glance--page" data-rv>
+        <div class="glance__head">
+          <p class="eyebrow">Urobins at a glance</p>
+          <h2 class="glance__q" id="glance-title">{GLANCE.question}</h2>
+          <p class="glance__a">{GLANCE.answer}</p>
           <ul class="person__social" aria-label="Urobins on social media">
             {SITE.social.map(([n, h, ic]) => (
               <li><a href={h} target="_blank" rel="noopener me"><svg aria-hidden="true"><use href={`#${ic}`} /></svg>{n}</a></li>
             ))}
           </ul>
         </div>
+        <dl class="glance__list">
+          {GLANCE.facts.map(([k, v]) => (
+            <div><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
       </div>
     </section>
 
@@ -84,9 +87,9 @@ const n = HOME.process.length;
         <h2 class="section__title" id="pods-title" set:html={lines(TEAM.titleHtml)} />
         <p class="section__lede">{TEAM.lede}</p>
       </div>
-      <ul class="svc-grid">
+      <ul class="svc-grid svc-grid--4">
         {TEAM.pods.map((p, i) => (
-          <li class="svc" data-rv style={`--i:${i % 3}`}>
+          <li class="svc" data-rv style={`--i:${i % 4}`}>
             <span class="svc__num" aria-hidden="true">{pad(i + 1)}</span>
             <h3 class="svc__title">{p.name}</h3>
             <p class="svc__role">{p.role}</p>

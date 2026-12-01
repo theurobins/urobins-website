@@ -51,6 +51,8 @@ const ld = jsonld && JSON.stringify(jsonld, null, 2).replace(/</g, '\\u003c');
   </>
 )}
 <meta name="theme-color" content="#09090b">
+{/* the theme, before the first paint: the visitor's saved choice, else the device setting (theme.js) */}
+<script is:inline>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('urobins_theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#f5f6fa':'#09090b')})()</script>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/logo/apple-touch-icon.png">

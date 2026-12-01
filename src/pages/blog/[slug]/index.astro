@@ -11,8 +11,6 @@ import PostCard from '../../../components/PostCard.astro';
 import { pad, longDate, isoDate, readMinutes, postOg } from '../../../lib/text.mjs';
 import { postLd } from '../../../lib/schema.mjs';
 import { getPosts, lastmodOf } from '../../../lib/pages.mjs';
-// the founder's small portrait, as in the home page's About chip
-import avatar from '../../../assets/team/team-1-sm.webp?url';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -58,7 +56,7 @@ const head = {
           <div class="page-hero__foot">
             <p class="page-hero__lede">{p.data.description}</p>
           </div>
-          <p class="byline"><img class="byline__img" src={avatar} alt="" width="36" height="36">By <a href="/about/">{SITE.founder.name}</a>, {SITE.founder.role}{modified > published && <> · Updated <time datetime={modified}>{longDate(modified)}</time></>}</p>
+          <p class="byline"><span class="byline__img byline__img--mark" aria-hidden="true"><svg viewBox="0 0 340 303"><use href="#logo-mark" /></svg></span>By <a href="/about/">the Urobins team</a>{modified > published && <> · Updated <time datetime={modified}>{longDate(modified)}</time></>}</p>
         </div>
       </header>
 

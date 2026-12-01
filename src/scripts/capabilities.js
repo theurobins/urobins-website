@@ -1,78 +1,152 @@
-// What we build: four capability cards, each with a small vector scene (a product scene with a
-// phone, a browser and a goal widget; a tech orbit with a deploy status; an automation pipeline a
-// deal card travels along; a growth chart with keyword rankings). The cards rise in as the section
-// arrives; the loops only run while the section is on screen. Phones get a numbered index instead.
+// What we build: four capability cards, each with a scene a business owner recognises: an online
+// store taking a UPI order; a release going live and a sale-day traffic spike absorbed; an Instagram
+// lead answered on WhatsApp and won; a business climbing to #1 on a "near me" search. Sample brands
+// and data throughout. The cards rise in as the section arrives; the loops only run while the
+// section is on screen. Phones get a numbered index instead.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { revealRise } from './reveal.js';
-import { pathLookup } from './path-sample.js';
 import { PHONE } from './breakpoints.js';
-import { TECH_INNER, TECH_OUTER, techMark } from './tech-icons.js';
 
 // loops rewrite counters every frame: only touch the DOM when the text actually changes
 const setText = (el, v) => { v = String(v); if (el.textContent !== v) el.textContent = v; };
 const lines = (ws) => ws.map((w) => `<s style="--w:${w}"></s>`).join('');
-const CHART_H = [42, 58, 50, 74, 90, 108, 122, 152, 178];
-// an illustrative dashboard (badged "Sample view" in the card), not client data
-const RANKS = [['crm for startups', 14, 1], ['cloud migration partner', 9, 2], ['mobile app agency', 22, 3]];
+// the store in the Web & Mobile card: a sample shop on yourbrand.in (a placeholder name, not a client)
+const PRODUCTS = [
+  { name: 'Saffron Glow Serum', art: 'serum', c1: '#ea580c', c2: '#fdba74', bg: '#fde7d3', rate: '4.8', reviews: '2.1k', price: '₹449', was: '₹649', off: '31% off', badge: 'Bestseller' },
+  { name: 'Aloe Daily Gel', art: 'jar', c1: '#15803d', c2: '#bbf7d0', bg: '#dcf3e5', rate: '4.7', reviews: '986', price: '₹299', was: '₹399', off: '25% off' },
+  { name: 'SPF 50 Sunscreen', art: 'tube', c1: '#6d28d9', c2: '#ddd6fe', bg: '#ebe5ff', rate: '4.9', reviews: '3.4k', price: '₹399', was: '₹549', off: '27% off', badge: 'New' },
+];
+// simple product shots: a dropper bottle, a jar, a tube
+const art = (kind, c1, c2) => {
+  const body = {
+    serum: `<rect x="17" y="2" width="6" height="9" rx="2" fill="#1c1917"/><rect x="15" y="10" width="10" height="5" rx="1.5" fill="#44403c"/><rect x="9" y="15" width="22" height="33" rx="6" fill="${c1}"/><rect x="13" y="25" width="14" height="12" rx="2" fill="${c2}" opacity=".9"/>`,
+    jar: `<rect x="7" y="16" width="26" height="8" rx="3" fill="#1c1917"/><rect x="5" y="23" width="30" height="24" rx="7" fill="${c1}"/><rect x="11" y="30" width="18" height="10" rx="2" fill="${c2}" opacity=".9"/>`,
+    tube: `<path d="M11 6h18l-3 34H14z" fill="${c1}"/><rect x="13" y="40" width="14" height="8" rx="2" fill="#1c1917"/><rect x="14" y="14" width="12" height="14" rx="2" fill="${c2}" opacity=".9"/>`,
+  }[kind];
+  return `<svg class="prod__art" viewBox="0 0 40 50" aria-hidden="true">${body}</svg>`;
+};
 
 const scenes = {
   apps: () => `<div class="scene scene--apps">
-    <div class="browser"><div class="browser__bar"><i></i><i></i><i></i><s style="--w:.42"></s></div>
-      <div class="browser__body"><u style="--w:.74"></u><u style="--w:.52"></u>${lines([0.64, 0.48])}<b class="browser__cta"></b><div class="browser__cards"><div></div><div></div><div></div></div></div></div>
-    <div class="widget"><div class="widget__ring"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="ring__bg" cx="24" cy="24" r="20"/><circle class="ring__fg" cx="24" cy="24" r="20"/></svg><em class="ring__pct">0%</em></div>
-      <div class="widget__text"><span>Daily goal</span><strong><span class="goal__n">0</span>/15 tasks</strong><b></b></div></div>
+    <div class="shop">
+      <div class="shop__bar"><i></i><i></i><i></i><span class="shop__url"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>yourbrand.in</span></div>
+      <p class="shop__note">Free delivery over ₹499 · COD available · Easy returns</p>
+      <div class="shop__nav"><b class="shop__logo">YourBrand</b><span>Shop</span><span>Bestsellers</span><span>Combos</span><span class="shop__cart"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><em class="shop__count">1</em></span></div>
+      <div class="shop__hero"><div class="shop__hero-copy"><small>Winter sale</small><strong>Flat 30% off bestsellers</strong><span class="shop__btn">Shop now</span></div>
+        <span class="shop__timer">Ends in <em class="shop__clock">02:14:36</em></span>${art('serum', '#fde68a', '#fff7ed')}</div>
+      <div class="shop__grid">${PRODUCTS.map((p, i) => `<div class="prod"><div class="prod__img" style="--bg:${p.bg}">${art(p.art, p.c1, p.c2)}${p.badge ? `<b class="prod__badge">${p.badge}</b>` : ''}</div>` +
+        `<p class="prod__name">${p.name}</p><p class="prod__rate">★ ${p.rate} <span>(${p.reviews})</span></p>` +
+        `<p class="prod__price"><strong>${p.price}</strong><s>${p.was}</s><em>${p.off}</em></p><span class="prod__add${i === 0 ? ' prod__add--go' : ''}"></span></div>`).join('')}</div>
+      <svg class="shop__cursor" viewBox="0 0 24 24"><path d="M5 3l13 8-6 1.5L9 19z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <i class="shop__fly"></i>
+    </div>
+    <div class="sales"><span class="sales__k">Today's sales</span><strong class="sales__v">₹47,362</strong><span class="sales__up">↑ 32%</span>
+      <svg class="sales__spark" viewBox="0 0 200 30" preserveAspectRatio="none"><path d="M2 26 L 24 22 L 46 24 L 68 16 L 90 18 L 112 11 L 134 14 L 156 7 L 178 9 L 198 3"/></svg>
+      <span class="sales__n"><b class="sales__orders">126</b> orders · 41% via UPI</span></div>
     <div class="phone2"><div class="phone2__screen">
-      <div class="map"><i class="map__blob map__blob--a"></i><i class="map__blob map__blob--b"></i><i class="map__blob map__blob--c"></i>
-        <svg class="map__route" viewBox="0 0 220 460" aria-hidden="true"><path class="map__path" d="M44 372 C 70 300, 170 300, 132 220 S 60 110, 160 72"/><circle class="map__dot" r="7"/></svg></div>
-      <div class="ride"><i></i><div class="ride__text"><strong>Order #4821</strong><span>On the way</span></div><div class="ride__time"><strong><span class="ride__min">12</span> min</strong><span>2.4 km</span></div></div>
-      <div class="route"><div class="route__stops"><i></i><i></i></div><div class="route__text"><span><small>From</small>Koramangala</span><span><small>To</small>Indiranagar</span></div></div>
-      <div class="phone2__actions"><b></b><b></b><em>•••• 1234</em></div>
+      <div class="pay">
+        <p class="pay__hd"><span>‹</span>Checkout<em>🔒 Secure</em></p>
+        <div class="pay__item"><i class="pay__thumb">${art('serum', '#ea580c', '#fdba74')}</i><div><strong>Saffron Glow Serum</strong><span>Qty 2 · 30 ml</span></div><b>₹898</b></div>
+        <div class="pay__addr"><small>Deliver to</small>Priya · Indiranagar, 560038<em>Arrives Thursday</em></div>
+        <dl class="pay__bill"><div><dt>Subtotal</dt><dd>₹1,298</dd></div><div><dt>Sale discount</dt><dd class="is-green">−₹400</dd></div><div><dt>Delivery</dt><dd class="is-green">FREE</dd></div><div class="pay__total"><dt>Total</dt><dd>₹898</dd></div></dl>
+        <p class="pay__k">Pay with UPI</p>
+        <div class="pay__upi"><span class="is-on">GPay</span><span>PhonePe</span><span>Paytm</span></div>
+        <span class="pay__btn"><em class="pay__label">Pay ₹898</em><i class="pay__spin"></i></span>
+      </div>
+      <div class="done">
+        <svg class="done__check" viewBox="0 0 62 62"><circle cx="31" cy="31" r="31"/><path d="M19 32l8 8 16-17"/></svg>
+        <strong>Order placed!</strong><span>#YB-4822 · ₹898 paid via UPI</span>
+        <div class="done__track"><span>Confirmed</span><span>Packed</span><span>Shipped</span><span>Delivered</span></div>
+        <em>Arriving Thursday, 4 Dec</em><span class="done__btn">Track order</span>
+      </div>
     </div></div>
-    <div class="toast"><i>✓</i><div><strong>Payment received</strong><s style="--w:.5"></s></div></div>
+    <div class="toast"><i>₹</i><div><strong>New order #4822</strong><span>₹898 · UPI · Bengaluru</span></div></div>
   </div>`,
-  dev: () => {
-    // spaced evenly round each ring, the outer set half a step off the inner
-    const badges = (ring, items, from) => items.map((t, i) => `<div class="orbit__arm" style="--a:${(from + (i * 360) / items.length).toFixed(1)}deg;--d:${ring}"><div class="orbit__badge" style="--bg:${t[1]}">${techMark(t)}</div></div>`).join('');
-    return `<div class="orbit"><div class="orbit__ring" style="--d:var(--r1)">${badges('var(--r1)', TECH_INNER, 0)}</div>` +
-      `<div class="orbit__ring orbit__ring--2" style="--d:var(--r2)">${badges('var(--r2)', TECH_OUTER, 180 / TECH_OUTER.length)}</div>` +
-      `<div class="orbit__core"><svg viewBox="0 0 340 303" aria-hidden="true"><use href="#logo-mark"/></svg></div>` +
-      `<div class="deploy"><span class="deploy__step"><i></i>Build</span><span class="deploy__step"><i></i>Test</span><span class="deploy__step"><i></i>Deploy</span></div></div>`;
-  },
+  // --- Development & Cloud: a pull request merged, its pipeline running, the release going live and the
+  // site's monitor handling a sale-day traffic spike by scaling out ---
+  dev: () => `<div class="scene scene--dev">
+    <div class="ci">
+      <div class="ci__hd"><svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-6 3-11 6.8"/></svg><b>yourbrand / store</b><span class="ci__pr">PR #142</span></div>
+      <div class="ci__merge"><i>✓</i><span><b>feat: UPI checkout</b> merged into main</span></div>
+      <ul class="ci__steps">${[['Build', '42s'], ['Run 318 tests', '1m 06s'], ['Security scan', '18s'], ['Deploy to production', '24s']].map(([n, t]) => `<li class="ci__step"><i class="ci__ic"></i><span>${n}</span><em>${t}</em></li>`).join('')}</ul>
+      <div class="ci__live"><i></i>Live on yourbrand.in · v2.14 · zero downtime</div>
+    </div>
+    <div class="mon">
+      <div class="mon__hd"><b>yourbrand.in</b><span class="mon__ok"><i></i>All systems normal</span></div>
+      <div class="mon__kpis"><div><small>Uptime · 90 days</small><strong>99.99%</strong></div><div><small>Response time</small><strong><span class="mon__ms">182</span> ms</strong></div></div>
+      <div class="mon__bars">${Array.from({ length: 45 }, (_, i) => `<i${i === 31 ? ' class="is-warn"' : ''}></i>`).join('')}</div>
+      <div class="mon__servers"><span>Servers</span><b class="mon__n">2</b><span class="mon__rack">${Array.from({ length: 6 }, (_, i) => `<i${i < 2 ? ' class="is-on"' : ''}></i>`).join('')}</span></div>
+    </div>
+    <div class="backup"><i>✓</i>Nightly backup · 03:00 · 2.4 GB</div>
+    <div class="alert"><i>⚡</i><div><b>Sale-day traffic: 12× normal</b><span>Auto-scaled 2 → 6 servers · checkout still fast</span></div></div>
+  </div>`,
+  // --- CRM & Automation: an Instagram lead lands on the board, gets an instant WhatsApp reply, a
+  // reminder goes to the salesperson, the site visit is booked and the deal is won ---
   crm: () => {
-    const d = 'M46 120 C 100 120, 100 52, 154 52 S 208 188, 262 188 S 316 120, 374 120';
-    const nodes = [[46, 120, 'M-6 -3h12M-6 3h8', 'New lead', 1], [154, 52, 'M-5 0l4 4 7-8', 'Qualified', -1], [262, 188, 'M0 -6v12M-6 0h12', 'Proposal', 1], [374, 120, 'M-6 4l4-8 4 5 4-6', 'Won', 1]];
-    return `<svg class="pipe" viewBox="0 0 420 240" aria-hidden="true"><path class="pipe__path" d="${d}"/><path class="pipe__dots" d="${d}"/>` +
-      nodes.map(([x, y, ic, label, side]) => `<g class="pipe__node" transform="translate(${x} ${y})"><circle r="18"/><path class="pipe__ic" d="${ic}"/></g><text class="pipe__tag" x="${x}" y="${y + (side > 0 ? 42 : -30)}" text-anchor="middle">${label}</text>`).join('') +
-      `<g class="deal"><rect class="deal__card" x="-30" y="-17" width="60" height="34" rx="9"/><circle class="deal__avatar" cx="-15" cy="0" r="7"/><rect class="deal__line" x="-3" y="-7" width="24" height="4" rx="2"/><rect class="deal__line deal__line--2" x="-3" y="2" width="16" height="4" rx="2"/></g>` +
-      `<g class="won" transform="translate(374 120)"><rect x="-34" y="-50" width="68" height="26" rx="13"/><text x="0" y="-32" text-anchor="middle">Deal won</text></g></svg>`;
+    const card = (name, need, src, c, val, by) => `<div class="lead"><b>${name}</b><small>${need}</small><div class="lead__ft"><span class="src" style="--c:${c}">${src}</span><em>${val}</em></div></div>`;
+    const col = (name, n, cards, extra = '') => `<div class="bcol${extra}"><p class="bcol__hd">${name}<i>${n}</i></p><div class="slot"></div>${cards}</div>`;
+    return `<div class="scene scene--crm">
+    <div class="board">
+      <div class="board__hd"><b>Sales pipeline</b><span>Won this month <b class="board__won">₹3.6 Cr</b></span></div>
+      <div class="board__cols">
+        ${col('New lead', 6, card('Amit Verma', '2 BHK · Sarjapur', 'JustDial', '#2563eb', '₹68L'))}
+        ${col('Contacted', 9, card('Sneha Iyer', '3 BHK · Hebbal', 'Google', '#ea4335', '₹1.1Cr'))}
+        ${col('Site visit', 5, card('Karan Mehta', 'Villa · Devanahalli', 'Website', '#7c3aed', '₹2.4Cr'))}
+        ${col('Won', 4, card('Divya Nair', '2 BHK · Whitefield', 'Referral', '#16a34a', '₹82L'), ' bcol--won')}
+      </div>
+      <div class="lead lead--live"><i class="lead__new">New</i><b>Priya Sharma</b><small>3 BHK · Whitefield</small><div class="lead__ft"><span class="src" style="--c:#db2777">Instagram</span><em>₹1.2Cr</em></div></div>
+    </div>
+    <div class="wa">
+      <div class="wa__hd"><i>YB</i><div><b>YourBrand Realty</b><small>Business account</small></div></div>
+      <div class="wa__body">
+        <p class="msg msg--in">Hi, is the 3 BHK in Whitefield still available?<small>10:41</small></p>
+        <p class="wa__typing"><i></i><i></i><i></i></p>
+        <p class="msg msg--out"><span class="msg__auto">⚡ Sent automatically</span>Hi Priya 👋 Yes! Here's the brochure and price list 📄 When would you like to visit?<small>10:41 <b>✓✓</b></small></p>
+        <p class="wa__quick"><span>Sat 11 AM</span><span>Sun 4 PM</span></p>
+        <p class="msg msg--in msg--pick">Sat 11 AM 👍<small>10:43</small></p>
+      </div>
+    </div>
+    <div class="remind"><i>⏰</i><div><b>Reminder for Rahul</b><span>Call Priya Sharma today at 5:00 PM</span></div></div>
+  </div>`;
   },
-  seo: () => {
-    const pts = CHART_H.map((h, i) => [43 + i * 44, 200 - h]);
-    const line = 'M' + pts.map((p) => p.join(' ')).join(' L ');
-    const area = line + ` L ${pts[pts.length - 1][0]} 200 L ${pts[0][0]} 200 Z`;
-    return `<div class="scene scene--seo"><svg class="chart" viewBox="0 0 420 240" aria-hidden="true"><defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b48ff" stop-opacity=".45"/><stop offset="1" stop-color="#4b48ff" stop-opacity="0"/></linearGradient></defs>` +
-      `<g class="chart__grid">${[200, 150, 100, 50].map((y) => `<line x1="24" x2="408" y1="${y}" y2="${y}"/>`).join('')}</g>` +
-      `<g class="chart__bars">${CHART_H.map((h, i) => `<rect x="${30 + i * 44}" y="${200 - h}" width="26" height="${h}" rx="4"/>`).join('')}</g>` +
-      `<path class="chart__area" d="${area}"/><path class="chart__line" d="${line}"/>` +
-      `<g class="chart__end" transform="translate(${pts[8][0]} ${pts[8][1]})"><circle r="6"/><circle class="chart__halo" r="12"/></g>` +
-      `<g class="chart__label" transform="translate(${pts[8][0] - 118} ${pts[8][1] - 54})"><rect width="118" height="30" rx="15"/><text x="59" y="20" text-anchor="middle">Organic traffic</text></g></svg>` +
-      `<div class="ranks"><p class="ranks__hd"><span>Keyword rankings</span><b class="ranks__sample" title="An illustrative dashboard, not client data">Sample view</b></p>${RANKS.map(([k, a, b]) => `<div class="ranks__row"><span>${k}</span><b>#<em class="rk" data-from="${a}" data-to="${b}">${a}</em><i></i></b></div>`).join('')}</div></div>`;
-  },
+  // --- SEO & Marketing: someone searches "bakery near me", the business climbs to #1 in the map
+  // pack, and calls, directions and enquiries count up. A sample, badged as one ---
+  seo: () => `<div class="scene scene--seo">
+    <div class="serp">
+      <div class="serp__q"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="serp__qt"></span><i class="serp__caret"></i></div>
+      <div class="serp__tabs"><span class="is-on">All</span><span>Maps</span><span>Images</span><span>Shopping</span></div>
+      <div class="serp__res">
+        <div class="serp__ad"><small>Sponsored · yourbrand.in</small><b>YourBrand Bakery: Order Cakes Online</b><span>Same-day delivery · Eggless options · From ₹499</span></div>
+        <div class="pack">
+          <div class="pack__map"><i style="left:22%;top:30%"></i><i style="left:55%;top:52%"></i><i class="is-you" style="left:76%;top:24%"></i></div>
+          <div class="pack__list">
+            ${[['Daily Bread Co.', '4.4', '210', 'Bakery · Open till 9 PM', ''], ['Crumb &amp; Co.', '4.3', '96', 'Cake shop · Open till 10 PM', ''], ['YourBrand Bakery', '4.8', '312', 'Bakery · Open now · Delivery', ' biz--you']]
+              .map(([n, r, c, t, x]) => `<div class="biz${x}"><div class="biz__info"><b>${n}${x ? ' <em class="biz__tag">#1</em>' : ''}</b><small><span class="stars">★ ${r}</span> (${c}) · ${t}</small></div><div class="biz__btns"><span>Call</span><span>Directions</span></div></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="leads">
+      <div class="leads__hd"><b>This month</b><span class="sample-pill" title="An illustrative dashboard, not client data">Sample view</span></div>
+      ${[['📞 Calls from Google', 142], ['🧭 Direction requests', 318], ['💬 Website enquiries', 96]].map(([k, v]) => `<div class="leads__row"><span>${k}</span><b class="ct" data-to="${v}">${v}</b></div>`).join('')}
+      <div class="leads__row"><span>💰 Cost per lead</span><b>₹38</b></div>
+      <div class="leads__bars">${[22, 30, 38, 52, 70, 100].map((h) => `<i style="--h:${h}%"></i>`).join('')}</div>
+      <div class="leads__months"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+    </div>
+    <div class="callt"><i>📞</i><div><b>New call from Google Maps</b><span>“Do you have eggless cakes today?”</span></div></div>
+  </div>`,
 };
 
-// Phones get an index instead of the cards: numbered rows that open one at a time onto the copy, a
-// tiny static sketch of the desktop scene (drawn by CSS transitions when the row opens) and chips.
-// No scenes and no loops run there.
+// Phones get an index instead of the cards: numbered rows that open one at a time onto the copy, the
+// card's animated scene (drawn at its design size and scaled to the row) and chips.
+// the phone rows draw each scene at this design width, then scale it to fit
+const SCENE_W = 500;
 const INDEX = {
-  apps: { sketch: 'route', chips: ['iOS', 'Android', 'Web', 'Payments', 'Live tracking'] },
-  dev: { steps: ['Build', 'Test', 'Deploy'], chips: ['React', 'Next.js', 'Node', 'TypeScript', 'AWS', 'Postgres', 'Docker'] },
-  crm: { steps: ['New lead', 'Qualified', 'Proposal', 'Won'], chips: ['Sales', 'Support', 'Billing', 'Integrations'] },
-  seo: { sketch: 'bars', chips: ['Technical SEO', 'Content', 'Paid acquisition', 'Revenue reporting'] },
-};
-const sketches = {
-  route: () => `<svg class="cap__route" viewBox="0 0 320 56" aria-hidden="true">${['class="bg"', 'pathLength="1"'].map((a) => `<path ${a} d="M10 44 C 70 44, 72 12, 132 14 S 196 46, 250 36 S 296 12, 306 12"/>`).join('')}<circle cx="10" cy="44" r="4"/><circle class="cap__pin" cx="306" cy="12" r="6"/></svg>`,
-  bars: () => `<div class="cap__bars" aria-hidden="true">${CHART_H.map((h, i) => `<i style="--h:${(h / 178).toFixed(3)};--i:${i}"></i>`).join('')}</div>`,
+  apps: { chips: ['E-commerce', 'UPI & COD', 'iOS & Android', 'Order tracking', 'Web apps'] },
+  dev: { chips: ['Zero-downtime deploys', 'Auto-scaling', 'Nightly backups', 'AWS', 'Google Cloud'] },
+  crm: { chips: ['Instagram & Google leads', 'WhatsApp automation', 'Reminders', 'Pipeline reports'] },
+  seo: { chips: ['Google Maps ranking', 'Technical SEO', 'Google & Meta ads', 'Lead reporting'] },
 };
 
 function buildIndex(section, cards) {
@@ -84,7 +158,7 @@ function buildIndex(section, cards) {
     const ic = tag ? tag.querySelector('.tag__ic').outerHTML : '';
     const kind = tag ? tag.textContent.trim() : '';
     const n = String(i + 1).padStart(2, '0');
-    card.querySelector('.cap__visual').remove();
+    const visual = card.querySelector('.cap__visual');
     tag && tag.remove();
     // the accordion pattern: the heading keeps its level and wraps the button
     title.innerHTML = `<button class="cap__head" type="button" id="cap-h-${n}" aria-expanded="false" aria-controls="cap-p-${n}">` +
@@ -95,12 +169,15 @@ function buildIndex(section, cards) {
     panel.id = `cap-p-${n}`;
     panel.setAttribute('role', 'region');
     panel.setAttribute('aria-labelledby', `cap-h-${n}`);
-    const steps = data.steps ? `<ol class="cap__steps" aria-hidden="true">${data.steps.map((s, k) => `<li style="--i:${k}"><i></i>${s}</li>`).join('')}</ol>` : '';
     panel.innerHTML = `<div class="cap__inner"></div>`;
     const inner = panel.firstChild;
     inner.append(text);
-    inner.insertAdjacentHTML('beforeend', (data.sketch ? sketches[data.sketch]() : steps) +
-      `<ul class="cap__chips">${data.chips.map((c) => `<li>${c}</li>`).join('')}</ul>`);
+    // the desktop scene, drawn at a fixed design size and scaled to the row's width (fit() below)
+    const stage = document.createElement('div');
+    stage.className = 'cap__stage';
+    stage.append(visual);
+    inner.append(stage);
+    inner.insertAdjacentHTML('beforeend', `<ul class="cap__chips">${data.chips.map((c) => `<li>${c}</li>`).join('')}</ul>`);
     // the links to the service pages close the open row
     if (more) inner.append(more);
     title.after(panel);
@@ -136,9 +213,15 @@ function buildIndex(section, cards) {
   items.forEach((it, i) => { it.card.querySelector('.cap__panel').inert = i > 0; });
   items[0].card.classList.add('is-open');
   items[0].btn.setAttribute('aria-expanded', 'true');
+  // scale each scene from its design width to the row's width
+  const stages = [...section.querySelectorAll('.cap__stage')];
+  const fit = () => stages.forEach((st) => st.style.setProperty('--s', Math.min(1, st.clientWidth / SCENE_W).toFixed(4)));
+  fit();
+  window.addEventListener('resize', fit);
   return () => {
     clearTimeout(rt);
     if (hold) gsap.ticker.remove(hold);
+    window.removeEventListener('resize', fit);
   };
 }
 
@@ -159,7 +242,8 @@ export function initCapabilities({ reduced }) {
       section.classList.remove('caps--index', 'is-live');
     }
     if (narrow.matches) {
-      teardown = buildIndex(section, cards);
+      const index = buildIndex(section, cards), loops = buildScenes(section, cards, reduced);
+      teardown = () => { loops(); index(); };
       if (first) revealRise(cards, { trigger: section.querySelector('.caps__grid'), start: 'top 86%', y: 24, stagger: 0.08 });
     } else {
       teardown = buildScenes(section, cards, reduced);
@@ -186,123 +270,194 @@ function buildScenes(section, cards, reduced) {
   const qa = (s) => [...section.querySelectorAll(s)];
   if (reduced) {
     // rest states
-    q('.ring__fg') && gsap.set(q('.ring__fg'), { strokeDashoffset: 125.66 * 0.25 });
-    q('.ring__pct') && (q('.ring__pct').textContent = '75%');
-    q('.goal__n') && (q('.goal__n').textContent = '11');
-    qa('.rk').forEach((e) => { e.textContent = e.dataset.to; });
-    qa('.deploy__step').forEach((s) => s.classList.add('is-done'));
+    q('.prod__add--go')?.classList.add('is-added');
+    q('.shop__count') && (q('.shop__count').textContent = '2');
+    q('.sales__v') && (q('.sales__v').textContent = '₹48,260');
+    q('.sales__orders') && (q('.sales__orders').textContent = '127');
+    gsap.set(q('.sales'), { opacity: 1 });
     gsap.set(q('.toast'), { opacity: 1 });
+    // dev: released and scaled; crm: the chat and the won deal; seo: the query, #1 and the counts
+    qa('.ci__step').forEach((s) => s.classList.add('is-done'));
+    gsap.set([q('.ci__live'), q('.alert')], { opacity: 1 });
+    q('.mon__n') && (q('.mon__n').textContent = '6');
+    qa('.mon__rack i').forEach((i) => i.classList.add('is-on'));
+    gsap.set(qa('.msg, .wa__quick'), { opacity: 1 });
+    q('.serp__qt') && (q('.serp__qt').textContent = 'bakery near me');
+    q('.biz--you')?.classList.add('is-top');
+    gsap.set(q('.lead--live'), { opacity: 0 });
     return teardown;
   }
 
-  // --- product scene: the goal ring fills, the courier rides the route while the time counts down,
-  // a payment toast drops in now and then ---
-  const ring = q('.ring__fg'), pct = q('.ring__pct'), goalN = q('.goal__n');
-  if (ring) {
-    const C = 125.66, o = { p: 0 };
-    gsap.set(ring, { strokeDasharray: C, strokeDashoffset: C });
-    loops.push(gsap.timeline({ repeat: -1, repeatDelay: 2.6 })
-      .to(o, {
-        p: 1, duration: 1.8, ease: 'power3.out', onUpdate: () => {
-          ring.style.strokeDashoffset = (C * (1 - 0.75 * o.p)).toFixed(2);
-          setText(pct, `${Math.round(75 * o.p)}%`);
-          setText(goalN, Math.round(11 * o.p));
-        }
-      }, 0.4)
-      .to(o, {
-        p: 0, duration: 0.5, ease: 'power2.in', onUpdate: () => {
-          ring.style.strokeDashoffset = (C * (1 - 0.75 * o.p)).toFixed(2);
-          setText(pct, `${Math.round(75 * o.p)}%`);
-          setText(goalN, Math.round(11 * o.p));
-        }
-      }, 5.2));
-  }
-  const routePath = q('.map__path'), dot = q('.map__dot'), min = q('.ride__min');
-  if (routePath) {
-    const L = routePath.getTotalLength(), o = { p: 0 }, at = pathLookup(routePath);
-    let cx = '', cy = '';
-    gsap.set(routePath, { strokeDasharray: L, strokeDashoffset: L });
-    loops.push(gsap.timeline({ repeat: -1, repeatDelay: 1.2 })
-      .to(routePath, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut' }, 0)
-      .to(o, {
-        p: 1, duration: 7.5, ease: 'sine.inOut', onUpdate: () => {
-          const pt = at(o.p), x = pt.x.toFixed(1), y = pt.y.toFixed(1);
-          if (x !== cx) dot.setAttribute('cx', cx = x);
-          if (y !== cy) dot.setAttribute('cy', cy = y);
-          setText(min, Math.max(1, Math.round(12 - 11 * o.p)));
-        }
-      }, 0.6)
-      .to(routePath, { strokeDashoffset: -L, duration: 0.9, ease: 'power2.in' }, 8.2)
-      .set(routePath, { strokeDashoffset: L }));
-  }
-  const toast = q('.toast');
-  if (toast) loops.push(gsap.timeline({ repeat: -1, repeatDelay: 4.4 })
-    .fromTo(toast, { x: 40, y: -10, opacity: 0, scale: 0.9 }, { x: 0, y: 0, opacity: 1, scale: 1, duration: 0.8, ease: 'back.out(1.6)' }, 2.2)
-    .to(toast, { x: 24, opacity: 0, duration: 0.5, ease: 'power2.in' }, 5.2));
-
-  // --- tech orbit: the rings turn and the badges counter-turn to stay upright as CSS animations
-  // (compositor-only, run while .is-live); the deploy status cycles build -> test -> deploy ---
-  const steps = qa('.deploy__step');
-  if (steps.length) {
-    const set = (i, state) => steps[i].classList.remove('is-on', 'is-done') || (state && steps[i].classList.add(state));
-    const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.2 });
-    steps.forEach((s, i) => {
-      tl.call(() => set(i, 'is-on'), null, i * 1.5 + 0.3).call(() => set(i, 'is-done'), null, i * 1.5 + 1.5);
-    });
-    tl.call(() => steps.forEach((_, i) => set(i, null)), null, steps.length * 1.5 + 2.1);
-    loops.push(tl);
-  }
-
-  // --- pipeline: a deal card travels node to node, each node pulsing as it arrives; "Deal won" pops at the end ---
-  const pipe = q('.pipe__path'), deal = q('.deal'), won = q('.won');
-  const nodes = qa('.pipe__node');
-  if (pipe && deal) {
-    const at = pathLookup(pipe);
-    const stops = [0, 0.333, 0.667, 1];
-    const o = { p: 0 };
-    let last = '';
-    const place = () => {
-      const pt = at(o.p), tr = `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1) - 30})`;
-      if (tr !== last) deal.setAttribute('transform', last = tr);
+  // --- product scene: a shopper adds the bestseller to the cart, pays ₹898 by UPI on the phone, the
+  // order is placed, and the owner's sales widget and a new-order toast tick up. The sale timer counts down ---
+  const shop = q('.shop');
+  if (shop) {
+    const cursor = q('.shop__cursor'), fly = q('.shop__fly'), add = q('.prod__add--go'), count = q('.shop__count');
+    const payBtn = q('.pay__btn'), done = q('.done'), check = q('.done__check path'), toast = q('.toast');
+    const sales = q('.sales'), salesV = q('.sales__v'), orders = q('.sales__orders'), clock = q('.shop__clock');
+    // positions inside the store, measured when each loop starts (the card can change size)
+    const at = (el, fx = 0.5, fy = 0.5) => {
+      const r = el.getBoundingClientRect(), o = shop.getBoundingClientRect(), k = o.width / shop.offsetWidth || 1;
+      return { x: (r.left - o.left + r.width * fx) / k, y: (r.top - o.top + r.height * fy) / k };
     };
-    place();
-    gsap.set(won, { opacity: 0, scale: 0.6, transformOrigin: '50% 100%' });
-    const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.6 });
-    for (let i = 1; i < stops.length; i++) {
-      tl.to(o, { p: stops[i], duration: 1.1, ease: 'power2.inOut', onUpdate: place }, i * 1.9 - 0.6)
-        .to(nodes[i], { scale: 1.16, transformOrigin: '50% 50%', duration: 0.3, yoyo: true, repeat: 1, ease: 'sine.inOut' }, i * 1.9 + 0.5);
-    }
-    tl.to(won, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(2)' }, stops.length * 1.9 - 0.4)
-      .to([won, deal], { opacity: 0, duration: 0.5, ease: 'power2.in' }, stops.length * 1.9 + 1.4)
-      .set(o, { p: 0, onUpdate: place })
-      .set(deal, { opacity: 1 })
-      .set(won, { scale: 0.6 });
+    const sale = { v: 47362, n: 126 };
+    const paint = () => { setText(salesV, `₹${Math.round(sale.v).toLocaleString('en-IN')}`); setText(orders, Math.round(sale.n)); };
+    const reset = () => {
+      add.classList.remove('is-added');
+      payBtn.classList.remove('is-busy');
+      count.textContent = '1';
+      sale.v = 47362; sale.n = 126; paint();
+      gsap.set(done, { autoAlpha: 0, y: 20 });
+      gsap.set(check, { strokeDashoffset: 40 });
+      gsap.set([toast, sales], { opacity: 0 });
+      const from = { x: shop.offsetWidth * 0.72, y: shop.offsetHeight * 1.02 };
+      gsap.set(cursor, { x: from.x, y: from.y, opacity: 0, scale: 1 });
+    };
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.6, onRepeat: reset });
+    tl.call(reset, null, 0)
+      .to(cursor, { opacity: 1, duration: 0.3 }, 0.3)
+      .to(cursor, { duration: 1.1, ease: 'power2.inOut', x: () => at(add, 0.55, 0.45).x, y: () => at(add, 0.55, 0.45).y }, 0.35)
+      .to(cursor, { scale: 0.82, duration: 0.12, yoyo: true, repeat: 1, transformOrigin: '20% 15%' }, 1.5)
+      .to(add, { scale: 0.93, duration: 0.12, yoyo: true, repeat: 1 }, 1.5)
+      .call(() => add.classList.add('is-added'), null, 1.62)
+      .fromTo(fly, { opacity: 1, x: () => at(add).x, y: () => at(add).y, scale: 1 }, { duration: 0.75, ease: 'power1.in', x: () => at(count).x, y: () => at(count).y, scale: 0.6, immediateRender: false }, 1.7)
+      .set(fly, { opacity: 0 }, 2.45)
+      .call(() => { count.textContent = '2'; }, null, 2.45)
+      .fromTo(count, { scale: 1.6 }, { scale: 1, duration: 0.5, ease: 'back.out(3)', immediateRender: false }, 2.45)
+      .to(cursor, { opacity: 0, duration: 0.4 }, 2.9)
+      // the phone: pay by UPI
+      .to(payBtn, { scale: 0.95, duration: 0.12, yoyo: true, repeat: 1 }, 3.1)
+      .call(() => payBtn.classList.add('is-busy'), null, 3.25)
+      .to(done, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 4.4)
+      .fromTo(done.querySelector('.done__check'), { scale: 0.4 }, { scale: 1, duration: 0.6, ease: 'back.out(2.2)', transformOrigin: '50% 50%' }, 4.45)
+      .to(check, { strokeDashoffset: 0, duration: 0.45, ease: 'power2.out' }, 4.8)
+      // the owner sees it land
+      .fromTo(toast, { x: 40, y: -10, opacity: 0, scale: 0.9 }, { x: 0, y: 0, opacity: 1, scale: 1, duration: 0.8, ease: 'back.out(1.6)', immediateRender: false }, 4.9)
+      .fromTo(sales, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out', immediateRender: false }, 5.3)
+      .to(sale, { v: 48260, n: 127, duration: 1.2, ease: 'power2.out', onUpdate: paint }, 5.7)
+      .to(toast, { x: 24, opacity: 0, duration: 0.5, ease: 'power2.in' }, 8.2)
+      .to(sales, { y: 16, opacity: 0, duration: 0.5, ease: 'power2.in' }, 8.9)
+      .to(done, { autoAlpha: 0, duration: 0.5 }, 9.4)
+      .set({}, {}, 10);
+    loops.push(tl);
+    // the sale countdown ticks once a second
+    let left = 2 * 3600 + 14 * 60 + 36;
+    const two = (n) => String(n).padStart(2, '0');
+    loops.push(gsap.timeline({ repeat: -1 }).call(() => {
+      left = left > 0 ? left - 1 : 2 * 3600 + 14 * 60 + 36;
+      setText(clock, `${two(Math.floor(left / 3600))}:${two(Math.floor(left / 60) % 60)}:${two(left % 60)}`);
+    }, null, 1));
+  }
+
+  // --- dev: the pipeline runs step by step, the release goes live, then a sale-day spike is absorbed
+  // by scaling out from 2 to 6 servers while the response time barely moves ---
+  const ci = q('.ci');
+  if (ci) {
+    const steps = qa('.ci__step'), live = q('.ci__live'), alert = q('.alert'), n = q('.mon__n'), ms = q('.mon__ms');
+    const rack = qa('.mon__rack i');
+    const srv = { v: 2, ms: 182 };
+    const paint = () => {
+      const k = Math.round(srv.v);
+      setText(n, k);
+      setText(ms, Math.round(srv.ms));
+      rack.forEach((r, i) => r.classList.toggle('is-on', i < k));
+    };
+    const reset = () => {
+      steps.forEach((st) => st.classList.remove('is-run', 'is-done'));
+      gsap.set([live, alert], { opacity: 0 });
+      srv.v = 2; srv.ms = 182; paint();
+    };
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.4, onRepeat: reset });
+    tl.call(reset, null, 0);
+    steps.forEach((st, i) => {
+      tl.call(() => st.classList.add('is-run'), null, 0.5 + i * 1.05)
+        .call(() => { st.classList.remove('is-run'); st.classList.add('is-done'); }, null, 1.35 + i * 1.05);
+    });
+    tl.fromTo(live, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out', immediateRender: false }, 4.9)
+      .fromTo(alert, { opacity: 0, y: 16, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'back.out(1.6)', immediateRender: false }, 6.0)
+      .to(srv, { ms: 246, duration: 0.6, ease: 'power2.out', onUpdate: paint }, 6.1)
+      .to(srv, { v: 6, duration: 1.4, ease: 'steps(4)', onUpdate: paint }, 6.5)
+      .to(srv, { ms: 191, duration: 1.2, ease: 'power2.inOut', onUpdate: paint }, 7.4)
+      .to(alert, { opacity: 0, y: 10, duration: 0.5, ease: 'power2.in' }, 10.2)
+      .set({}, {}, 11.2);
     loops.push(tl);
   }
 
-  // --- growth chart draws itself while the rankings climb, holds, and starts over ---
-  const chart = q('.chart');
-  if (chart) {
-    const bars = chart.querySelectorAll('.chart__bars rect');
-    const line = chart.querySelector('.chart__line'), area = chart.querySelector('.chart__area');
-    const end = chart.querySelector('.chart__end'), label = chart.querySelector('.chart__label'), halo = chart.querySelector('.chart__halo');
-    const ranks = qa('.rk');
-    const L = line.getTotalLength ? line.getTotalLength() : 600;
-    gsap.set(line, { strokeDasharray: L, strokeDashoffset: L });
-    const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.8 });
-    tl.fromTo(bars, { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: 0.9, stagger: 0.07, ease: 'power3.out' }, 0)
-      .fromTo(line, { strokeDashoffset: L }, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut' }, 0.3)
-      .fromTo(area, { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power2.out' }, 1.0)
-      .fromTo(end, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.5, ease: 'back.out(2)' }, 1.8)
-      .fromTo(label, { scale: 0.6, opacity: 0, transformOrigin: '100% 100%' }, { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(1.8)' }, 2.0)
-      .fromTo(halo, { scale: 0.4, opacity: 0.8, transformOrigin: '50% 50%' }, { scale: 2.2, opacity: 0, duration: 1.2, ease: 'power2.out', repeat: 1 }, 2.0);
-    ranks.forEach((el, i) => {
-      const from = +el.dataset.from, to = +el.dataset.to, o = { v: from };
-      tl.to(o, { v: to, duration: 1.6, ease: 'power3.inOut', onUpdate: () => setText(el, Math.round(o.v)) }, 0.5 + i * 0.25);
-    });
-    tl.to([bars, line, area, end, label], { opacity: 0, duration: 0.5, ease: 'power2.in' }, 5.4)
-      .set([bars, line, area, end, label], { opacity: 1 })
-      .call(() => ranks.forEach((el) => { el.textContent = el.dataset.from; }));
+  // --- crm: the lead card moves column to column as the WhatsApp conversation plays out ---
+  const board = q('.board');
+  if (board) {
+    const live = q('.lead--live'), slots = qa('.slot'), won = q('.board__won'), remind = q('.remind');
+    const msgs = qa('.msg'), typing = q('.wa__typing'), quick = q('.wa__quick');
+    // a slot's top-left inside the board, measured when the loop starts (cards can change size)
+    const at = (i) => {
+      const r = slots[i].getBoundingClientRect(), o = board.getBoundingClientRect(), k = o.width / board.offsetWidth || 1;
+      return { x: (r.left - o.left) / k, y: (r.top - o.top) / k };
+    };
+    const reset = () => {
+      live.classList.remove('is-won');
+      live.style.width = `${slots[0].offsetWidth}px`;
+      const p = at(0);
+      gsap.set(live, { x: p.x, y: p.y - 14, opacity: 0 });
+      gsap.set([...msgs, typing, quick, remind], { opacity: 0 });
+      setText(won, '₹3.6 Cr');
+      setText(live.querySelector('.lead__new'), 'New');
+    };
+    const move = (i) => ({ x: () => at(i).x, y: () => at(i).y, duration: 0.7, ease: 'power3.inOut' });
+    const pop = (el, t) => tl.fromTo(el, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out', immediateRender: false }, t);
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.4, onRepeat: reset });
+    tl.call(reset, null, 0)
+      .to(live, { opacity: 1, y: () => at(0).y, duration: 0.5, ease: 'back.out(1.8)' }, 0.3);
+    pop(msgs[0], 1.0);
+    pop(typing, 1.6);
+    tl.to(typing, { opacity: 0, duration: 0.15 }, 2.3);
+    pop(msgs[1], 2.35);
+    tl.to(live, move(1), 3.0)
+      .call(() => setText(live.querySelector('.lead__new'), 'Replied'), null, 3.3)
+      .fromTo(remind, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: 'back.out(1.6)', immediateRender: false }, 3.4)
+      .to(remind, { opacity: 0, y: 8, duration: 0.4 }, 5.6);
+    pop(quick, 4.1);
+    pop(msgs[2], 4.8);
+    tl.to(live, move(2), 5.3)
+      .call(() => setText(live.querySelector('.lead__new'), 'Sat 11 AM'), null, 5.6)
+      .to(live, move(3), 7.0)
+      .call(() => { live.classList.add('is-won'); setText(live.querySelector('.lead__new'), 'Won 🎉'); setText(won, '₹4.8 Cr'); }, null, 7.5)
+      .fromTo(won, { scale: 1.4 }, { scale: 1, duration: 0.5, ease: 'back.out(3)', immediateRender: false }, 7.5)
+      .to([live, ...msgs, typing, quick], { opacity: 0, duration: 0.5 }, 10.2)
+      .set({}, {}, 10.8);
+    loops.push(tl);
+  }
+
+  // --- seo: the query types itself, the results come in, the business climbs from #3 to #1 in the
+  // map pack, the month's calls, directions and enquiries count up and a call comes in ---
+  const serp = q('.serp');
+  if (serp) {
+    const qt = q('.serp__qt'), res = q('.serp__res'), rows = qa('.biz'), you = q('.biz--you'), call = q('.callt');
+    const counts = qa('.ct'), bars = qa('.leads__bars i');
+    const QUERY = 'bakery near me', typed = { n: 0 }, num = { p: 0 };
+    const paint = () => counts.forEach((c) => setText(c, Math.round(+c.dataset.to * (0.35 + 0.65 * num.p))));
+    const reset = () => {
+      typed.n = 0; setText(qt, '');
+      num.p = 0; paint();
+      you.classList.remove('is-top');
+      gsap.set(rows, { y: 0 });
+      gsap.set([res, call], { opacity: 0 });
+      gsap.set(bars, { scaleY: 0.35, transformOrigin: '50% 100%' });
+    };
+    const h = () => rows[0].offsetHeight;
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.4, onRepeat: reset });
+    tl.call(reset, null, 0)
+      .to(typed, { n: QUERY.length, duration: 1.3, ease: 'none', onUpdate: () => setText(qt, QUERY.slice(0, Math.round(typed.n))) }, 0.3)
+      .fromTo(res, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, 1.9)
+      // #3 to #1: the business rises two rows, the other two step down one
+      .to(you, { y: () => -2 * h(), duration: 0.9, ease: 'power3.inOut' }, 3.1)
+      .to(rows.filter((r) => r !== you), { y: () => h(), duration: 0.9, ease: 'power3.inOut' }, 3.1)
+      .call(() => you.classList.add('is-top'), null, 3.7)
+      .to(num, { p: 1, duration: 1.6, ease: 'power2.out', onUpdate: paint }, 3.9)
+      .to(bars, { scaleY: 1, duration: 1.2, stagger: 0.08, ease: 'power3.out' }, 3.9)
+      .fromTo(call, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: 'back.out(1.6)', immediateRender: false }, 5.4)
+      .to(call, { opacity: 0, y: 8, duration: 0.4 }, 8.6)
+      .to(res, { opacity: 0, duration: 0.5 }, 9.8)
+      .set({}, {}, 10.6);
     loops.push(tl);
   }
 

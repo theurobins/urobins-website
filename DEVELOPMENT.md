@@ -44,34 +44,32 @@ there): `PUBLIC_WEB3FORMS_KEY` and `PUBLIC_FORM_ENDPOINT` for the contact form, 
 | `src/lib/text.mjs` | Link helpers (`wa`, `mailto`, `tel`, `booking`, `lines`), the cross-link helpers (`workFor`, `postsFor`), the blog category share images (`postOg`) and the contents of the text files (sitemap, llms files, RSS, Markdown twins, agent skill, WebMCP facts), built from the content files |
 | `src/lib/money.mjs` | Rupee and dollar formatting and the timeline wording for the estimator, shared by the build and the browser |
 | `src/lib/schema.mjs` | Every page's structured data (Organization, WebSite, WebPage, Person, Service, BreadcrumbList, FAQPage), built from the content file |
-| `content/site.mjs` | Copy and facts: the brand and its alternate names, the cities, contact details, social profiles, the Cal.com booking links, the home page's FAQ and About text, the team (`TEAM`: the founder and three pods), the engagement models and guarantees (`ENGAGEMENT`), the contact form's options, the copy of the hub, solutions, estimator and legal pages, the seven services (title, meta description, hero, offer cards, reasons, steps, an optional day-by-day `sprint`, tools, FAQ, related services, which call to `booking`) and the five commitments |
+| `content/site.mjs` | Copy and facts: the brand and its alternate names, the cities, contact details, social profiles, the Cal.com booking links, the home page's FAQ and About text, the team (`TEAM`: four in-house pods, no named people), the company's facts at a glance (`GLANCE`: a question, its answer and short fact pairs shown on the home page and /about/ and repeated in the Markdown twins and llms.txt), the engagement models and guarantees (`ENGAGEMENT`), the contact form's options, the copy of the hub, solutions, estimator and legal pages, the seven services (title, meta description, hero, offer cards, reasons, steps, an optional day-by-day `sprint`, tools, FAQ, related services, which call to `booking`) and the five commitments |
 | `src/styles/style.css` | Design tokens, layout, responsive rules. One palette: near-black `--ink`, white type, the logo's blue (`--brand`, lifted to `--brand-2` on dark), `--card` gradient for every card |
 | `src/styles/page.css` | Service pages and 404 only, loaded after `style.css` (whose tokens, nav, pills, section heads, FAQ and footer they reuse): the CSS ribbed-glass hero, offer cards, reasons, steps, commitments, tools, FAQ, related index and the reveal states |
-| `src/scripts/main.js` | Lenis + ScrollTrigger setup, hero stage, nav, floating call button, magnetic buttons, anchors, intro (or no intro), render loop |
+| `src/scripts/main.js` | Lenis + ScrollTrigger setup, hero stage, nav, floating call button, magnetic buttons, anchors, the hero's entrance (no loader: the glass fades in from the page colour while its ribs focus, the headline lines rise out of their masks, the copy and buttons follow; skipped for reduced motion or a link to a section; `html.hero-intro`, set in the head, hides the copy until it starts), render loop |
 | `src/scripts/torch.js` | The nav logo: solid white at rest; a cursor on or near it (full within 70px of its box, none past 240px) or a tap beside it on touch lights it like a torch: the side away from the light cools to silver, the edges facing it catch a white rim, a glint runs square to the light and a shadow falls on the glass away from it, and a faint pool of light (`.nav__pool`, its own layer, moved by transform) shows on the bar. Drawn with SVG masks and `<use>` copies (never a CSS filter); its ticker only runs while the light is moving |
 | `src/scripts/breakpoints.js` | The phone media query (`PHONE`: up to 760px wide, or a touch screen at most 500px tall, so a phone in landscape stays a phone) and its complements (`NOT_PHONE`, `TABLET`, `DESKTOP`, `PHONE_LAND`); every script imports these and the CSS phone blocks repeat the same condition lists |
 | `src/scripts/latch.js` | A scroll threshold with hysteresis: fires forward once the scroll passes a line and only undoes once it is a dead band back above it (used for the About text beats) |
 | `src/scripts/reveal.js` | Entrance reveals: headings marked up as `.line > .line__in` slide out of line masks, paragraphs rise line by line, blocks rise in sequence |
 | `src/scripts/viewport.js` | Cached CSS viewport size (what `100vh` resolves to), so phone toolbars can't shift the scroll maths |
-| `src/scripts/preloader.js` | Loading screen (desktop and tablets). It plays at most once per visit and only its last beat: it joins the film at reference second 4.3, holds 0.75s while the logo assembles in the beams, then dives (0.55s), under 1.5s in all, with a "Skip intro" button (and Escape) that hands over at once. The full film, kept in the keyframe tables for a future re-cut, is: a hard close-up on the right lamp pulls back to reveal an indigo stage; the right giant rises and opens its eyes, the left lamp ignites with sparks, both beams swing onto the logo at the centre (assembling as faint glass in the dark and lit by the beams, see `logo-light.js`), the giants lean in, blink, settle, and the camera dives into the crossing beams; the hero's glass then fades in from the same light colour (`WASH`, passed to the shader's `uHand`). Canvas scene as a pure function of time in a 1600×900 design space, with the logo as DOM mapped into that space, so nothing is ever painted behind it. Keyframe tables are in reference seconds, stretched by `TS`. On phones (`PHONE` in `breakpoints.js`, either way up) it hands over to `preloader-mobile.js` |
-| `src/scripts/preloader-mobile.js` | The phones' loading screen, a portrait scene of its own, likewise cut to its last beat (it joins as the wordmark finishes, holds 0.5s, then plays the slice 1.45x faster: under 1.5s), with the same skip button: a torch catches at the top edge, its beam searches the wall while the logo assembles, then rises onto the logo, opens to take it in and a softer counter-beam crosses from below; the exit dives into the same `WASH` colour as desktop. Beams are sprites built once (one dithered `getImageData` at start-up), so a frame is a fill and a few `drawImage`s |
-| `src/scripts/logo-light.js` | Torch lighting for the loader logo, shared by both scenes. In the dark the logo is a faint glass rim; each lamp lights its own copy of the artwork through a CSS mask in the logo's units (a conic gradient for the beam, a radial one for distance), so a beam's edge can light half a piece or part of the word and two lamps add. Each lamp also leaves a glint (a band square to its light, on the side facing it) and a soft shadow on the wall away from it (blurred sprites built once, projected with `drawImage`). Masks are rewritten only when they change; no CSS filter or drop-shadow touches the logo (Safari draws a rectangle) |
 | `src/scripts/hero-gl.js` | WebGL ribbed-glass gradient (electric blue to violet) that also paints the stepped funnel bars of transition 1 |
 | `src/scripts/funnel.js` | Stepped-bar geometry for transition 1 (the hero funnel) |
 | `src/scripts/story.js` | About stage: 3D letter assembly, line draw, video pill, text beats, then the pill becomes a portal that grows to full screen with the Impact header inside it |
 | `src/scripts/path-sample.js` | Points along SVG paths without per-call `getPointAtLength` walks: `samplePath` (the About line, sampled once per command) and `pathLookup` (a table in plain maths for loops that move something along a path every frame) |
 | `src/scripts/ease.js` | A cubic-bezier ease (the portal's grow curve), in place of the CustomEase plugin |
 | `src/scripts/metrics.js` | Impact bento: card reveal, count-ups, the uptime card's striped chart; the tag icons loop in CSS while the section is on screen |
-| `src/scripts/process.js` | "How we work": a pinned stage whose column of four stages scrolls up (each resting centred while the others dim) beside a tilted, parallaxing wall of CSS project mockups (wireframes built from `data-kind`) |
-| `src/scripts/capabilities.js` | "What we build": four cards with vector scenes (product scene with phone, browser and goal widget; tech orbit with deploy status; automation pipeline a deal card travels; growth chart with keyword rankings). Loops only run while on screen; the orbit turns are CSS animations. Phones get a numbered index instead (see below) |
+| `src/scripts/process.js` | "How we work": a pinned stage whose column of four stages scrolls up (each resting centred while the others dim) beside a tilted, parallaxing wall of product screens, one per solution page, built by `mockups.js` (sample brands and data, HTML/CSS sized in em so each screen scales with its tile) |
+| `src/scripts/capabilities.js` | "What we build": four cards, each with a scene a business owner recognises: an online store taking a UPI order (cart, checkout, order placed, sales ticking up); a pull request deploying and a sale-day traffic spike absorbed by auto-scaling; an Instagram lead answered on WhatsApp and moved across a sales board to Won; a business climbing to #1 for a "near me" search with calls and leads counting up (badged "Sample view"). Placeholder brands only. Loops only run while on screen. Phones get a numbered index instead (see below) |
 | `src/scripts/analytics.js` | GA4 and the Meta Pixel (`PUBLIC_GA_ID`, `PUBLIC_META_PIXEL_ID`), only on urobins.com, loaded after the first interaction or a few idle seconds so they never touch the first paint. Click events by delegation: `data-track="<event>"` on any link or button, plus every WhatsApp (`whatsapp_click`) and Cal.com (`discovery_call_click`) link; `track()` sends `estimate_completed` and `contact_form_submit` |
+| `src/scripts/theme.js`, `src/scripts/lamp.js`, `src/components/ThemeLamp.astro`, `src/components/ThemeToggle.astro` | Light and dark themes. An inline script in `BaseHead.astro` sets `html[data-theme]` before the first paint: the visitor's saved choice (`localStorage.urobins_theme`) or else their device setting, which is followed live until they choose. The switch is a pendant lamp hanging from the top right (inside the nav, so it rises away with it): pull its cord, click or tap it, or press it from the keyboard. It is a damped pendulum stepped only while moving (`lamp.js`), lit in the light theme. Switching on spreads the light theme out in a circle from the bulb (a view transition whose new snapshot's `clip-path` grows to the farthest corner); switching off is instant, and every switch lands in one frame (`html.theme-snap` turns transitions off for it). The phone menu also has a labelled row. Colours are tokens in `style.css`: text and hairlines are `rgb(var(--fg-rgb) / alpha)`, so `:root[data-theme="light"]` flips them all, and text on the brand blue is `--on-brand` (white in both). The heroes have light versions of their own: the WebGL glass switches to a pearl palette (`LIGHT` in `hero-gl.js`, read each frame), and the CSS glass of the inner heroes, the hero fallback and the blog covers have pastel equivalents. Only the capability scenes and the wall mockups re-declare the dark tokens, since they read as screenshots |
 | `src/scripts/inquiry.js` | The /contact/ form: posts to Web3Forms with `fetch` and shows the result inline, with hCaptcha loaded only once the visitor starts on the form; "Send via WhatsApp instead" and "Open in email" draft the same brief without a captcha. Fills in a brief handed over by the estimator |
 | `src/scripts/estimate.js` | The /estimate/ wizard: one step at a time, then a timeline, an illustrative INR/USD range and a stack, handed to Cal.com, WhatsApp or the contact form (through sessionStorage, never the URL) |
 | `src/scripts/lines.js` | Splits a paragraph into rendered lines for line-by-line reveals |
-| `src/scripts/gpu.js` | Whether the page is drawn without a GPU (a software WebGL renderer such as SwiftShader): the hero then shows the CSS glass and the loaders draw at a lower resolution (see Keeping it smooth) |
+| `src/scripts/gpu.js` | Whether the page is drawn without a GPU (a software WebGL renderer such as SwiftShader): the hero then shows the CSS glass (see Keeping it smooth) |
 | `src/scripts/page.js` | Every inner page's script: the phone menu sheet (same behaviour as the home page), nav hide on scroll, the floating call button, reveals, the marquee pause, the contact form (`inquiry.js`) and analytics. No GSAP or Lenis |
 | `src/scripts/agent-tools.js` | WebMCP: four tools an AI agent in the visitor's browser can call (list the services, get the contact options, open a page or section, draft an inquiry as email/WhatsApp links the visitor sends themselves). Registered on load by both page scripts when `document.modelContext` (or the older `navigator.modelContext`) exists; nothing happens elsewhere. its facts come from the `virtual:site-facts` module (`astro.config.mjs`), built from the content file at build time |
-| `src/assets/` | Files the build fingerprints (`/_astro/<name>.<hash>.<ext>`, cached for a year): the fonts (Instrument Serif and Inter Tight, latin and latin-ext woff2 from Google Fonts, under the OFL in `public/assets/fonts/OFL.txt`; the `@font-face` rules open `style.css`), team portraits (`team-1-sm.webp` is the About founder chip's small copy), the About video loop (MP4 + WebM), its poster and the About smoke texture. Import them (`?url`) or name them in the CSS, never by a fixed path |
+| `src/assets/` | Files the build fingerprints (`/_astro/<name>.<hash>.<ext>`, cached for a year): the fonts (Instrument Serif and Inter Tight, latin and latin-ext woff2 from Google Fonts, under the OFL in `public/assets/fonts/OFL.txt`; the `@font-face` rules open `style.css`), the About video loop (MP4 + WebM), its poster and the About smoke texture. Import them (`?url`) or name them in the CSS, never by a fixed path |
 | `scripts/` | `og.mjs` draws share images in the house style from the content files (text set as outlines from the site's own fonts, rendered by sharp); `indexnow.mjs` submits the sitemap to IndexNow |
 | `public/` | Files served as they are at fixed URLs: `robots.txt`, `favicon.ico`, `site.webmanifest`, the Yandex verification file, the IndexNow key (`<32 hex>.txt`), `assets/og/` (1200x630 share images, home and one per service, referenced by `og:image`; a new service needs its own `<slug>.jpg`) and `assets/logo/` (logo SVGs, `icon-192/512.png` and `apple-touch-icon.png` for the manifest and home screens, `icon-512.png` also being the logo in the structured data) |
 | `astro.config.mjs` | Build settings: directory URLs, CSS inlined into each page, whitespace kept exactly as written (Astro 7's default would join words to links that start a new source line), the `virtual:site-facts` module, and `modulepreload` hints for the script chunk the two page scripts share |
@@ -112,16 +110,14 @@ step's title beside its copy, the team in one row of four, the FAQ beside the re
 sheet with its links in two columns. Tablets (761-980px, taller than 500px) keep the desktop layout,
 unpinned.
 
-- **Loader:** the searchlight scene in `preloader-mobile.js`, with the same torch-lit logo.
 - **Nav:** the menu opens as a full-screen ink sheet with large serif links (01-05) that rise in one
-  after another, low in thumb reach; the page behind it is inert and held still (until the intro
-  hands over, closing it leaves scrolling to the intro), and widening past the phone layout closes
+  after another, low in thumb reach; the page behind it is inert and held still, and widening past the phone layout closes
   it. The bar clears the notch's safe-area insets in landscape. The logo flashes its torch on a tap
   beside it.
 - **Hero:** a larger serif title; the two CTAs side by side as 52px buttons.
 - **About:** title in the upper third, then the blue line on its own portrait path (`PORTRAIT_LINE`
   in a 390x250 viewBox, fitted by CSS to the gap between the title and the copy), then one paragraph
-  and the founder chip, clear of the call button. The copy reveals in one beat once the block has
+  and the studio chip (the brand mark), clear of the call button. The copy reveals in one beat once the block has
   glided into place. Scroll lengths and the portal hand-off are the desktop ones, except that the
   title fades as the portal grows (its first letter would otherwise trail beside the header), the
   header lines fade up as they rise, and the eyebrow and lede hold hidden until their own rise.
@@ -131,9 +127,9 @@ unpinned.
 - **How we work:** no mockup wall (never built); a vertical timeline whose rail fills with a reading
   line at 60% of the screen. A step lights when the line reaches its node and only dims 48px back
   above it.
-- **What we build:** no scenes and no loops: a numbered index (01-04), one row open at a time (an
-  accordion: `h3 > button[aria-expanded]`), each showing the copy, a tiny sketch of its desktop scene
-  drawn once by CSS transitions, and chips. No carousel.
+- **What we build:** a numbered index (01-04), one row open at a time (an accordion:
+  `h3 > button[aria-expanded]`), each showing the copy, the card's animated desktop scene (drawn at
+  500x360 and scaled to the row) and chips. No carousel.
 - **Team:** a 2x2 portrait grid, the second column set 48px lower.
 - **Contact:** hairline rows with 46px+ tap targets, a full-width CTA, larger FAQ toggles, and the
   footer logo across most of the width.
@@ -143,13 +139,10 @@ unpinned.
 
 ## Replacing placeholder content
 
-- **Team:** the founder is the only named person; the rest of the team shows as its three in-house
-  pods (`TEAM` in `content/site.mjs`, on the home page and /about/), each with a drawn mark instead of a
-  portrait. Never add names, roles or portraits for people who are not real, consenting team members.
-  The founder's portrait is `src/assets/team/team-1.webp` (4:5, 800x1000 WebP at about quality 80)
-  with its 160x200 copy `team-1-sm.webp` for the About chip and the blog byline: replace both together
-  with a real photo (the current one is a rendered "through reeded glass" placeholder). Every portrait
-  gets the same blue duotone in CSS.
+- **Team:** the site names and pictures no individual people (owner's instruction, 2026-12-01). The
+  team shows as its four in-house pods (`TEAM` in `content/site.mjs`, on the home page and /about/), each
+  with a drawn mark, followed by "Urobins at a glance" (`GLANCE`). The structured data has no `Person`
+  or `founder`; blog posts are authored by the Organization. `src/assets/team/` is no longer used.
 - **About video:** replace `src/assets/video/about-loop.mp4` / `.webm` and `about-poster.webp`. The loop
   is turned to the site's blue with a CSS `hue-rotate` on `.about__video video`; remove that filter if
   the replacement is already on-palette.
@@ -183,11 +176,10 @@ unpinned.
 - The hero WebGL canvas only renders while it can be seen and drops to 30 fps at rest.
 - Without a GPU (`gpu.js`: WebGL on a software renderer such as SwiftShader, as in PageSpeed Insights'
   and Googlebot's headless Chrome, some VMs and blocklisted drivers) the hero shows the CSS glass
-  (`.hero__gl.is-fallback`, cut off at the funnel's edge as it opens) and the loaders draw their canvas
-  at a lower resolution. Drawn on the CPU, the shader and the full-resolution loader blocked the main
-  thread for seconds (PageSpeed desktop measured 21 s of Total Blocking Time). Visitors with a GPU see no
+  (`.hero__gl.is-fallback`, cut off at the funnel's edge as it opens). Drawn on the CPU, the shader
+  blocked the main thread for seconds (PageSpeed desktop measured 21 s of Total Blocking Time). Visitors with a GPU see no
   difference. To test it, start Chrome with `--disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader`.
-- Loops (tag icons, product scene, tech orbit, pipeline, growth chart, footer marquee) are paused
+- Loops (tag icons, the four capability scenes, footer marquee) are paused
   whenever their section is off screen, CSS ones included: the deploy pulse, the scroll hint (once it
   has faded out) and the About smoke (only once the stage has pinned; until then it sits under the
   hero glass) stop with them.
@@ -203,10 +195,7 @@ unpinned.
 - Load: each page's CSS is inlined (no render-blocking stylesheet request), the fonts are preloaded
   from `src/assets/fonts/`, the About smoke texture (the largest paint on phones, named only in the CSS)
   is preloaded with the HTML, the script chunk both page scripts share gets a `modulepreload`, the About
-  video is `preload="none"` until the hero intro has played (or the stage is reached), and the founder
-  chip uses a small copy of its portrait.
-- The loader logo's light is gradients and masks only: a CSS filter or drop-shadow there stalled
-  WebKit for 350-590ms at the hand-off to the hero.
+  video is `preload="none"` until a few seconds after load (or the stage is reached).
 - Counters are locked to their final width (the serif's digits are proportional), so the text
   beside them never shifts.
 
@@ -229,7 +218,7 @@ unpinned.
   of page needs an entry in `pages()`.
 - **Adding a blog post.** Add `content/blog/<url-slug>.md` with the front matter of an existing post and
   build: the post page, its Markdown twin, the blog index, the sitemap, llms.txt and llms-full.txt follow.
-  Posts are written by the founder (byline and `author` in the structured data).
+  Posts are written by the Urobins team (byline, and the Organization as `author` in the structured data).
 - **Adding a project.** Add an entry to `WORK` in `content/work.mjs`, its two screenshots in
   `src/assets/work/` and its share image in `public/assets/og/`. Describe only what is live and true.
   It appears on the home page's Shipped work, on every service page in its `related` list and on any
@@ -313,11 +302,7 @@ unpinned.
   card labels and the team names are `h3`s.
 - Small type on ink stays above 4.5:1 (the phone team roles use the lifted `#8f8dff`, not `--brand-2`).
   The pages pass axe-core (WCAG 2.2 AA + best practices) on desktop and phone.
-- With `prefers-reduced-motion`, the preloader never shows, Lenis is disabled, and the counters,
+- With `prefers-reduced-motion`, Lenis is disabled, and the counters,
   reveals and loops render in their final state.
-- The intro is skipped altogether (decided in an inline script in the home page's head, before the
-  first paint) on a repeat visit in the same session (`sessionStorage.urobins_seen`), for a link to a
-  section (`#hash`), for paid-campaign traffic (`utm_*`, `gclid`, `gbraid`, `wbraid`, `fbclid`,
-  `msclkid`), with reduced motion, and without a GPU (`softwareRendering()` in main.js). The hero is
-  then interactive at once; after an intro it is interactive from the hand-off.
+- There is no loader: the home page is interactive from the first frame while the hero's entrance plays (about 1.3s), and a 4-second safety timeout in the head unhides the hero copy if the script never runs.
 - Nothing blocks the context menu, shortcuts, text selection or saving images.

@@ -3,7 +3,7 @@
 // Every builder takes the page's own dateModified (src/lib/pages.mjs lastmodOf), never a site-wide date.
 import { SITE, HOME, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG, SERVICES_PAGE, SOLUTIONS_PAGE, ESTIMATE_PAGE, LEGAL, ENGAGEMENT } from '../../content/site.mjs';
 import { SOLUTIONS } from '../../content/solutions.mjs';
-import { ORG, WEBSITE, FOUNDER, abs, pageUrl, solutionUrl, workUrl, postUrl, postOg, isoDate } from './text.mjs';
+import { ORG, WEBSITE, abs, pageUrl, solutionUrl, workUrl, postUrl, postOg, isoDate } from './text.mjs';
 
 const phoneLd = SITE.phone.replace(' ', '-');
 const logo = {
@@ -66,7 +66,6 @@ const organization = {
   address,
   department: departments,
   areaServed,
-  founder: { '@id': `${SITE.origin}/#founder` },
   knowsAbout: SITE.knowsAbout,
   contactPoint: [
     {
@@ -109,15 +108,6 @@ const orgRef = {
   sameAs: SITE.social.map(([, h]) => h),
 };
 
-const founder = {
-  '@type': 'Person',
-  '@id': FOUNDER,
-  name: SITE.founder.name,
-  jobTitle: SITE.founder.role,
-  worksFor: { '@id': ORG },
-  url: abs('/about/'),
-};
-
 const websiteRef = { '@type': 'WebSite', '@id': WEBSITE, url: `${SITE.origin}/`, name: SITE.name, publisher: { '@id': ORG } };
 
 // crumbs: [[name, path], ...] after Home
@@ -147,10 +137,11 @@ export function aboutLd(date) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      orgRef,
+      // the full Organization (as on the home page): /about/ is where search engines and AI answers
+      // look for the entity's facts
+      organization,
       websiteRef,
       webPage('AboutPage', url, ABOUT.title, ABOUT.description, date, '/assets/og/home.jpg', { about: { '@id': ORG }, mainEntity: { '@id': ORG } }),
-      founder,
       breadcrumb(url, [['About', '/about/']]),
     ],
   };
@@ -241,7 +232,6 @@ export function postLd(p, date) {
     '@graph': [
       orgRef,
       websiteRef,
-      founder,
       webPage('WebPage', url, p.data.title, p.data.description, date, postOg(p), { mainEntity: { '@id': `${url}#post` } }),
       {
         '@type': 'BlogPosting',
@@ -253,7 +243,8 @@ export function postLd(p, date) {
         image: abs(postOg(p)),
         datePublished: isoDate(p.data.published),
         dateModified: date,
-        author: { '@id': FOUNDER },
+        // written by the company's team: the Organization is the author (no named individuals)
+        author: { '@type': 'Organization', '@id': ORG, name: SITE.name, url: `${SITE.origin}/about/` },
         publisher: { '@id': ORG },
         isPartOf: { '@id': `${abs('/blog/')}#blog` },
         articleSection: p.data.category,
@@ -295,7 +286,6 @@ export function homeLd(date) {
         inLanguage: 'en',
         dateModified: date,
       },
-      founder,
       faqLd(url, HOME.faqs),
     ],
   };

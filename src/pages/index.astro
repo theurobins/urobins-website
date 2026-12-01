@@ -2,7 +2,7 @@
 // The home page: a scroll-driven story (GSAP + Lenis, src/scripts/main.js) over plain, crawlable HTML.
 // Copy that also feeds the structured data, the Markdown twin and llms-full.txt (the FAQ, the About
 // text, contact details) comes from content/site.mjs; the rest of the markup is written here.
-import { SITE, HOME, SERVICES, TEAM } from '../../content/site.mjs';
+import { SITE, HOME, SERVICES, TEAM, GLANCE } from '../../content/site.mjs';
 import { WORK } from '../../content/work.mjs';
 import { SOLUTIONS } from '../../content/solutions.mjs';
 import BaseHead from '../components/BaseHead.astro';
@@ -15,8 +15,6 @@ import smokeUrl from '../assets/texture/about-smoke.webp?url';
 import posterUrl from '../assets/video/about-poster.webp?url';
 import loopMp4 from '../assets/video/about-loop.mp4?url';
 import loopWebm from '../assets/video/about-loop.webm?url';
-import founderImg from '../assets/team/team-1-sm.webp?url';
-import team1 from '../assets/team/team-1.webp?url';
 
 // Shipped work: the client projects (our own site gets a one-line engineering note instead of a card)
 const shots = import.meta.glob('../assets/work/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -26,8 +24,9 @@ const own = WORK.find((w) => w.slug === 'urobins');
 // Latest notes from the build: three high-intent guides (src/lib/pages.mjs HOME_GUIDES)
 const guides = homeGuides(await getPosts());
 const callUrl = booking('discuss');
-// the pods' marks: code brackets, a pen nib, a rising chart
+// the pods' marks: a compass, code brackets, a pen nib, a rising chart
 const POD_ICONS: Record<string, string> = {
+  strategy: '<circle cx="12" cy="12" r="8.5" /><path d="m15.2 8.8-1.9 4.5-4.5 1.9 1.9-4.5z" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" />',
   code: '<path d="M8 8 4 12l4 4M16 8l4 4-4 4M13.5 5l-3 14" />',
   design: '<path d="M12 3 5 10l2 8h10l2-8-7-7Z" /><path d="M12 3v8" /><circle cx="12" cy="12.5" r="1.5" /><path d="M7 18h10" />',
   growth: '<path d="M4 17l5-6 4 3 7-8" /><path d="M15 6h5v5" />',
@@ -42,68 +41,24 @@ const head = {
   // the About smoke is the largest paint on phones, and only the CSS names it: fetch it with the HTML
   preloadImages: [smokeUrl],
 };
+import ThemeToggle from '../components/ThemeToggle.astro';
+import ThemeLamp from '../components/ThemeLamp.astro';
 ---
 <!doctype html>
 <html lang="en">
 
 <head>
 <BaseHead {...head} />
-  {/* the intro plays once per visit, and never for a link to a section, paid-campaign traffic or reduced
-     motion: decided here, before the first paint, so a skipped loader never flashes (main.js also skips
-     it for software rendering, which needs a WebGL probe) */}
-  <script is:inline>(function(){var d=document.documentElement,s=0;try{s=sessionStorage.getItem('urobins_seen')==='1'}catch(e){}if(s||location.hash.length>1||/[?&](utm_[a-z]+|gclid|gbraid|wbraid|fbclid|msclkid)=/i.test(location.search)||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('no-intro')})()</script>
-  {/* without scripts there is no intro to play: drop the loader and let the page scroll */}
-  <noscript>
-    <style is:inline>
-      .preloader { display: none; }
-      body.is-loading { overflow: visible; }
-    </style>
-  </noscript>
+  {/* the hero's entrance (main.js): hide its copy before the first paint so nothing shows and then jumps.
+     Not for reduced motion or a link to a section. main.js takes over at once; the timeout is a safety net */}
+  <script is:inline>(function(){var d=document.documentElement;if(location.hash.length<2&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('hero-intro');setTimeout(function(){d.classList.remove('hero-intro')},4000)}})()</script>
 </head>
 
-<body class="is-loading">
+<body>
 
   <a class="skip" href="#main">Skip to content</a>
 
   <Symbols />
-
-  {/* A. Preloader: a close-up on a lamp pulls back; two giants rise and light the logo, which assembles
-     as faint glass in the dark and takes its titanium, its glints and its shadows from the beams; then a
-     dive into the light hands over */}
-  <div class="preloader" id="preloader">
-    <canvas class="preloader__canvas" aria-hidden="true"></canvas>
-    <div class="preloader__logo" aria-hidden="true">
-      {/* the logo as faint glass. logo-light.js stacks copies of this artwork over it, each lit by one
-        lamp (its titanium, then its glint; logo-light.js adds the metal's gradients, grain and bevel masks here) through a CSS mask drawn from that lamp's beam */}
-      <svg class="ldr-glass" viewBox="0 0 430 120" width="430" height="120" aria-hidden="true">
-        <defs>
-          <path id="ldr-p0" d="M70 0h57l48 84h-58z" />
-          <path id="ldr-p1" d="M150 136l58-105h58l-58 105z" />
-          <path id="ldr-p2" d="M0 191l58-105h58l-58 105z" />
-          <path id="ldr-p3" d="M224 217l58-105h58l-58 105z" />
-          <path id="ldr-p4" d="M75 272l58-105h58l-58 105z" />
-          <path id="ldr-p5" d="M165 219h58l47 84h-57z" />
-          <linearGradient id="glassGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#fff" stop-opacity=".09" />
-            <stop offset="1" stop-color="#fff" stop-opacity=".02" />
-          </linearGradient>
-          <clipPath id="wordClip">
-            <rect x="140" y="0" width="0" height="120" />
-          </clipPath>
-        </defs>
-        <g class="mark" transform="translate(0 5) scale(0.3636)">
-          <use class="piece" href="#ldr-p0" /><use class="piece" href="#ldr-p1" /><use class="piece" href="#ldr-p2" />
-          <use class="piece" href="#ldr-p3" /><use class="piece" href="#ldr-p4" /><use class="piece" href="#ldr-p5" />
-        </g>
-        <g class="word" clip-path="url(#wordClip)">
-          <g transform="translate(150 27) scale(0.3064)"><use href="#logo-word" width="881" height="211" /></g>
-        </g>
-      </svg>
-    </div>
-    <div class="preloader__bar" aria-hidden="true"><i></i></div>
-    <div class="preloader__count" aria-hidden="true"><span class="preloader__num">0</span>%</div>
-    <button class="preloader__skip" type="button">Skip intro</button>
-  </div>
 
   {/* Navbar: one floating bar */}
   <header class="nav" id="nav">
@@ -181,6 +136,7 @@ const head = {
                 <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" />
               </svg>Call&nbsp;us</a>
           </div>
+          <ThemeToggle variant="menu" />
           <ul class="nav__social" aria-label="Urobins on social media">
             {SITE.social.map(([n, h, ic]) => (
               <li><a href={h} target="_blank" rel="noopener me" aria-label={`Urobins on ${n}`} title={n}><svg aria-hidden="true"><use href={`#${ic}`} /></svg></a></li>
@@ -202,6 +158,7 @@ const head = {
           aria-label="Menu"><span></span><span></span></button>
       </div>
     </div>
+    <ThemeLamp />
   </header>
 
   <main id="main">
@@ -266,11 +223,12 @@ const head = {
             </div>
             <div class="about__col about__col--mid">
               <p class="eyebrow">Promises</p>
-              <div class="founder">
-                <img class="founder__img" src={founderImg} alt="" width="48" height="48">
-                <div class="founder__text">
-                  <p class="founder__name">Nikhil Chauhan</p>
-                  <p class="founder__role">CEO &amp; CTO</p>
+              {/* the studio chip: the brand mark, not a person */}
+              <div class="studio">
+                <span class="studio__img studio__img--mark" aria-hidden="true"><svg viewBox="0 0 340 303"><use href="#logo-mark" /></svg></span>
+                <div class="studio__text">
+                  <p class="studio__name">One in-house team</p>
+                  <p class="studio__role">Bengaluru &amp; Mathura, India</p>
                 </div>
               </div>
             </div>
@@ -420,7 +378,7 @@ const head = {
             {[SOLUTIONS.slice(0, 5), SOLUTIONS.slice(5)].map((col, c) => (
               <div class={`wall__col wall__col--${c ? 'b' : 'a'}`}>
                 {col.map((x) => (
-                  <a class="mock" href={`/solutions/${x.slug}/`} tabindex="-1" data-kind={x.kind} style={`--acc:${x.acc}`}><span class="mock__label">{x.short}</span></a>
+                  <a class="mock" href={`/solutions/${x.slug}/`} tabindex="-1" data-slug={x.slug} style={`--acc:${x.acc}`}><span class="mock__label">{x.short}</span></a>
                 ))}
               </div>
             ))}
@@ -553,7 +511,8 @@ const head = {
       </div>
     </section>
 
-    {/* H. Team: the founder, then the three in-house pods (content/site.mjs TEAM). No invented people */}
+    {/* H. Team: the four in-house pods (content/site.mjs TEAM), then the company's facts at a glance
+       (GLANCE): a question, its direct answer and short fact pairs, for search and AI answers. No people are named */}
     <section class="team" id="team" aria-label="The team">
       <div class="section__head">
         <p class="eyebrow">The team</p>
@@ -564,18 +523,9 @@ const head = {
         <p class="section__lede rv-text">{TEAM.lede}</p>
       </div>
       <div class="team__grid">
-        <article class="member">
-          <div class="member__img"><img src={team1} alt={`Portrait of ${SITE.founder.name}`} loading="lazy"
-              width="800" height="1000"></div>
-          <div class="member__meta">
-            <h3 class="member__name">{SITE.founder.name}</h3>
-            <p class="member__role">{SITE.founder.role}, founder</p>
-          </div>
-          <p class="member__focus">{SITE.founder.focus}</p>
-        </article>
-        {TEAM.pods.map((pod) => (
+        {TEAM.pods.map((pod, i) => (
           <article class="member member--pod">
-            <div class="member__img member__img--pod" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={POD_ICONS[pod.icon]} /></div>
+            <div class="member__img member__img--pod" aria-hidden="true"><span class="member__num">{String(i + 1).padStart(2, '0')}</span><svg viewBox="0 0 24 24" set:html={POD_ICONS[pod.icon]} /></div>
             <div class="member__meta">
               <h3 class="member__name">{pod.name}</h3>
               <p class="member__role">{pod.role}</p>
@@ -583,6 +533,18 @@ const head = {
             <p class="member__focus">{pod.focus}</p>
           </article>
         ))}
+      </div>
+      <div class="glance">
+        <div class="glance__head">
+          <p class="eyebrow">Urobins at a glance</p>
+          <h3 class="glance__q" id="glance-title">{GLANCE.question}</h3>
+          <p class="glance__a">{GLANCE.answer}</p>
+        </div>
+        <dl class="glance__list">
+          {GLANCE.facts.map(([k, v]) => (
+            <div><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
       </div>
     </section>
 

@@ -6,7 +6,6 @@
 - New projects: **hello@urobins.com** · Client and technical support: **support@urobins.com**
 - Phone / WhatsApp: **+91 8755060559** ([wa.me/918755060559](https://wa.me/918755060559))
 - Book a free 15-minute call: [Project discussion](https://cal.com/theurobins/discuss) · [Brand scaling call](https://cal.com/theurobins/call)
-- Founder: Nikhil Chauhan, CEO & CTO
 
 People also search for the brand as U Robins, You Robins, Yurobins or Eurobins. It is one word, and the only website is urobins.com. The social handle is **@theurobins** everywhere.
 

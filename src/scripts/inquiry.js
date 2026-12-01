@@ -60,6 +60,8 @@ export function initInquiry(form) {
         if (el.tagName === 'SELECT') { if ([...el.options].some((o) => o.value === value)) el.value = value; } else el.value = value;
       };
       set('project_type', handed.type);
+      set('name', handed.name);
+      set('company', handed.company);
       set('timeline', handed.timeline);
       set('budget', handed.budget);
       set('message', handed.brief);

@@ -48,7 +48,6 @@ export const SITE = {
   phone: '+91 8755060559',
   phoneHref: '+918755060559',
   whatsapp: 'https://wa.me/918755060559',
-  founder: { name: 'Nikhil Chauhan', role: 'CEO & CTO', focus: 'Technology strategy, product vision and executive leadership' },
   social: [
     ['Instagram', 'https://www.instagram.com/theurobins/', 'i-instagram'],
     ['LinkedIn', 'https://www.linkedin.com/company/theurobins/', 'i-linkedin'],
@@ -57,7 +56,7 @@ export const SITE = {
     ['GitHub', 'https://github.com/theurobins', 'i-github'],
     ['YouTube', 'https://www.youtube.com/@TheUrobins', 'i-youtube'],
   ],
-  // the founder's Cal.com booking pages (both free, 15 minutes, confirmed on 2026-11-30). `discuss` is
+  // the team's Cal.com booking pages (both free, 15 minutes, confirmed on 2026-11-30). `discuss` is
   // the default discovery call for a build; `scaling` suits SEO, marketing and growth conversations
   booking: {
     discuss: { label: 'Project discussion', url: 'https://cal.com/theurobins/discuss', minutes: 15 },
@@ -92,7 +91,8 @@ export const HOME = {
     ['Where is Urobins based?', 'Urobins is headquartered in Bengaluru, Karnataka, and the team works from our regional office in Mathura, Uttar Pradesh. We work with startups and businesses across India and worldwide, over video calls, WhatsApp and a shared project channel.'],
     ['How do you pronounce Urobins?', 'Say it “you-robins”. Urobins is one word, though people also search for it as U Robins, You Robins, Yurobins or Eurobins. Our only website is urobins.com.'],
     ['How long does a typical project take?', 'Most MVPs launch in about 45 days. Larger platforms ship in phased releases, with a working build to review every two weeks.'],
-    ['How much does a website or app cost?', 'It depends on scope, so we do not publish a fixed price list. Our project estimator gives an illustrative planning range and timeline in about a minute. Tell us what you are building and we reply within one business day with next steps; a written proposal with a fixed scope follows a short discovery call.', 'It depends on scope, so we do not publish a fixed price list. Our <a href="/estimate/">project estimator</a> gives an illustrative planning range and timeline in about a minute. Tell us what you are building and we reply within one business day with next steps; a written proposal with a fixed scope follows a short discovery call.'],
+    ['How much does a website or app cost?', 'Less than most agencies quote: a business website starts at ₹9,999, an online store at ₹14,999 and a custom CRM or app at about ₹30,000 to ₹1L, and every build goes live within 45 days. Our project estimator shows your price and timeline in about a minute, beside what other agencies typically charge. Tell us what you are building and we reply within one business day; a written proposal with a fixed price follows a short call.', 'Less than most agencies quote: a business website starts at ₹9,999, an online store at ₹14,999 and a custom CRM or app at about ₹30,000 to ₹1L, and every build goes live within 45 days. Our <a href="/estimate/">project estimator</a> shows your price and timeline in about a minute, beside what other agencies typically charge. Tell us what you are building and we reply within one business day with next steps; a written proposal with a fixed scope follows a short discovery call.'],
+    ['Who will work on my project?', 'Urobins’ own in-house team, never freelancers or a resold agency. A strategy and delivery pod scopes the work and is your single point of contact; the engineering, design and cloud & growth pods build, launch and grow the product, with a working build to review every two weeks.'],
     ['Will you sign an NDA, and who owns the code?', 'Yes. We sign a mutual NDA before you share anything confidential, and you own 100% of the source code, designs, data and cloud accounts we create for your project.'],
     ['Do you work with existing codebases?', 'Yes. We start with a technical audit, then improve, migrate, or extend what you already have instead of rebuilding by default.'],
     ['What does cloud support include after launch?', 'Monitoring, security patching, backups, and scaling, with a 99.9% uptime target and agreed response times.'],
@@ -100,11 +100,11 @@ export const HOME = {
   ],
 };
 
-// /about/: who the company is. Only the founder is named: list other people here only once they are
-// real, consenting team members
+// /about/: who the company is. The site names no individual people (owner's instruction, 2026-12-01):
+// the company is presented as one in-house team and its pods, with its facts in GLANCE
 export const ABOUT = {
   title: 'About Urobins | Digital Agency in Bengaluru & Mathura',
-  description: 'Urobins is an engineering-led digital agency in Bengaluru and Mathura, founded by Nikhil Chauhan. One team builds websites, apps, CRMs and cloud, then grows them.',
+  description: 'Urobins is an engineering-led digital agency in Bengaluru and Mathura, India. One in-house team builds websites, apps, CRMs and cloud, then grows them with SEO.',
   eyebrow: 'About Urobins',
   h1Html: ['One team that builds,', '<em>then grows it</em>'],
   lede: 'Urobins is an engineering-led digital agency headquartered in Bengaluru, with a regional office in Mathura. We design and build websites, mobile apps, CRMs and cloud systems, then grow them with SEO and digital marketing, for startups and growing businesses across India and worldwide.',
@@ -133,16 +133,34 @@ export const ABOUT = {
   whatsappText: "Hi Urobins, I'd like to know more about working with you.",
 };
 
-// The team: only the founder is a named person. The rest of the team is described as the three
-// in-house pods it works in (founder's instruction, 2026-11-30): never add names, portraits or roles
-// for people until they are real, consenting team members. Home page (Team) and /about/ read this.
+// The team, as the four in-house pods it works in. No individual is named or pictured anywhere on the
+// site (owner's instruction, 2026-12-01). Home page (Team) and /about/ read this.
 export const TEAM = {
-  titleHtml: ['One founder,', '<em>three pods</em>'],
-  lede: `${SITE.founder.name} leads every engagement. Design, engineering, cloud and growth work in three in-house pods that plan, build and grow your product together, with no hand-offs between agencies.`,
+  titleHtml: ['One team,', '<em>four pods</em>'],
+  lede: 'Urobins is one in-house team in Bengaluru and Mathura, India. Strategy, engineering, design, cloud and growth work in four pods that plan, build and grow your product together, with one point of contact and no hand-offs between agencies.',
   pods: [
+    { name: 'Strategy & Delivery pod', role: 'Scoping, roadmaps & delivery', focus: 'Technical audits, architecture and a roadmap you can hold us to, with one point of contact for every release', icon: 'strategy' },
     { name: 'Engineering pod', role: 'Web, mobile & backend', focus: 'Next.js, React, Node.js and Flutter, shipped in two-week releases with QA on real devices', icon: 'code' },
     { name: 'Design pod', role: 'UX, UI & design systems', focus: 'User flows, Figma prototypes tested before any code, and accessible WCAG 2.2 AA interfaces', icon: 'design' },
     { name: 'Cloud & Growth pod', role: 'Cloud, DevOps, SEO & marketing', focus: 'AWS and Google Cloud, CI/CD, technical SEO and performance marketing reported against revenue', icon: 'growth' },
+  ],
+};
+
+// "Urobins at a glance": the company's key facts as short, quotable pairs, the same on the home page,
+// /about/, the Markdown twins and llms.txt, so search engines and AI answers read one consistent
+// description of the entity. Facts only, all of them also stated elsewhere in this file.
+export const GLANCE = {
+  question: 'What is Urobins?',
+  answer: 'Urobins (said “you-robins”) is an engineering-led web and app development, CRM, cloud, SEO and digital marketing agency, headquartered in Bengaluru with a regional office in Mathura, India. One in-house team designs, builds, launches and grows digital products for startups and growing businesses in India and worldwide.',
+  facts: [
+    ['Type', 'Digital agency: web, apps, CRM, cloud, SEO and marketing'],
+    ['Headquarters', 'Bengaluru, Karnataka, India'],
+    ['Regional office', 'Vrindavan, Mathura, Uttar Pradesh'],
+    ['Serves', 'Startups and growing businesses, India and worldwide'],
+    ['Delivery', 'Production MVP in about 45 days, releases every 2 weeks'],
+    ['Team', '100% in-house across four pods, nothing outsourced'],
+    ['Ownership', 'Clients own all code, data and cloud accounts'],
+    ['Response', 'Every inquiry answered within one business day'],
   ],
 };
 
@@ -176,11 +194,11 @@ export const CONTACT = {
   projectTypes: ['MVP for a new product', 'Website', 'Web app or SaaS', 'Mobile app (iOS / Android)', 'Custom CRM & automation', 'E-commerce store', 'Cloud & DevOps', 'SEO & digital marketing', 'Something else'],
   timelines: ['As soon as possible', 'Within a month', '1 to 3 months', '3 months or more', 'Just exploring'],
   // honest planning bands, in rupees with rough dollar equivalents
-  budgets: ['Under ₹2L (under $2.5k)', '₹2L–₹5L ($2.5k–$6k)', '₹5L–₹12L ($6k–$15k)', '₹12L+ ($15k+)', 'Not sure yet'],
+  budgets: ['Under ₹50k (under $600)', '₹50k–₹1L ($600–$1.2k)', '₹1L–₹2L ($1.2k–$2.5k)', '₹2L–₹5L ($2.5k–$6k)', '₹5L+ ($6k+)', 'Not sure yet'],
   faqs: [
     ['How quickly will you reply?', 'Within one business day, with next steps and a rough timeline. If your project is a good fit, we suggest a short discovery call, or you can book one straight away.'],
     ['What should I include in my message?', 'What you want built or improved, the platforms (web, iOS, Android), must-have features, any existing systems or codebase, your timeline and, if you have one, a budget range. A few lines is enough to start.'],
-    ['Do you publish prices?', 'Not as a fixed price list: projects differ too much. Our project estimator gives an illustrative planning range, and after a short discovery call we send a written proposal with a fixed scope for the first phase and a timeline.'],
+    ['Do you publish prices?', 'Yes, as starting prices: websites from ₹9,999, online stores from ₹14,999, and CRMs and apps from about ₹30,000, all live within 45 days. Our project estimator gives your range in a minute; after a short call we send a written proposal with a fixed price for the first phase.'],
     ['Will you sign an NDA?', 'Yes. We sign a mutual NDA before you share anything confidential, and you own 100% of the code, data and cloud accounts we create for you.'],
     ['What happens to the details I send?', 'They reach our inbox and are used only to reply to you about your project. No newsletters, no lists, no selling. See our privacy policy for the details.'],
     ['I am an existing client. Where do I get support?', `Write to ${SITE.support} with what happened and where, and we pick it up from there.`],
@@ -208,11 +226,11 @@ export const SOLUTIONS_PAGE = {
 
 // /estimate/: the scope and rough-estimate calculator (content/estimate.mjs holds its numbers)
 export const ESTIMATE_PAGE = {
-  title: 'Project Cost & Timeline Estimator | Urobins',
-  description: 'Estimate the timeline and an illustrative budget range for your website, app, MVP, CRM or store in four steps, then book a free call to fix the scope.',
+  title: 'What Will Your App or Website Cost? Free Estimator | Urobins',
+  description: 'Pick the business problem you want solved (bookings, orders, leads, stock, fees) and see the price and timeline in a minute. Live within 45 days, from ₹9,999, at a fraction of typical agency quotes.',
   eyebrow: 'Project estimator',
-  h1Html: ['A rough estimate,', '<em>in four steps</em>'],
-  lede: 'Pick what you are building, how big it is and the modules it needs. You get an honest ballpark timeline, an illustrative budget range and the stack we would recommend, then a fixed scope follows a free 15-minute call.',
+  h1Html: ['What will it cost?', '<em>Less than you think</em>'],
+  lede: 'Pick the problem that sounds like your business, or describe your own. See your timeline and price in under a minute, next to what other agencies typically quote. Every build goes live within 45 days.',
 };
 
 // /privacy-policy/ and /terms/: plain-English legal pages. `updated` is the date the text last changed
@@ -226,11 +244,11 @@ export const LEGAL = {
     sections: [
       ['Who we are', [`${SITE.name} is a digital agency ${SITE.where}. We are responsible for the personal data described here. You can reach us at ${SITE.email} or at either office listed at the end of this page.`]],
       ['What we collect', [
-        'Details you send us: when you use the contact form, the estimator hand-off, email, WhatsApp, a phone call or a booking link, we receive what you choose to share, such as your name, work email, company, project type, timeline, budget range and project brief.',
+        'Details you send us: when you use the contact form, the project estimator, email, WhatsApp, a phone call or a booking link, we receive what you choose to share, such as your name, phone number, work email, company, project type, timeline, budget range and project brief. The estimator asks for your name and phone number before it shows a price; we keep them, with the options you picked, in our own customer database (Urobins Desk) so we can call or WhatsApp you once about that estimate.',
         'Usage data: on urobins.com we use Google Analytics 4 to count visits and see which pages and buttons are used (for example, how many people open the estimator or book a call). It uses cookies and collects pseudonymous data such as pages viewed, approximate location, device and browser. We do not use it to identify you.',
         'Spam protection: the contact form uses hCaptcha, which processes information about your device and browser to tell people from bots.',
+        'Your browser also remembers whether you chose the light or dark theme (in local storage), so the site opens the way you left it. It never leaves your device.',
         'Technical logs: our hosting providers keep standard server logs (such as IP address, time and requested page) for security and reliability.',
-        'Your browser also stores one small flag in session storage so the intro animation only plays once per visit. It never leaves your device.',
       ]],
       ['Why we use it', [
         'To reply to your inquiry, prepare a proposal and deliver the work you ask us for.',
@@ -248,7 +266,7 @@ export const LEGAL = {
         "Under India's Digital Personal Data Protection Act, 2023 and similar laws where you live, you can ask us what personal data we hold about you, ask us to correct or delete it, and withdraw consent you gave us. Email us and we will respond within a reasonable time.",
         'You can block or delete analytics cookies in your browser settings, or use the Google Analytics opt-out browser add-on, without affecting how the site works.',
       ]],
-      ['Grievances', [`For any concern about how your data is handled, write to ${SITE.founder.name}, ${SITE.founder.role}, at ${SITE.email}. We aim to acknowledge every message within one business day.`]],
+      ['Grievances', [`For any concern about how your data is handled, write to our Grievance Officer at ${SITE.support}. We aim to acknowledge every message within one business day.`]],
       ['Children', ['This site is meant for businesses and is not directed at children. We do not knowingly collect data from anyone under 18.']],
       ['Changes to this policy', ['If we change how we handle data, we update this page and the date at the top.']],
     ],

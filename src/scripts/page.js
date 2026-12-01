@@ -4,6 +4,7 @@
 import { PHONE, isPhone } from './breakpoints.js';
 import { registerAgentTools } from './agent-tools.js';
 import { initAnalytics } from './analytics.js';
+import { initTheme } from './theme.js';
 import { initInquiry } from './inquiry.js';
 
 const root = document.documentElement;
@@ -12,6 +13,7 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // tools for AI agents in the browser (WebMCP), where the browser supports them
 registerAgentTools();
 initAnalytics();
+initTheme();
 
 // ---------- nav ----------
 // on phones the menu is a full-screen sheet, as on the home page: focus moves into it, the page and the

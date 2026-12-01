@@ -67,12 +67,12 @@ html:has(.page) {
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(90deg,
-      rgba(255, 255, 255, 0) 0,
-      rgba(255, 255, 255, 0.13) 1.5px,
-      rgba(255, 255, 255, 0.02) 4px,
-      rgba(255, 255, 255, 0) 7px,
+      rgb(var(--fg-rgb) / 0) 0,
+      rgb(var(--fg-rgb) / 0.13) 1.5px,
+      rgb(var(--fg-rgb) / 0.02) 4px,
+      rgb(var(--fg-rgb) / 0) 7px,
       rgba(4, 4, 30, 0.12) 11px,
-      rgba(255, 255, 255, 0) 13px);
+      rgb(var(--fg-rgb) / 0) 13px);
   -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 92%);
   mask-image: linear-gradient(180deg, #000 55%, transparent 92%);
 }
@@ -100,13 +100,13 @@ html:has(.page) {
   padding: 0;
   list-style: none;
   font: 500 13px/1.3 var(--sans);
-  color: rgba(255, 255, 255, 0.72);
+  color: rgb(var(--fg-rgb) / 0.72);
 }
 
 .crumbs li + li::before {
   content: "/";
   margin-right: 8px;
-  color: rgba(255, 255, 255, 0.42);
+  color: rgb(var(--fg-rgb) / 0.42);
 }
 
 .crumbs a {
@@ -114,11 +114,11 @@ html:has(.page) {
 }
 
 .crumbs a:hover {
-  color: #fff;
+  color: var(--fg);
 }
 
 .crumbs [aria-current] {
-  color: #fff;
+  color: var(--fg);
 }
 
 /* a long current page (a blog post's title) stays on one line and trails off, so it never runs into the
@@ -140,7 +140,7 @@ html:has(.page) {
 }
 
 .page-hero__eyebrow {
-  color: rgba(255, 255, 255, 0.78);
+  color: rgb(var(--fg-rgb) / 0.78);
 }
 
 .page-hero__title {
@@ -161,7 +161,7 @@ html:has(.page) {
 .page-hero__lede {
   max-width: 38em;
   font: 400 17px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.84);
+  color: rgb(var(--fg-rgb) / 0.84);
 }
 
 .page-hero__actions {
@@ -183,10 +183,10 @@ html:has(.page) {
   height: 34px;
   padding: 0 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+  background: rgb(var(--fg-rgb) / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.15);
   font: 500 13px/1 var(--sans);
-  color: rgba(255, 255, 255, 0.9);
+  color: rgb(var(--fg-rgb) / 0.9);
   white-space: nowrap;
 }
 
@@ -250,9 +250,9 @@ html:has(.page) {
 
 .section__lede a,
 .qa__head a {
-  color: #fff;
+  color: var(--fg);
   text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-decoration-color: rgb(var(--fg-rgb) / 0.3);
   text-underline-offset: 3px;
   transition: text-decoration-color 0.25s;
 }
@@ -268,6 +268,11 @@ html:has(.page) {
   gap: 14px;
 }
 
+/* the team's four pods (about page) in one row */
+.svc-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .svc {
   position: relative;
   display: flex;
@@ -276,7 +281,7 @@ html:has(.page) {
   padding: 24px 26px 30px;
   border-radius: 24px;
   background: var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgb(var(--fg-rgb) / 0.07);
   overflow: hidden;
   transition: border-color 0.4s, transform 0.6s cubic-bezier(.2, .8, .2, 1);
 }
@@ -291,7 +296,7 @@ html:has(.page) {
 }
 
 .svc:hover {
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: rgb(var(--fg-rgb) / 0.14);
   transform: translateY(-4px);
 }
 
@@ -305,7 +310,7 @@ html:has(.page) {
 .rel__num {
   font: 500 13px/1 var(--sans);
   letter-spacing: 0.08em;
-  color: #8f8dff;
+  color: var(--brand-text);
 }
 
 .svc__title {
@@ -317,7 +322,7 @@ html:has(.page) {
 .svc__text {
   max-width: 30em;
   font: 400 15px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.68);
+  color: rgb(var(--fg-rgb) / 0.68);
 }
 
 /* why: the statement holds still beside the reasons */
@@ -359,7 +364,7 @@ html:has(.page) {
   margin-top: 12px;
   max-width: 34em;
   font: 400 15.5px/1.55 var(--sans);
-  color: rgba(255, 255, 255, 0.68);
+  color: rgb(var(--fg-rgb) / 0.68);
 }
 
 /* how we work: four steps along one rule, each with a short blue lead */
@@ -375,7 +380,7 @@ html:has(.page) {
 .step {
   position: relative;
   padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgb(var(--fg-rgb) / 0.14);
 }
 
 .step::before {
@@ -398,7 +403,7 @@ html:has(.page) {
   margin-top: 16px;
   max-width: 24em;
   font: 400 15px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.68);
+  color: rgb(var(--fg-rgb) / 0.68);
 }
 
 /* commitments: one panel, the same five numbers as the home page */
@@ -409,7 +414,7 @@ html:has(.page) {
   padding: 40px 40px 44px;
   border-radius: 28px;
   background: radial-gradient(50% 70% at 0% 0%, rgba(75, 72, 255, 0.2), transparent 70%), var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgb(var(--fg-rgb) / 0.07);
 }
 
 .facts__head {
@@ -431,7 +436,7 @@ html:has(.page) {
 .facts__lede {
   max-width: 30em;
   font: 400 15px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.66);
+  color: rgb(var(--fg-rgb) / 0.66);
 }
 
 .facts__list {
@@ -457,7 +462,7 @@ html:has(.page) {
   margin-top: 14px;
   max-width: 18em;
   font: 400 14px/1.4 var(--sans);
-  color: rgba(255, 255, 255, 0.64);
+  color: rgb(var(--fg-rgb) / 0.64);
 }
 
 /* tools: chips in the tag style */
@@ -485,10 +490,10 @@ html:has(.page) {
   height: 40px;
   padding: 0 16px;
   border-radius: 999px;
-  background: #1b1b21;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface);
+  border: 1px solid rgb(var(--fg-rgb) / 0.08);
   font: 500 13.5px/1 var(--sans);
-  color: rgba(255, 255, 255, 0.9);
+  color: rgb(var(--fg-rgb) / 0.9);
   white-space: nowrap;
 }
 
@@ -530,7 +535,7 @@ html:has(.page) {
   align-items: center;
   gap: 24px;
   padding: 30px 0;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgb(var(--fg-rgb) / 0.9);
   transition: color 0.3s;
 }
 
@@ -543,7 +548,7 @@ html:has(.page) {
 .rel__blurb {
   max-width: 30em;
   font: 400 15px/1.45 var(--sans);
-  color: rgba(255, 255, 255, 0.62);
+  color: rgb(var(--fg-rgb) / 0.62);
 }
 
 .rel__item .arr {
@@ -554,7 +559,7 @@ html:has(.page) {
 }
 
 .rel__item:hover {
-  color: #fff;
+  color: var(--fg);
 }
 
 .rel__item:hover .rel__name {
@@ -575,7 +580,7 @@ html:has(.page) {
 }
 
 .resources a[aria-current] {
-  color: #fff;
+  color: var(--fg);
 }
 
 .resources a[aria-current]::before {
@@ -621,13 +626,13 @@ html:has(.page) {
 
 .byline {
   font: 500 13.5px/1.4 var(--sans);
-  color: rgba(255, 255, 255, 0.72);
+  color: rgb(var(--fg-rgb) / 0.72);
 }
 
 .byline a {
-  color: #fff;
+  color: var(--fg);
   text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-decoration-color: rgb(var(--fg-rgb) / 0.3);
   text-underline-offset: 3px;
 }
 
@@ -635,7 +640,7 @@ html:has(.page) {
 .prose {
   max-width: 44em;
   font: 400 16.5px/1.65 var(--sans);
-  color: rgba(255, 255, 255, 0.76);
+  color: rgb(var(--fg-rgb) / 0.76);
 }
 
 .prose > * + * {
@@ -645,24 +650,24 @@ html:has(.page) {
 .prose--lead {
   font-size: clamp(17px, 1.35vw, 21px);
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgb(var(--fg-rgb) / 0.82);
 }
 
 .prose--lead p:first-child {
-  color: #fff;
+  color: var(--fg);
 }
 
 .prose h2 {
   margin-top: 2.2em;
   font: 400 clamp(32px, 2.8vw, 46px)/1.02 var(--serif);
   letter-spacing: -0.015em;
-  color: #fff;
+  color: var(--fg);
 }
 
 .prose h3 {
   margin-top: 1.8em;
   font: 500 19px/1.3 var(--sans);
-  color: #fff;
+  color: var(--fg);
 }
 
 .prose h2 + *,
@@ -671,7 +676,7 @@ html:has(.page) {
 }
 
 .prose a {
-  color: #fff;
+  color: var(--fg);
   text-decoration: underline;
   text-decoration-color: rgba(143, 141, 255, 0.6);
   text-underline-offset: 3px;
@@ -684,7 +689,7 @@ html:has(.page) {
 
 .prose strong {
   font-weight: 600;
-  color: #fff;
+  color: var(--fg);
 }
 
 .prose ul,
@@ -705,23 +710,23 @@ html:has(.page) {
 }
 
 .prose li::marker {
-  color: #8f8dff;
+  color: var(--brand-text);
 }
 
 .prose code {
   padding: 0.12em 0.4em;
   border-radius: 6px;
-  background: #1b1b21;
+  background: var(--code);
   font: 400 0.88em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: #e6e6ff;
+  color: var(--code-text);
 }
 
 .prose pre {
   overflow-x: auto;
   padding: 18px 20px;
   border-radius: 14px;
-  background: #121216 !important;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--code) !important;
+  border: 1px solid rgb(var(--fg-rgb) / 0.08);
 }
 
 .prose pre code {
@@ -780,12 +785,12 @@ html:has(.page) {
   padding: 24px;
   border-radius: 20px;
   background: var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgb(var(--fg-rgb) / 0.07);
 }
 
 .post__cta p:not(.eyebrow) {
   font: 400 15px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.72);
+  color: rgb(var(--fg-rgb) / 0.72);
 }
 
 /* "On this page": the post's sections */
@@ -809,12 +814,12 @@ html:has(.page) {
   margin-left: -1px;
   border-left: 1px solid transparent;
   font: 400 14px/1.4 var(--sans);
-  color: rgba(255, 255, 255, 0.62);
+  color: rgb(var(--fg-rgb) / 0.62);
   transition: color 0.25s, border-color 0.25s;
 }
 
 .toc a:hover {
-  color: #fff;
+  color: var(--fg);
   border-left-color: var(--brand-2);
 }
 
@@ -824,7 +829,7 @@ html:has(.page) {
   padding: 26px 28px 28px;
   border-radius: 20px;
   background: radial-gradient(60% 80% at 0% 0%, rgba(75, 72, 255, 0.2), transparent 70%), var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgb(var(--fg-rgb) / 0.08);
 }
 
 .takeaways ul {
@@ -837,7 +842,7 @@ html:has(.page) {
   position: relative;
   padding-left: 26px;
   font: 400 16px/1.55 var(--sans);
-  color: rgba(255, 255, 255, 0.88);
+  color: rgb(var(--fg-rgb) / 0.88);
 }
 
 .takeaways li::before {
@@ -884,7 +889,7 @@ html:has(.page) {
   align-items: center;
   gap: 0.5em;
   font: 500 14px/1 var(--sans);
-  color: #fff;
+  color: var(--fg);
 }
 
 .chips {
@@ -901,31 +906,31 @@ html:has(.page) {
   padding: 0 15px;
   border: 0;
   border-radius: 999px;
-  background: #1b1b21;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.08);
   font: 500 13.5px/1 var(--sans);
-  color: rgba(255, 255, 255, 0.82);
+  color: rgb(var(--fg-rgb) / 0.82);
   cursor: pointer;
   transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
 }
 
 .chip span {
-  color: rgba(255, 255, 255, 0.42);
+  color: rgb(var(--fg-rgb) / 0.42);
 }
 
 .chip:hover {
-  color: #fff;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.2);
 }
 
 .chip[aria-pressed="true"] {
   background: var(--brand-2);
   box-shadow: none;
-  color: #fff;
+  color: var(--on-brand);
 }
 
 .chip[aria-pressed="true"] span {
-  color: rgba(255, 255, 255, 0.72);
+  color: rgb(var(--fg-rgb) / 0.72);
 }
 
 .pgrid {
@@ -954,7 +959,7 @@ html:has(.page) {
   font: 500 12px/1.2 var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #8f8dff;
+  color: var(--brand-text);
 }
 
 .pcard__title {
@@ -965,7 +970,7 @@ html:has(.page) {
 
 .pcard__text {
   font: 400 15px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.64);
+  color: rgb(var(--fg-rgb) / 0.64);
 }
 
 .pcard__foot {
@@ -976,7 +981,7 @@ html:has(.page) {
   padding-top: 14px;
   border-top: 1px solid var(--line);
   font: 400 13.5px/1 var(--sans);
-  color: rgba(255, 255, 255, 0.5);
+  color: rgb(var(--fg-rgb) / 0.5);
 }
 
 .pcard__more {
@@ -984,7 +989,7 @@ html:has(.page) {
   align-items: center;
   gap: 0.45em;
   font-weight: 500;
-  color: #fff;
+  color: var(--fg);
 }
 
 .pcard__more .arr {
@@ -996,7 +1001,7 @@ html:has(.page) {
 }
 
 .pcard__link:hover .cover {
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: rgb(var(--fg-rgb) / 0.2);
 }
 
 .pcard__link:hover .cover__mark {
@@ -1038,7 +1043,7 @@ html:has(.page) {
   overflow: hidden;
   aspect-ratio: 16 / 10;
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgb(var(--fg-rgb) / 0.08);
   background:
     linear-gradient(180deg, rgba(9, 9, 11, 0) 50%, rgba(9, 9, 11, 0.6)),
     radial-gradient(40% 50% at 78% 18%, hsl(var(--h2) 95% 75% / 0.7), transparent 70%),
@@ -1053,12 +1058,12 @@ html:has(.page) {
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(90deg,
-      rgba(255, 255, 255, 0) 0,
-      rgba(255, 255, 255, 0.12) 1.5px,
-      rgba(255, 255, 255, 0.02) 4px,
-      rgba(255, 255, 255, 0) 7px,
+      rgb(var(--fg-rgb) / 0) 0,
+      rgb(var(--fg-rgb) / 0.12) 1.5px,
+      rgb(var(--fg-rgb) / 0.02) 4px,
+      rgb(var(--fg-rgb) / 0) 7px,
       rgba(4, 4, 30, 0.12) 11px,
-      rgba(255, 255, 255, 0) 13px);
+      rgb(var(--fg-rgb) / 0) 13px);
 }
 
 .cover__mark {
@@ -1078,7 +1083,7 @@ html:has(.page) {
   left: 22px;
   bottom: 18px;
   font: italic 400 clamp(24px, 2.2vw, 36px)/1 var(--serif);
-  color: #fff;
+  color: var(--fg);
 }
 
 .pcard--big .cover__cat {
@@ -1087,47 +1092,7 @@ html:has(.page) {
   font-size: clamp(32px, 3.4vw, 56px);
 }
 
-/* the founder */
-.person {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 40px;
-  align-items: center;
-  padding: 40px;
-  border-radius: 28px;
-  background: radial-gradient(50% 70% at 0% 0%, rgba(75, 72, 255, 0.2), transparent 70%), var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-/* the founder's portrait, treated as on the home page's team cards: grayscale under the blue duotone */
-.person__img {
-  position: relative;
-  width: clamp(160px, 17vw, 260px);
-  aspect-ratio: 4 / 5;
-  border-radius: 16px;
-  overflow: hidden;
-  background: #1a1a22;
-}
-
-.person__img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 28%;
-  filter: grayscale(1) contrast(1.05) brightness(0.9);
-  transform: scale(1.04);
-}
-
-.person__img::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(165deg, rgba(75, 72, 255, 0.6), rgba(9, 9, 11, 0.25) 60%, rgba(9, 9, 11, 0.55));
-  mix-blend-mode: multiply;
-  pointer-events: none;
-}
-
-/* the small round portrait beside a byline, as the home page's About chip */
+/* the brand mark beside a byline (posts are written by the Urobins team) */
 .byline__img {
   display: inline-block;
   vertical-align: middle;
@@ -1136,38 +1101,28 @@ html:has(.page) {
   margin: -4px 10px 0 0;
   border-radius: 50%;
   object-fit: cover;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 0 1px rgb(var(--fg-rgb) / 0.18);
   filter: grayscale(1) contrast(1.05);
 }
 
+.byline__img--mark {
+  display: inline-grid;
+  place-items: center;
+  background: radial-gradient(circle at 30% 25%, rgba(143, 141, 255, 0.45), rgba(27, 23, 255, 0.9) 70%);
+  filter: none;
+}
+
+.byline__img--mark svg {
+  width: 52%;
+  height: auto;
+  fill: #fff;
+}
+
 .posts__by a {
-  color: #fff;
+  color: var(--fg);
   text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-decoration-color: rgb(var(--fg-rgb) / 0.3);
   text-underline-offset: 3px;
-}
-
-.person__body {
-  display: grid;
-  gap: 10px;
-}
-
-.person__name {
-  font: 400 clamp(40px, 4.4vw, 80px)/0.95 var(--serif);
-  letter-spacing: -0.02em;
-}
-
-.person__role {
-  font: 500 14px/1.3 var(--sans);
-  letter-spacing: 0.04em;
-  color: #8f8dff;
-}
-
-.person__text {
-  max-width: 38em;
-  margin-top: 6px;
-  font: 400 16px/1.55 var(--sans);
-  color: rgba(255, 255, 255, 0.72);
 }
 
 /* two short statements side by side */
@@ -1193,7 +1148,7 @@ html:has(.page) {
 .duo__text {
   max-width: 32em;
   font: 400 15.5px/1.55 var(--sans);
-  color: rgba(255, 255, 255, 0.7);
+  color: rgb(var(--fg-rgb) / 0.7);
 }
 
 /* the offices under "Where we work" */
@@ -1213,7 +1168,7 @@ html:has(.page) {
 .offices dd {
   margin: 5px 0 0;
   font: 400 15px/1.45 var(--sans);
-  color: rgba(255, 255, 255, 0.86);
+  color: rgb(var(--fg-rgb) / 0.86);
 }
 
 address {
@@ -1237,8 +1192,8 @@ address {
   overflow: hidden;
   margin-bottom: 10px;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: #141418;
+  border: 1px solid rgb(var(--fg-rgb) / 0.08);
+  background: var(--ink-3);
   aspect-ratio: 16 / 10;
 }
 
@@ -1258,7 +1213,7 @@ address {
   font: 500 12.5px/1 var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #8f8dff;
+  color: var(--brand-text);
 }
 
 .work__name {
@@ -1269,7 +1224,7 @@ address {
 .work__text {
   max-width: 34em;
   font: 400 15.5px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.68);
+  color: rgb(var(--fg-rgb) / 0.68);
 }
 
 .work__more {
@@ -1278,7 +1233,7 @@ address {
   gap: 0.5em;
   margin-top: 4px;
   font: 500 14px/1 var(--sans);
-  color: #fff;
+  color: var(--fg);
 }
 
 .work__more .arr {
@@ -1297,8 +1252,8 @@ address {
 .shot {
   overflow: hidden;
   border-radius: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #141418;
+  border: 1px solid rgb(var(--fg-rgb) / 0.1);
+  background: var(--ink-3);
   box-shadow: 0 40px 120px rgba(27, 23, 255, 0.18);
 }
 
@@ -1308,23 +1263,23 @@ address {
   gap: 7px;
   height: 40px;
   padding: 0 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgb(var(--fg-rgb) / 0.07);
 }
 
 .shot__bar i {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgb(var(--fg-rgb) / 0.16);
 }
 
 .shot__bar span {
   margin: 0 auto;
   padding: 5px 14px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgb(var(--fg-rgb) / 0.06);
   font: 500 12px/1 var(--sans);
-  color: rgba(255, 255, 255, 0.6);
+  color: rgb(var(--fg-rgb) / 0.6);
 }
 
 .shot img {
@@ -1355,12 +1310,12 @@ address {
 .case-facts dd {
   margin: 8px 0 0;
   font: 400 15px/1.35 var(--sans);
-  color: rgba(255, 255, 255, 0.9);
+  color: rgb(var(--fg-rgb) / 0.9);
 }
 
 .case-facts a {
   text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-decoration-color: rgb(var(--fg-rgb) / 0.3);
   text-underline-offset: 3px;
 }
 
@@ -1402,7 +1357,7 @@ address {
   font: 500 12.5px/1 var(--sans);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #8f8dff;
+  color: var(--brand-text);
 }
 
 .post-row__title {
@@ -1415,7 +1370,7 @@ address {
 .post-row__text {
   max-width: 44em;
   font: 400 15.5px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.66);
+  color: rgb(var(--fg-rgb) / 0.66);
 }
 
 .post-row:hover .post-row__title {
@@ -1433,7 +1388,7 @@ address {
 .posts__by {
   margin-top: 28px;
   font: 400 14px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.55);
+  color: rgb(var(--fg-rgb) / 0.55);
 }
 
 /* contact: the ways to reach us beside the message form */
@@ -1473,13 +1428,13 @@ address {
 .reach__list dd {
   margin: 0;
   font: 400 15.5px/1.4 var(--sans);
-  color: rgba(255, 255, 255, 0.9);
+  color: rgb(var(--fg-rgb) / 0.9);
   overflow-wrap: anywhere;
 }
 
 .reach__list a {
   text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.25);
+  text-decoration-color: rgb(var(--fg-rgb) / 0.25);
   text-underline-offset: 3px;
   transition: text-decoration-color 0.25s;
 }
@@ -1500,13 +1455,13 @@ address {
   padding: 32px;
   border-radius: 28px;
   background: radial-gradient(60% 50% at 100% 0%, rgba(75, 72, 255, 0.18), transparent 70%), var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgb(var(--fg-rgb) / 0.08);
 }
 
 .inquiry__note {
   margin-top: -6px;
   font: 400 14px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.6);
+  color: rgb(var(--fg-rgb) / 0.6);
 }
 
 .field {
@@ -1516,7 +1471,7 @@ address {
 
 .field span {
   font: 500 13px/1.2 var(--sans);
-  color: rgba(255, 255, 255, 0.8);
+  color: rgb(var(--fg-rgb) / 0.8);
 }
 
 .field i {
@@ -1530,16 +1485,16 @@ address {
   width: 100%;
   padding: 13px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgb(var(--fg-rgb) / 0.12);
+  background: rgb(var(--fg-rgb) / 0.04);
   font: 400 15.5px/1.4 var(--sans);
-  color: #fff;
+  color: var(--fg);
   transition: border-color 0.25s, background-color 0.25s;
 }
 
 .field select {
   appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, rgba(255, 255, 255, 0.7) 50%), linear-gradient(135deg, rgba(255, 255, 255, 0.7) 50%, transparent 50%);
+  background-image: linear-gradient(45deg, transparent 50%, rgb(var(--fg-rgb) / 0.7) 50%), linear-gradient(135deg, rgb(var(--fg-rgb) / 0.7) 50%, transparent 50%);
   background-position: calc(100% - 20px) 52%, calc(100% - 15px) 52%;
   background-size: 5px 5px;
   background-repeat: no-repeat;
@@ -1555,7 +1510,7 @@ address {
 }
 
 .field textarea::placeholder {
-  color: rgba(255, 255, 255, 0.36);
+  color: rgb(var(--fg-rgb) / 0.36);
 }
 
 .field input:focus,
@@ -1917,20 +1872,6 @@ address {
     border-radius: 16px;
   }
 
-  .person {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    padding: 26px 22px 28px;
-    border-radius: 22px;
-  }
-
-  .person__img {
-    width: min(100%, 240px);
-  }
-
-  .person__name {
-    font-size: clamp(38px, 11vw, 52px);
-  }
 
   .duo__title {
     font-size: clamp(36px, 10vw, 48px);
@@ -2038,7 +1979,7 @@ address {
   padding: 26px 26px 30px;
   border-radius: 24px;
   background: radial-gradient(60% 50% at 0% 0%, rgba(75, 72, 255, 0.16), transparent 70%), var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgb(var(--fg-rgb) / 0.07);
 }
 
 .engage__time {
@@ -2052,7 +1993,7 @@ address {
 .engage__time span {
   font: 500 13px/1 var(--sans);
   letter-spacing: 0.08em;
-  color: #8f8dff;
+  color: var(--brand-text);
   order: 2;
 }
 
@@ -2063,7 +2004,7 @@ address {
 
 .engage__text {
   font: 400 15px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.68);
+  color: rgb(var(--fg-rgb) / 0.68);
 }
 
 .engage__points {
@@ -2078,7 +2019,7 @@ address {
   position: relative;
   padding-left: 20px;
   font: 400 14px/1.4 var(--sans);
-  color: rgba(255, 255, 255, 0.82);
+  color: rgb(var(--fg-rgb) / 0.82);
 }
 
 .engage__points li::before {
@@ -2088,8 +2029,8 @@ address {
   top: 0.45em;
   width: 8px;
   height: 5px;
-  border-left: 1.6px solid #8f8dff;
-  border-bottom: 1.6px solid #8f8dff;
+  border-left: 1.6px solid var(--brand-text);
+  border-bottom: 1.6px solid var(--brand-text);
   transform: rotate(-45deg);
 }
 
@@ -2105,8 +2046,8 @@ address {
   gap: 12px;
   padding: 18px 18px 20px;
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgb(var(--fg-rgb) / 0.09);
+  background: rgb(var(--fg-rgb) / 0.025);
 }
 
 .trust svg {
@@ -2114,7 +2055,7 @@ address {
   width: 22px;
   height: 22px;
   fill: none;
-  stroke: #8f8dff;
+  stroke: var(--brand-text);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -2129,7 +2070,7 @@ address {
   display: block;
   margin-top: 4px;
   font: 400 13.5px/1.45 var(--sans);
-  color: rgba(255, 255, 255, 0.64);
+  color: rgb(var(--fg-rgb) / 0.64);
 }
 
 /* ---------- Contact: three ways to start ---------- */
@@ -2146,13 +2087,13 @@ address {
   padding: 26px;
   border-radius: 24px;
   background: var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgb(var(--fg-rgb) / 0.07);
 }
 
 .start__num {
   font: 500 13px/1 var(--sans);
   letter-spacing: 0.08em;
-  color: #8f8dff;
+  color: var(--brand-text);
 }
 
 .start__name {
@@ -2164,13 +2105,13 @@ address {
 .start__text {
   flex: 1;
   font: 400 15px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.68);
+  color: rgb(var(--fg-rgb) / 0.68);
 }
 
 .start__text a {
-  color: #fff;
+  color: var(--fg);
   text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-decoration-color: rgb(var(--fg-rgb) / 0.3);
   text-underline-offset: 3px;
 }
 
@@ -2212,14 +2153,14 @@ address {
   padding: 12px 14px;
   border-radius: 12px;
   font: 400 14px/1.45 var(--sans);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.86);
+  background: rgb(var(--fg-rgb) / 0.06);
+  color: rgb(var(--fg-rgb) / 0.86);
 }
 
 .inquiry__status[data-kind="error"] {
   background: rgba(255, 106, 61, 0.12);
   box-shadow: inset 0 0 0 1px rgba(255, 106, 61, 0.4);
-  color: #ffd2c4;
+  color: var(--err-text);
 }
 
 .inquiry__status[data-kind="info"] {
@@ -2244,7 +2185,7 @@ address {
 .inquiry__alt span {
   flex-basis: 100%;
   font: 400 13.5px/1.4 var(--sans);
-  color: rgba(255, 255, 255, 0.6);
+  color: rgb(var(--fg-rgb) / 0.6);
 }
 
 .inquiry__wa {
@@ -2255,11 +2196,11 @@ address {
 
 .inquiry__legal {
   font: 400 12.5px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.55);
+  color: rgb(var(--fg-rgb) / 0.55);
 }
 
 .inquiry__legal a {
-  color: rgba(255, 255, 255, 0.85);
+  color: rgb(var(--fg-rgb) / 0.85);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -2270,7 +2211,7 @@ address {
   padding: 36px 32px;
   border-radius: 28px;
   background: radial-gradient(60% 60% at 0% 0%, rgba(56, 217, 150, 0.16), transparent 70%), var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgb(var(--fg-rgb) / 0.1);
 }
 
 .inquiry-done[hidden] {
@@ -2288,7 +2229,7 @@ address {
 
 .inquiry-done p:not(.eyebrow) {
   font: 400 15px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.72);
+  color: rgb(var(--fg-rgb) / 0.72);
 }
 
 /* ---------- The 45-day plan (MVP service page, solution pages) ---------- */
@@ -2307,7 +2248,7 @@ address {
   padding: 22px 22px 26px;
   border-radius: 22px;
   background: var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgb(var(--fg-rgb) / 0.07);
 }
 
 .plan__step::before {
@@ -2325,7 +2266,7 @@ address {
   font: 500 13px/1 var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #8f8dff;
+  color: var(--brand-text);
 }
 
 .plan__title {
@@ -2337,7 +2278,7 @@ address {
 .plan__text {
   margin-top: 12px;
   font: 400 14.5px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.68);
+  color: rgb(var(--fg-rgb) / 0.68);
 }
 
 /* ---------- Services hub: the flagship, solution cards, other solutions ---------- */
@@ -2365,6 +2306,7 @@ address {
   padding: 7px 12px;
   border-radius: 999px;
   background: var(--brand-2);
+  color: var(--on-brand);
   font: 600 11.5px/1 var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2380,7 +2322,7 @@ address {
 .flagship__text {
   max-width: 34em;
   font: 400 16px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.74);
+  color: rgb(var(--fg-rgb) / 0.74);
 }
 
 .flagship__chips {
@@ -2394,11 +2336,11 @@ address {
 .est__chips li {
   padding: 7px 11px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgb(var(--fg-rgb) / 0.07);
+  border: 1px solid rgb(var(--fg-rgb) / 0.1);
   font: 500 12.5px/1 var(--sans);
   font-style: normal;
-  color: rgba(255, 255, 255, 0.86);
+  color: rgb(var(--fg-rgb) / 0.86);
 }
 
 .flagship__more {
@@ -2426,12 +2368,12 @@ address {
   padding: 24px 24px 26px;
   border-radius: 22px;
   background: radial-gradient(70% 50% at 0% 0%, color-mix(in srgb, var(--acc, #4b48ff) 18%, transparent), transparent 70%), var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgb(var(--fg-rgb) / 0.07);
   transition: border-color 0.4s, transform 0.6s cubic-bezier(.2, .8, .2, 1);
 }
 
 .sol-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgb(var(--fg-rgb) / 0.16);
   transform: translateY(-4px);
 }
 
@@ -2452,7 +2394,7 @@ address {
 .sol-card__text {
   flex: 1;
   font: 400 14.5px/1.5 var(--sans);
-  color: rgba(255, 255, 255, 0.66);
+  color: rgb(var(--fg-rgb) / 0.66);
 }
 
 .sol-card__more {
@@ -2479,15 +2421,15 @@ address {
   min-height: 40px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgb(var(--fg-rgb) / 0.12);
   font: 500 13.5px/1.2 var(--sans);
-  color: rgba(255, 255, 255, 0.82);
+  color: rgb(var(--fg-rgb) / 0.82);
   transition: border-color 0.25s, color 0.25s;
 }
 
 .sol-more a:hover {
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #fff;
+  border-color: rgb(var(--fg-rgb) / 0.3);
+  color: var(--fg);
 }
 
 /* a closing call to action (solution pages, case studies) */
@@ -2498,19 +2440,19 @@ address {
   padding: 32px;
   border-radius: 28px;
   background: radial-gradient(50% 80% at 100% 100%, rgba(75, 72, 255, 0.22), transparent 70%), var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgb(var(--fg-rgb) / 0.08);
 }
 
 .playbook__text {
   max-width: 44em;
   font: 400 clamp(20px, 1.6vw, 26px)/1.35 var(--sans);
-  color: rgba(255, 255, 255, 0.88);
+  color: rgb(var(--fg-rgb) / 0.88);
 }
 
 .playbook__text a {
-  color: #fff;
+  color: var(--fg);
   text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-decoration-color: rgb(var(--fg-rgb) / 0.35);
   text-underline-offset: 4px;
 }
 
@@ -2531,7 +2473,7 @@ address {
   padding: 22px 24px;
   border-radius: 20px;
   background: var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgb(var(--fg-rgb) / 0.08);
   font: 400 clamp(20px, 1.6vw, 26px)/1.25 var(--serif);
 }
 
@@ -2540,7 +2482,7 @@ address {
   padding: 36px 40px;
   border-radius: 28px;
   background: var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgb(var(--fg-rgb) / 0.08);
 }
 
 .quote blockquote {
@@ -2552,20 +2494,20 @@ address {
 .quote figcaption {
   margin-top: 20px;
   font: 400 14.5px/1.4 var(--sans);
-  color: rgba(255, 255, 255, 0.66);
+  color: rgb(var(--fg-rgb) / 0.66);
 }
 
 .quote strong {
-  color: #fff;
+  color: var(--fg);
   font-weight: 600;
 }
 
-/* ---------- About: a pod's role, the founder's profiles; blog aside: the estimator link ---------- */
+/* ---------- About: a pod's role, the company's profiles; blog aside: the estimator link ---------- */
 .svc__role {
   margin-top: -6px;
   font: 500 13px/1.3 var(--sans);
   letter-spacing: 0.04em;
-  color: #8f8dff;
+  color: var(--brand-text);
 }
 
 .person__social {
@@ -2582,16 +2524,16 @@ address {
   min-height: 40px;
   padding: 0 14px 0 12px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgb(var(--fg-rgb) / 0.14);
   font: 500 13.5px/1 var(--sans);
-  color: rgba(255, 255, 255, 0.86);
+  color: rgb(var(--fg-rgb) / 0.86);
   transition: background-color 0.25s, border-color 0.25s;
 }
 
 .person__social a:hover {
   background: var(--brand-2);
   border-color: var(--brand-2);
-  color: #fff;
+  color: var(--on-brand);
 }
 
 .person__social svg {
@@ -2606,9 +2548,9 @@ address {
   gap: 6px;
   margin-top: 4px;
   font: 500 13.5px/1 var(--sans);
-  color: rgba(255, 255, 255, 0.8);
+  color: rgb(var(--fg-rgb) / 0.8);
   text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-decoration-color: rgb(var(--fg-rgb) / 0.3);
   text-underline-offset: 3px;
 }
 
@@ -2619,7 +2561,7 @@ address {
   padding: 32px;
   border-radius: 28px;
   background: radial-gradient(60% 50% at 100% 0%, rgba(75, 72, 255, 0.18), transparent 70%), var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgb(var(--fg-rgb) / 0.08);
 }
 
 .est__progress {
@@ -2628,7 +2570,7 @@ address {
 
 .est.is-wizard .est__progress {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -2637,21 +2579,21 @@ address {
 
 .est__progress li {
   padding-top: 10px;
-  border-top: 2px solid rgba(255, 255, 255, 0.12);
+  border-top: 2px solid rgb(var(--fg-rgb) / 0.12);
   font: 500 12px/1 var(--sans);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgb(var(--fg-rgb) / 0.5);
   transition: border-color 0.3s, color 0.3s;
 }
 
 .est__progress li.is-on {
   border-color: var(--brand-2);
-  color: rgba(255, 255, 255, 0.85);
+  color: rgb(var(--fg-rgb) / 0.85);
 }
 
 .est__progress li.is-now {
-  color: #fff;
+  color: var(--fg);
 }
 
 .est__step {
@@ -2682,13 +2624,13 @@ address {
   font: 500 12.5px/1 var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #8f8dff;
+  color: var(--brand-text);
 }
 
 .est__hint {
   margin: -8px 0 16px;
   font: 400 14px/1.4 var(--sans);
-  color: rgba(255, 255, 255, 0.6);
+  color: rgb(var(--fg-rgb) / 0.6);
 }
 
 .est__opts {
@@ -2705,14 +2647,14 @@ address {
   min-height: 96px;
   padding: 16px 18px 18px 46px;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgb(var(--fg-rgb) / 0.12);
+  background: rgb(var(--fg-rgb) / 0.03);
   cursor: pointer;
   transition: border-color 0.25s, background-color 0.25s;
 }
 
 .opt:hover {
-  border-color: rgba(255, 255, 255, 0.26);
+  border-color: rgb(var(--fg-rgb) / 0.26);
 }
 
 .opt input {
@@ -2732,7 +2674,7 @@ address {
 }
 
 .opt:has(input:focus-visible) {
-  outline: 2px solid #8fb4ff;
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -2742,7 +2684,7 @@ address {
 
 .opt__text {
   font: 400 13.5px/1.45 var(--sans);
-  color: rgba(255, 255, 255, 0.64);
+  color: rgb(var(--fg-rgb) / 0.64);
 }
 
 /* step 4 only exists once the script can work it out */
@@ -2757,7 +2699,7 @@ address {
   margin-bottom: 18px;
   padding: 4px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgb(var(--fg-rgb) / 0.06);
 }
 
 .est__cur label {
@@ -2777,16 +2719,16 @@ address {
   padding: 10px 16px;
   border-radius: 999px;
   font: 500 13.5px/1 var(--sans);
-  color: rgba(255, 255, 255, 0.7);
+  color: rgb(var(--fg-rgb) / 0.7);
 }
 
 .est__cur input:checked + span {
   background: var(--brand-2);
-  color: #fff;
+  color: var(--on-brand);
 }
 
 .est__cur input:focus-visible + span {
-  outline: 2px solid #8fb4ff;
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -2799,8 +2741,8 @@ address {
 .est__figure {
   padding: 22px 24px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgb(var(--fg-rgb) / 0.04);
+  border: 1px solid rgb(var(--fg-rgb) / 0.1);
 }
 
 .est__k {
@@ -2823,7 +2765,7 @@ address {
   background: rgba(246, 197, 74, 0.1);
   box-shadow: inset 0 0 0 1px rgba(246, 197, 74, 0.35);
   font: 500 13.5px/1.45 var(--sans);
-  color: #f9dd94;
+  color: var(--warn-text);
 }
 
 .est__detail {
@@ -2838,7 +2780,7 @@ address {
   gap: 6px;
   margin-top: 12px;
   font: 400 14.5px/1.45 var(--sans);
-  color: rgba(255, 255, 255, 0.82);
+  color: rgb(var(--fg-rgb) / 0.82);
 }
 
 .est__chips {
@@ -2869,7 +2811,7 @@ address {
   margin-top: 24px;
   overflow-x: auto;
   font: 400 14px/1.45 var(--sans);
-  color: rgba(255, 255, 255, 0.8);
+  color: rgb(var(--fg-rgb) / 0.8);
 }
 
 .est-table table {
@@ -2884,6 +2826,355 @@ address {
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
+}
+
+/* step 1: industry filters, problem cards in the owner's words, and free text */
+.est__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -4px 0 16px;
+}
+
+.est__filters[hidden] {
+  display: none;
+}
+
+.est__filter {
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 0;
+  background: rgb(var(--fg-rgb) / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.14);
+  font: 500 13.5px/1 var(--sans);
+  color: rgb(var(--fg-rgb) / 0.85);
+  cursor: pointer;
+  transition: background-color 0.25s, box-shadow 0.25s;
+}
+
+.est__filter:hover {
+  box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.3);
+}
+
+.est__filter[aria-pressed="true"] {
+  background: var(--brand-2);
+  box-shadow: inset 0 0 0 1px var(--brand-2);
+  color: var(--on-brand);
+}
+
+.est__filter:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.opt[hidden] {
+  display: none;
+}
+
+.est__hi {
+  font: inherit;
+}
+
+.opt--problem {
+  min-height: 150px;
+  gap: 8px;
+}
+
+.opt--problem .opt__name {
+  font: 400 19px/1.3 var(--serif);
+  letter-spacing: 0;
+}
+
+.opt__tag {
+  justify-self: start;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgb(var(--fg-rgb) / 0.07);
+  font: 500 11px/1 var(--sans);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgb(var(--fg-rgb) / 0.62);
+}
+
+.opt--problem .opt__text b {
+  font-weight: 600;
+  color: var(--brand-text);
+}
+
+.opt--custom {
+  border-style: dashed;
+}
+
+.opt.is-included {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.opt__incl {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(25, 195, 125, 0.16);
+  font: 600 11px/1 var(--sans);
+  color: var(--ok-text);
+}
+
+.opt__incl[hidden] {
+  display: none;
+}
+
+.est__field {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.est__field-k {
+  font: 500 13.5px/1.2 var(--sans);
+  color: rgb(var(--fg-rgb) / 0.85);
+}
+
+.est__field-k em {
+  font-style: normal;
+  color: var(--grey);
+}
+
+.est__field input,
+.est__field textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--fg-rgb) / 0.12);
+  background: rgb(var(--fg-rgb) / 0.04);
+  font: 400 15.5px/1.4 var(--sans);
+  color: var(--fg);
+  transition: border-color 0.25s, background-color 0.25s;
+}
+
+.est__field textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+
+.est__field input::placeholder,
+.est__field textarea::placeholder {
+  color: rgb(var(--fg-rgb) / 0.36);
+}
+
+.est__field input:focus,
+.est__field textarea:focus {
+  outline: none;
+  border-color: var(--brand-2);
+  background-color: rgba(75, 72, 255, 0.08);
+}
+
+.est__field [aria-invalid="true"] {
+  border-color: #ff6a3d;
+}
+
+/* step 4: the unlock */
+.est__teaser {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.est__blur {
+  filter: blur(9px);
+  user-select: none;
+}
+
+.est__figure--locked .est__v {
+  position: relative;
+}
+
+.est__lock {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: var(--brand-2);
+  box-shadow: 0 10px 30px rgba(75, 72, 255, 0.5);
+}
+
+.est__lock svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--on-brand);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.est__unlock-lede {
+  max-width: 40em;
+  margin: 20px 0 4px;
+  font: 400 16px/1.5 var(--sans);
+  color: rgb(var(--fg-rgb) / 0.78);
+}
+
+.est__unlock-lede strong {
+  color: var(--ok-text);
+}
+
+.est__lead {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+  max-width: 720px;
+}
+
+.est__field--wide {
+  grid-column: 1 / -1;
+}
+
+.est__hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.est__status {
+  max-width: 720px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font: 400 14px/1.45 var(--sans);
+  background: rgb(var(--fg-rgb) / 0.06);
+}
+
+.est__status:empty {
+  display: none;
+}
+
+.est__status[data-kind="error"] {
+  background: rgba(255, 106, 61, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 106, 61, 0.4);
+  color: var(--err-text);
+}
+
+.est__status[data-kind="info"] {
+  background: rgba(75, 72, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(143, 141, 255, 0.4);
+}
+
+.est__unlock-btn {
+  margin-top: 20px;
+}
+
+.est__unlock-btn[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.est__consent {
+  margin-top: 12px;
+  font: 400 13px/1.45 var(--sans);
+  color: var(--grey);
+}
+
+.est__consent a {
+  color: rgb(var(--fg-rgb) / 0.8);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* step 5: our price beside a typical agency quote */
+.est__figure--ours {
+  background: radial-gradient(80% 90% at 0% 0%, rgba(75, 72, 255, 0.2), transparent 70%), rgb(var(--fg-rgb) / 0.04);
+  border-color: rgba(143, 141, 255, 0.35);
+}
+
+.est__vs {
+  margin-top: 12px;
+  font: 400 14px/1.3 var(--sans);
+  color: var(--grey);
+}
+
+.est__vs s {
+  color: rgb(var(--fg-rgb) / 0.6);
+  text-decoration-color: #ff6a3d;
+  text-decoration-thickness: 2px;
+}
+
+.est__save {
+  margin-top: 14px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: rgba(25, 195, 125, 0.07);
+  border: 1px solid rgba(25, 195, 125, 0.28);
+}
+
+.est__save-k {
+  font: 400 15.5px/1.4 var(--sans);
+  color: rgb(var(--fg-rgb) / 0.82);
+}
+
+.est__save-k strong {
+  font: 400 clamp(26px, 2.4vw, 36px)/1 var(--serif);
+  color: var(--ok-text);
+}
+
+.est__bars {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.est__bar {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  font: 500 13.5px/1.2 var(--sans);
+}
+
+.est__bar span {
+  color: rgb(var(--fg-rgb) / 0.7);
+}
+
+.est__bar i {
+  display: block;
+  height: 12px;
+  width: calc(var(--w) * 100%);
+  border-radius: 6px;
+  background: rgb(var(--fg-rgb) / 0.22);
+  transition: width 0.6s cubic-bezier(.2, .8, .2, 1);
+}
+
+.est__bar--us i {
+  background: linear-gradient(90deg, #19c37d, #6ee7b0);
+}
+
+.est__bar b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.est__bar--them b {
+  color: rgb(var(--fg-rgb) / 0.6);
+  text-decoration: line-through;
+  text-decoration-color: #ff6a3d;
+}
+
+.est__why {
+  max-width: 52em;
+  font: 400 14px/1.5 var(--sans);
+  color: rgb(var(--fg-rgb) / 0.72);
+}
+
+.est__why strong {
+  color: var(--fg);
 }
 
 /* ---------- Legal pages ---------- */
@@ -2923,8 +3214,32 @@ address {
   .inquiry__row,
   .est__opts,
   .est__out,
-  .est__detail {
+  .est__detail,
+  .est__teaser,
+  .est__lead {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .opt--problem {
+    gap: 6px;
+    padding: 14px 16px 14px 44px;
+  }
+
+  .opt--problem .opt__name {
+    font-size: 17px;
+  }
+
+  .est.is-wizard .est__progress li {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .est__bar {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .est__bar b {
+    grid-column: 2;
   }
 
   .est {
@@ -2955,5 +3270,68 @@ address {
   .start__links .pill,
   .inquiry__alt .pill {
     width: 100%;
+  }
+}
+
+/* ---------- Light theme: the page heroes' pearl glass ---------- */
+/* the home hero's light palette (hero-gl.js LIGHT): pearl, periwinkle, lilac and sky with a peach glint,
+   a white pool under the copy for the dark type, the mark in a soft logo blue */
+:root[data-theme="light"] .page-hero__glass {
+  background:
+    linear-gradient(180deg, rgba(245, 246, 250, 0) 58%, rgba(245, 246, 250, 0.85) 90%, var(--ink)),
+    radial-gradient(64% 52% at 26% 86%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 72%),
+    radial-gradient(20% 24% at 56% 12%, rgba(255, 255, 255, 0.85), transparent 70%),
+    radial-gradient(22% 30% at 80% 50%, rgba(255, 200, 228, 0.6), transparent 70%),
+    radial-gradient(32% 40% at 62% 26%, rgba(206, 210, 255, 0.95), transparent 70%),
+    radial-gradient(42% 52% at 96% 6%, rgba(218, 196, 255, 0.95), transparent 72%),
+    radial-gradient(24% 28% at 9% 8%, rgba(255, 222, 204, 0.75), transparent 70%),
+    radial-gradient(46% 62% at 18% 42%, rgba(176, 182, 255, 0.85), transparent 72%),
+    radial-gradient(40% 46% at 98% 84%, rgba(198, 188, 255, 0.85), transparent 72%),
+    #eef0fb;
+}
+
+:root[data-theme="light"] .page-hero__mark {
+  fill: rgba(75, 72, 255, 0.3);
+}
+
+:root[data-theme="light"] .page-hero__glass::after {
+  background: repeating-linear-gradient(90deg,
+      rgba(255, 255, 255, 0) 0,
+      rgba(255, 255, 255, 0.6) 1.5px,
+      rgba(255, 255, 255, 0.14) 4px,
+      rgba(255, 255, 255, 0) 7px,
+      rgba(40, 40, 120, 0.075) 11px,
+      rgba(255, 255, 255, 0) 13px);
+}
+
+/* the blog covers: the same pale glass, each topic in its own pastel hue */
+:root[data-theme="light"] .cover {
+  border-color: rgba(14, 14, 22, 0.07);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.72)),
+    radial-gradient(40% 50% at 78% 18%, hsl(var(--h2) 100% 90% / 0.95), transparent 70%),
+    radial-gradient(55% 70% at 18% 30%, hsl(var(--h1) 100% 84% / 0.95), transparent 72%),
+    radial-gradient(50% 60% at 95% 90%, hsl(var(--h2) 90% 82% / 0.9), transparent 72%),
+    hsl(var(--h1) 70% 95%);
+}
+
+:root[data-theme="light"] .cover::after {
+  background: repeating-linear-gradient(90deg,
+      rgba(255, 255, 255, 0) 0,
+      rgba(255, 255, 255, 0.6) 1.5px,
+      rgba(255, 255, 255, 0.14) 4px,
+      rgba(255, 255, 255, 0) 7px,
+      rgba(40, 40, 120, 0.07) 11px,
+      rgba(255, 255, 255, 0) 13px);
+}
+
+:root[data-theme="light"] .cover__mark {
+  fill: hsl(var(--h1) 90% 62% / 0.4);
+}
+
+/* phones: the breadcrumb trails off before the hanging lamp (ThemeLamp.astro) */
+@media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
+  .crumbs {
+    right: calc(var(--pad-r) + 46px);
   }
 }

@@ -1,0 +1,14 @@
+---
+// The light/dark switch as a labelled row in the phone menu sheet (src/scripts/theme.js), beside the
+// hanging lamp (ThemeLamp.astro) that is the switch everywhere. The icon shows the theme it switches
+// to; theme.js keeps the aria-label in step.
+interface Props { variant?: 'menu' }
+const { variant = 'menu' } = Astro.props;
+---
+<button class={`theme-btn theme-btn--${variant}`} type="button" data-theme-toggle aria-label="Switch theme">
+  <span class="theme-btn__ic" aria-hidden="true">
+    <svg class="theme-btn__sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></svg>
+    <svg class="theme-btn__moon" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" /></svg>
+  </span>
+  {variant === 'menu' && <span class="theme-btn__label"><span class="theme-btn__to-light">Light theme</span><span class="theme-btn__to-dark">Dark theme</span></span>}
+</button>

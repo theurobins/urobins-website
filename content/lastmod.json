@@ -1,11 +1,11 @@
 {
   "/": {
-    "date": "2026-11-30",
-    "hash": "37bb03806b5d9364"
+    "date": "2026-12-01",
+    "hash": "8c90f15f1f226886"
   },
   "/about/": {
-    "date": "2026-11-30",
-    "hash": "5c7bed90cec3bace"
+    "date": "2026-12-01",
+    "hash": "ee6b7c6c55b95e5f"
   },
   "/blog/": {
     "date": "2026-11-22",
@@ -68,8 +68,8 @@
     "hash": "1c9e46102e79a9de"
   },
   "/blog/wordpress-vs-shopify-vs-custom-website/": {
-    "date": "2026-11-22",
-    "hash": "63a186e0f1ce21aa"
+    "date": "2026-12-01",
+    "hash": "d61956b25cfb1829"
   },
   "/cloud-devops/": {
     "date": "2026-11-30",
@@ -77,7 +77,7 @@
   },
   "/contact/": {
     "date": "2026-11-30",
-    "hash": "b47f7ea428e29c2f"
+    "hash": "092cd758b62c0f64"
   },
   "/crm-development/": {
     "date": "2026-11-30",
@@ -89,7 +89,7 @@
   },
   "/estimate/": {
     "date": "2026-11-30",
-    "hash": "b3d999f0756a888a"
+    "hash": "53982824ed99dce4"
   },
   "/mobile-app-development/": {
     "date": "2026-11-30",
@@ -100,8 +100,8 @@
     "hash": "2a74fdc9d4bfca7e"
   },
   "/portfolio/": {
-    "date": "2026-11-21",
-    "hash": "25de6351867c05fd"
+    "date": "2026-11-30",
+    "hash": "19136985ab1006d8"
   },
   "/portfolio/95acre/": {
     "date": "2026-11-21",
@@ -116,16 +116,16 @@
     "hash": "4ffb7e0c0c14a2df"
   },
   "/portfolio/swarica/": {
-    "date": "2026-11-21",
-    "hash": "86d2f434093ba1e0"
+    "date": "2026-11-30",
+    "hash": "0d316f04a507ba6d"
   },
   "/portfolio/urobins/": {
     "date": "2026-11-22",
     "hash": "008183fecd90245a"
   },
   "/privacy-policy/": {
-    "date": "2026-11-30",
-    "hash": "11fa2ee6b21daf28"
+    "date": "2026-12-01",
+    "hash": "c40fe7335da6b7d2"
   },
   "/seo-services/": {
     "date": "2026-11-30",

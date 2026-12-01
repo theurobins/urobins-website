@@ -1,4 +1,5 @@
-// Full-screen ribbed (fluted) glass gradient for the hero: electric blue, cobalt and violet.
+// Full-screen ribbed (fluted) glass gradient for the hero: electric blue, cobalt and violet; in the light
+// theme a pale pearl glass in periwinkle, lilac and sky (LIGHT).
 // The same shader paints the stepped funnel bars below the hero's bottom edge, so each bar
 // reads as a slice of the glass. Everything outside the glass is transparent, so the About
 // stage pinned underneath shows through.
@@ -34,6 +35,25 @@ const BLOBS = [
   [0.88, 1.65, 0.88, 1.65, 0, 0.30, 0.30, [0.36, 0.86, 1.00], [0.70, 0.76, 1.00], 0.8, 0.85, 1, 1.4],
 ];
 const MAX_BLOBS = BLOBS.length;
+// the light theme's glass: the same blobs in pearl, periwinkle, lilac, sky and a peach glint, with a white
+// pool under the headline (for the dark type) and deeper periwinkle in the lower glass, so the funnel
+// bars still read against the pale page. Per blob: [col0, col1, a0, a1], in BLOBS order
+const LIGHT = [
+  [[0.68, 0.70, 1.00], [0.74, 0.72, 1.00], 0.78, 0.74],
+  [[0.83, 0.87, 1.00], [0.88, 0.84, 1.00], 0.80, 0.86],
+  [[0.85, 0.77, 1.00], [0.89, 0.75, 0.99], 0.86, 0.88],
+  [[1.00, 0.86, 0.78], [0.92, 0.85, 1.00], 0.62, 0.62],
+  [[0.76, 0.74, 1.00], [0.81, 0.72, 0.99], 0.72, 0.74],
+  [[0.99, 0.99, 1.00], [0.99, 0.99, 1.00], 0.80, 0.80],
+  [[1.00, 0.80, 0.90], [1.00, 0.80, 0.90], 0, 0.50],
+  [[0.76, 0.82, 1.00], [0.80, 0.84, 1.00], 0.32, 0.62],
+  [[1.00, 1.00, 1.00], [1.00, 1.00, 1.00], 0, 0.62],
+  [[0.56, 0.58, 1.00], [0.62, 0.60, 1.00], 0.95, 0.95],
+  [[0.70, 0.58, 1.00], [0.76, 0.62, 1.00], 0.9, 0.9],
+  [[0.58, 0.80, 1.00], [0.74, 0.76, 1.00], 0.8, 0.85],
+];
+// the light theme is on: read per frame from the root, so a switch shows on the very next draw
+const isLight = () => document.documentElement.dataset.theme === 'light';
 // the brand mark's six parallelograms (the #logo-mark paths), as edge lines for the shader: each edge's
 // outward unit normal and offset, so a point's distance outside a piece is its largest edge distance
 const MARK = [
@@ -81,6 +101,7 @@ uniform vec4 uBars[${BAR_COUNT}];
 uniform vec4 uMark;
 uniform vec3 uMarkL[24];
 uniform vec3 uMarkCol;
+uniform float uLight;       // 1 = the light theme's pearl glass
 
 // the colour field is a stack of soft blobs; their centres, radii, colours and weights depend only
 // on time and the palette mix, so they're worked out once per frame in JS (see BLOBS above)
@@ -180,11 +201,15 @@ void main() {
       a *= (1.0 / 3.0) * (1.1 - 1.4 * v * v);
       float glow = exp(-max(d0, 0.0) / (0.2 * uMark.z));
       col = mix(col, uMarkCol, clamp(a * 0.62 * uMark.w, 0.0, 1.0));
-      col += glow * 0.13 * uMark.w * uMarkCol;
+      col += glow * 0.13 * uMark.w * uMarkCol * (1.0 - uLight);
     }
   }
   float l = dot(col, vec3(0.299, 0.587, 0.114));
-  col += hl * 0.07 * (1.0 - smoothstep(0.55, 0.95, l)) * (1.0 + 1.5 * uFlash);
+  // dark glass: each line is a bright edge. Pale glass: a soft blue-grey crease, with a white sheen that
+  // builds across each flute towards it, as frosted reeded glass in daylight
+  vec3 lit = col + hl * 0.07 * (1.0 - smoothstep(0.55, 0.95, l)) * (1.0 + 1.5 * uFlash);
+  vec3 pale = col - hl * 0.075 * vec3(0.62, 0.6, 0.3) + 0.032 * smoothstep(0.0, 1.0, fract(n)) * (1.0 - hl);
+  col = mix(lit, pale, uLight);
   col = 1.0 - (1.0 - col) * (1.0 - uFlash * vec3(0.83, 0.4, 0.31));
   col = mix(uHand, col, uReveal);
   gl_FragColor = vec4(col * cover, cover);
@@ -237,7 +262,7 @@ export class HeroGL {
       shift: u('uShift'), pitch: u('uPitch'), hyp: u('uHyp'), flash: u('uFlash'), reveal: u('uReveal'), bars: u('uBars'),
       lg: u('uLg'), fan: u('uFan'), hand: u('uHand'),
       base: u('uBase'), n: u('uN'), C: u('uC'), K: u('uK'), BC: u('uBC'), A: u('uA'), P: u('uP'),
-      mark: u('uMark'), markCol: u('uMarkCol'),
+      mark: u('uMark'), markCol: u('uMarkCol'), light: u('uLight'),
     };
     gl.uniform3fv(u('uMarkL'), MARK_LINES);
     this.fC = new Float32Array(MAX_BLOBS * 2);
@@ -275,26 +300,28 @@ export class HeroGL {
   }
 
   // per-frame blob parameters; blobs with no weight at this mix are dropped
-  setField(t, m) {
+  setField(t, m, light) {
     const { gl, u, fC, fK, fBC, fA, fP } = this;
     const aspect = this.w / this.h;
     const dx = 0.015 * Math.sin(t * 0.21), dy = 0.015 * Math.cos(t * 0.17);
     let n = 0;
     for (let i = 0; i < MAX_BLOBS; i++) {
-      const b = BLOBS[i];
-      const a = lerp(b[9], b[10], m);
+      const b = BLOBS[i], p = light ? LIGHT[i] : null;
+      const a = p ? lerp(p[2], p[3], m) : lerp(b[9], b[10], m);
       if (a <= 0.002) continue;
       const r = lerp(b[5], b[6], m);
       fC[n * 2] = (lerp(b[0], b[2], m) + b[4] * dx) * aspect;
       fC[n * 2 + 1] = lerp(b[1], b[3], m) + b[4] * dy;
       fK[n * 2] = 1 / (r * r * b[11] * b[11]);
       fK[n * 2 + 1] = 1 / (r * r);
-      for (let j = 0; j < 3; j++) fBC[n * 3 + j] = lerp(b[7][j], b[8][j], m);
+      const c0 = p ? p[0] : b[7], c1 = p ? p[1] : b[8];
+      for (let j = 0; j < 3; j++) fBC[n * 3 + j] = lerp(c0[j], c1[j], m);
       fA[n] = a;
       fP[n] = b[12];
       n++;
     }
-    gl.uniform3f(u.base, lerp(0.035, 0.05, m), lerp(0.035, 0.035, m), lerp(0.10, 0.13, m));
+    if (light) gl.uniform3f(u.base, lerp(0.93, 0.95, m), lerp(0.94, 0.93, m), lerp(0.99, 0.99, m));
+    else gl.uniform3f(u.base, lerp(0.035, 0.05, m), lerp(0.035, 0.035, m), lerp(0.10, 0.13, m));
     gl.uniform1i(u.n, n);
     gl.uniform2fv(u.C, fC);
     gl.uniform2fv(u.K, fK);
@@ -319,7 +346,9 @@ export class HeroGL {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(u.res, this.canvas.width / this.dpr, this.canvas.height / this.dpr);
     gl.uniform1f(u.dpr, this.dpr);
-    this.setField(time, state.mix);
+    const light = isLight();
+    this.setField(time, state.mix, light);
+    gl.uniform1f(u.light, light ? 1 : 0);
     gl.uniform1f(u.heroBottom, state.heroBottom * this.h);
     gl.uniform1f(u.shift, state.shift);
     gl.uniform1f(u.pitch, state.pitch);
@@ -334,7 +363,9 @@ export class HeroGL {
     // behind the glass, warming to lilac with the violet palette
     const [mx, my, mh, ma] = state.mark;
     gl.uniform4f(u.mark, mx + 3 * Math.sin(time * 0.37), my + 1.5 * Math.sin(time * 0.29 + 1), mh, ma);
-    gl.uniform3f(u.markCol, lerp(0.86, 0.94, state.mix), lerp(0.89, 0.88, state.mix), 1.0);
+    // on the pale glass the mark is the logo's blue, softened by the flutes
+    if (light) gl.uniform3f(u.markCol, 0.36, 0.35, 1.0);
+    else gl.uniform3f(u.markCol, lerp(0.86, 0.94, state.mix), lerp(0.89, 0.88, state.mix), 1.0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }

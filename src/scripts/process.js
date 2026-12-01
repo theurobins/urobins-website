@@ -4,28 +4,14 @@
 // so it reads the same at any speed and simply runs backwards on the way up. Below 981px the stage
 // unpins and stacks; on phones (breakpoints.js, either way up) it becomes a timeline whose rail fills
 // with the scroll, and the wall is only built once the page is not a phone (a window widened past
-// one builds it then). The mockups are CSS wireframes built here from a small spec.
+// one builds it then). The mockups are realistic product screens, one per solution (mockups.js).
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { vp } from './viewport.js';
 import { revealLines } from './reveal.js';
 import { PHONE, NOT_PHONE, TABLET, DESKTOP, isPhone } from './breakpoints.js';
 
-const bars = (n, seed) => Array.from({ length: n }, (_, i) => `<i style="--h:${(0.22 + 0.78 * Math.abs(Math.sin(seed + i * 1.7))).toFixed(2)}"></i>`).join('');
-const lines = (ws) => ws.map((w) => `<s style="--w:${w}"></s>`).join('');
-const UI = {
-  dash: () => `<div class="ui__top"><i></i><i></i><i></i><b></b></div><div class="ui__side">${lines([1, 1, 1, 1, 1])}</div>` +
-    `<div class="ui__main"><div class="ui__kpis"><div>${lines([0.5])}<b></b></div><div>${lines([0.6])}<b></b></div><div>${lines([0.4])}<b></b></div></div><div class="ui__chart">${bars(18, 1)}</div></div>`,
-  phone: () => `<div class="ui__phone"><div class="ui__phone-hd"><i></i>${lines([0.5])}</div>` +
-    Array.from({ length: 4 }, () => `<div class="ui__row ui__row--card"><i></i><div>${lines([0.7, 0.45])}</div></div>`).join('') + `<b class="ui__phone-cta"></b></div>`,
-  site: () => `<div class="ui__nav"><i></i>${lines([0.1, 0.1, 0.1])}<b></b></div><div class="ui__hero"><u style="--w:.72"></u><u style="--w:.52"></u>${lines([0.46, 0.4])}<b></b></div><div class="ui__cards"><div></div><div></div><div></div></div>`,
-  table: () => `<div class="ui__top"><i></i><i></i><i></i><b></b></div><div class="ui__rows">` +
-    Array.from({ length: 6 }, (_, i) => `<div class="ui__row"><i></i>${lines([0.3, 0.5, 0.2])}<em style="--p:${(0.3 + 0.6 * Math.abs(Math.sin(i * 2.3))).toFixed(2)}"></em></div>`).join('') + `</div>`,
-  shop: () => `<div class="ui__nav"><i></i>${lines([0.1, 0.1])}<b></b></div><div class="ui__grid">` +
-    Array.from({ length: 6 }, () => `<div class="ui__prod"><div></div>${lines([0.7, 0.4])}</div>`).join('') + `</div>`,
-  crm: () => `<div class="ui__top"><i></i><i></i><i></i><b></b></div><div class="ui__kanban">` +
-    [3, 2, 4].map((n) => `<div class="ui__col">${lines([0.5])}${Array.from({ length: n }, () => `<div class="ui__tick">${lines([0.8, 0.5])}</div>`).join('')}</div>`).join('') + `</div>`,
-};
+import { MOCKUPS } from './mockups.js';
 
 export function initProcess({ reduced }) {
   const section = document.querySelector('.process');
@@ -36,10 +22,8 @@ export function initProcess({ reduced }) {
     if (walled) return;
     walled = true;
     section.querySelectorAll('.mock').forEach((m) => {
-      const ui = document.createElement('div');
-      ui.className = `ui ui--${m.dataset.kind}`;
-      ui.innerHTML = (UI[m.dataset.kind] || UI.dash)();
-      m.prepend(ui);
+      const build = MOCKUPS[m.dataset.slug];
+      if (build) m.insertAdjacentHTML('afterbegin', build());
     });
   };
   const left = section.querySelector('.process__left');
