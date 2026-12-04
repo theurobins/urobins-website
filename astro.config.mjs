@@ -48,14 +48,19 @@ export default defineConfig({
   // every page is a folder with an index.html, so its URL ends in a slash (/web-development/)
   build: {
     format: 'directory',
-    // the CSS ships inside each page: no render-blocking stylesheet request before first paint
-    inlineStylesheets: 'always',
+    // one hashed stylesheet per page type, cached for a year (/_astro/ is immutable in firebase.json)
+    // and shared across page views, instead of ~150 KB of CSS inlined into every page (plan 1.7).
+    // With assetsInlineLimit 0, 'auto' inlines nothing
+    inlineStylesheets: 'auto',
   },
   // keep the markup's whitespace exactly as written. Astro 7's default ('jsx') drops line breaks around
   // elements, which glues words to links that start a new source line ("development,custom CRM")
   compressHTML: false,
   devToolbar: { enabled: false },
   integrations: [modulePreloads()],
+  // the site is light-only, and .prose pre paints a light panel (--code), so code is highlighted with the
+  // light theme (the default github-dark tokens were pale grey and pastel on that panel: ~1.1–2:1)
+  markdown: { shikiConfig: { theme: 'github-light' } },
   vite: {
     plugins: [siteFactsModule()],
     build: {

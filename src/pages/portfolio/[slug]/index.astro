@@ -1,6 +1,7 @@
 ---
 // /portfolio/<slug>/: one case study per entry in content/work.mjs. Results and a client quote show
-// only when the entry has client-confirmed `outcome` / `quote` fields
+// only when the entry has client-confirmed `outcome` / `quote` fields; `differently` (plan 2.6: a candid
+// note on what we would change) shows when written
 import { SERVICES } from '../../../../content/site.mjs';
 import { WORK } from '../../../../content/work.mjs';
 import { SOLUTIONS } from '../../../../content/solutions.mjs';
@@ -120,11 +121,21 @@ const head = {
       </section>
     )}
 
+    {w.differently && (
+      <section class="sp-sec" aria-labelledby="diff-title">
+        <div class="section__head" data-rv>
+          <p class="eyebrow">Looking back</p>
+          <h2 class="section__title" id="diff-title" set:html={lines(['What we would', '<em>do differently</em>'])} />
+          <p class="section__lede">{w.differently}</p>
+        </div>
+      </section>
+    )}
+
     {w.quote && (
       <section class="sp-sec" aria-label={`What ${w.client} says`}>
         <figure class="quote" data-rv>
           <blockquote><p>{w.quote.text}</p></blockquote>
-          <figcaption><strong>{w.quote.author}</strong>, {w.quote.role}</figcaption>
+          <figcaption><strong>{w.quote.author}</strong>, {w.quote.role}{w.quote.related && <Fragment> · Group company of Urobins</Fragment>}</figcaption>
         </figure>
       </section>
     )}

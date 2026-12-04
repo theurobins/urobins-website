@@ -1,29 +1,28 @@
 ---
-// The home page: a scroll-driven story (GSAP + Lenis, src/scripts/main.js) over plain, crawlable HTML.
-// Copy that also feeds the structured data, the Markdown twin and llms-full.txt (the FAQ, the About
-// text, contact details) comes from content/site.mjs; the rest of the markup is written here.
-import { SITE, HOME, SERVICES, TEAM, GLANCE } from '../../content/site.mjs';
+// The home page (plan 1.1 and 1.2). Three jobs: the first line says what Urobins is and what a founder
+// gets, the first screen proves it (shipped clients' logos, three hard facts), and every visitor can act
+// without talking to anyone (the estimator). It scrolls natively: no Lenis, no pinned stages. The
+// delight stays as polish on top: the WebGL glass fades in over the CSS glass once the page is idle,
+// the five stage cards play their scenes only while on screen, and the logo is torch-lit.
+// Copy that also feeds the structured data, the Markdown twin and llms-full.txt (the hero, the stages,
+// the FAQ, the About text) comes from content/site.mjs; the terms from content/terms.mjs.
+import { SITE, HOME, STAGES, TEAM, GLANCE } from '../../content/site.mjs';
 import { WORK } from '../../content/work.mjs';
-import { SOLUTIONS } from '../../content/solutions.mjs';
-import BaseHead from '../components/BaseHead.astro';
-import Symbols from '../components/Symbols.astro';
-import { wa, tel, booking, readMinutes, YEAR, COMPANY_LINKS, LEGAL_LINKS } from '../lib/text.mjs';
+import { CLIENTS } from '../../content/clients.mjs';
+import { TERMS_SUMMARY } from '../../content/terms.mjs';
+import PageShell from '../components/PageShell.astro';
+import Arrow from '../components/Arrow.astro';
+import { lines, readMinutes } from '../lib/text.mjs';
 import { homeLd } from '../lib/schema.mjs';
 import { lastmodOf, getPosts, homeGuides } from '../lib/pages.mjs';
-import '../styles/style.css';
-import smokeUrl from '../assets/texture/about-smoke.webp?url';
-import posterUrl from '../assets/video/about-poster.webp?url';
-import loopMp4 from '../assets/video/about-loop.mp4?url';
-import loopWebm from '../assets/video/about-loop.webm?url';
+import '../styles/home.css';
 
-// Shipped work: the client projects (our own site gets a one-line engineering note instead of a card)
 const shots = import.meta.glob('../assets/work/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const shot = (w: any, sm = false) => shots[`../assets/work/${w.shot}${sm ? '-sm' : ''}.webp`];
+const logos = import.meta.glob('../assets/clients/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const homeWork = WORK.filter((w) => w.slug !== 'urobins');
 const own = WORK.find((w) => w.slug === 'urobins');
-// Latest notes from the build: three high-intent guides (src/lib/pages.mjs HOME_GUIDES)
 const guides = homeGuides(await getPosts());
-const callUrl = booking('discuss');
 // the pods' marks: a compass, code brackets, a pen nib, a rising chart
 const POD_ICONS: Record<string, string> = {
   strategy: '<circle cx="12" cy="12" r="8.5" /><path d="m15.2 8.8-1.9 4.5-4.5 1.9 1.9-4.5z" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2" />',
@@ -31,385 +30,105 @@ const POD_ICONS: Record<string, string> = {
   design: '<path d="M12 3 5 10l2 8h10l2-8-7-7Z" /><path d="M12 3v8" /><circle cx="12" cy="12.5" r="1.5" /><path d="M7 18h10" />',
   growth: '<path d="M4 17l5-6 4 3 7-8" /><path d="M15 6h5v5" />',
 };
+// the stage cards' small marks
+const STAGE_ICONS: Record<string, string> = {
+  validate: '<path d="M7 3.5h7l4 4v13H7z" /><path d="M14 3.5v4h4M10 12l1.6 1.6L15 10M10 17h5" />',
+  build: '<path d="M8 8 4 12l4 4M16 8l4 4-4 4M13.5 5l-3 14" />',
+  launch: '<path d="M12 15c-2.6-2.6-2.6-7.6 0-11.2 2.6 3.6 2.6 8.6 0 11.2z" /><path d="M9.6 12.4 7 14l1 3 2.2-1.6M14.4 12.4 17 14l-1 3-2.2-1.6M12 15v4.5" />',
+  grow: '<path d="M4 17l5-6 4 3 7-8" /><path d="M15 6h5v5" />',
+  convert: '<circle cx="5" cy="12" r="2.5" /><circle cx="19" cy="6" r="2.5" /><circle cx="19" cy="18" r="2.5" /><path d="M7.3 11 16.7 7M7.3 13l9.4 4" />',
+};
+const waText = "Hi Urobins, I'd like to discuss an idea.";
 const head = {
   title: HOME.title,
   description: HOME.description,
   path: '/',
   ogImage: '/assets/og/home.jpg',
-  ogAlt: 'Urobins: web and app development, CRM, cloud, SEO and digital marketing agency',
+  ogAlt: 'Urobins: from idea to paying customers, one team builds, launches and sells it',
   jsonld: homeLd(await lastmodOf('/')),
-  // the About smoke is the largest paint on phones, and only the CSS names it: fetch it with the HTML
-  preloadImages: [smokeUrl],
 };
-import ThemeToggle from '../components/ThemeToggle.astro';
-import ThemeLamp from '../components/ThemeLamp.astro';
 ---
-<!doctype html>
-<html lang="en">
+<PageShell head={head} bodyClass="page home" waText={waText} torch footer={{ ctaHtml: ['Have an idea', '<em>worth building?</em>'], waText, current: '/' }}>
 
-<head>
-<BaseHead {...head} />
-  {/* the hero's entrance (main.js): hide its copy before the first paint so nothing shows and then jumps.
-     Not for reduced motion or a link to a section. main.js takes over at once; the timeout is a safety net */}
-  <script is:inline>(function(){var d=document.documentElement;if(location.hash.length<2&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('hero-intro');setTimeout(function(){d.classList.remove('hero-intro')},4000)}})()</script>
-</head>
-
-<body>
-
-  <a class="skip" href="#main">Skip to content</a>
-
-  <Symbols />
-
-  {/* Navbar: one floating bar */}
-  <header class="nav" id="nav">
-    <div class="nav__bar">
-      <i class="nav__pool" aria-hidden="true"><i></i></i>
-      <a class="nav__logo" href="#top" aria-label="Urobins, back to top">
-        {/* torch-lit logo (torch.js), one SVG so every layer shares one light space: the shadow it
-          casts on the glass, the solid white logo, then, only while a torch is near, a cool shade
-          masked away from the light, the white rim facing it and a white glint. Mark 21px and wordmark
-          14px tall, 9px apart, as before. The symbols keep their own viewBox size and are scaled by
-          transform: WebKit mis-sizes a resized <use> under a transform */}
-        <svg class="nav__torch" viewBox="0 0 91.02 21" width="91" height="21" aria-hidden="true" focusable="false">
-          <defs>
-            <g id="nt-logo">
-              <use href="#logo-mark" width="340" height="303" transform="scale(0.069307)" />
-              <use href="#logo-word" width="881" height="211" transform="translate(32.564 3.5) scale(0.066351)" />
-            </g>
-            {/* light on the near side, the shade deepening away from it */}
-            <radialGradient id="nt-far" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="90">
-              <stop offset="0" stop-color="#fff" stop-opacity="0.2" />
-              <stop offset="0.45" stop-color="#fff" stop-opacity="0.6" />
-              <stop offset="1" stop-color="#fff" stop-opacity="0.9" />
-            </radialGradient>
-            <linearGradient id="nt-band" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="16" y2="0">
-              <stop offset="0" stop-color="#fff" stop-opacity="0" />
-              <stop offset="0.5" stop-color="#fff" />
-              <stop offset="1" stop-color="#fff" stop-opacity="0" />
-            </linearGradient>
-            <mask id="nt-cool" maskUnits="userSpaceOnUse" x="-12" y="-12" width="115" height="45">
-              <rect x="-12" y="-12" width="115" height="45" fill="url(#nt-far)" />
-            </mask>
-            <mask id="nt-glint" maskUnits="userSpaceOnUse" x="-12" y="-12" width="115" height="45">
-              <rect x="-12" y="-12" width="115" height="45" fill="url(#nt-band)" />
-            </mask>
-            {/* the rim: the logo less a copy of itself nudged away from the torch leaves its edges that
-              face the light, which stay white over the shade like a bevel catching it */}
-            <mask id="nt-rim" maskUnits="userSpaceOnUse" x="-12" y="-12" width="115" height="45">
-              <rect x="-12" y="-12" width="115" height="45" fill="#fff" />
-              <use href="#nt-logo" fill="#000" />
-            </mask>
-            {/* the shadow falls on the glass, never across the logo itself */}
-            <mask id="nt-cut" maskUnits="userSpaceOnUse" x="-12" y="-12" width="115" height="45">
-              <rect x="-12" y="-12" width="115" height="45" fill="#fff" />
-              <use href="#nt-logo" fill="#000" />
-            </mask>
-          </defs>
-          <g class="nav__shade" mask="url(#nt-cut)" opacity="0">
-            <use href="#nt-logo" opacity="0.6" />
-            <use href="#nt-logo" opacity="0.38" />
-            <use href="#nt-logo" opacity="0.24" />
-          </g>
-          <use class="nav__rest" href="#nt-logo" />
-          <g class="nav__lit" opacity="0">
-            <use class="nav__cool" href="#nt-logo" mask="url(#nt-cool)" />
-            <use class="nav__glint" href="#nt-logo" mask="url(#nt-rim)" />
-            <use class="nav__glint" href="#nt-logo" mask="url(#nt-glint)" />
-          </g>
-        </svg>
-      </a>
-      <nav class="nav__menu" id="nav-menu" aria-label="Primary">
-        <a href="/portfolio/">Work</a>
-        <a href="/services/">Services</a>
-        <a href="#process">Process</a>
-        <a href="/about/">About</a>
-        <a href="/blog/">Blog</a>
-        {/* phones: under the links on the sheet, the ways to reach us */}
-        <div class="nav__reach">
-          <p class="nav__avail"><i aria-hidden="true"></i>Taking on new projects</p>
-          <a class="nav__mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
-          <div class="nav__reach-row">
-            <a href={wa("Hi Urobins, I'd like to discuss a project.")} target="_blank" rel="noopener" data-track="whatsapp_click"><svg aria-hidden="true">
-                <use href="#i-whatsapp" />
-              </svg>WhatsApp</a>
-            <a href={tel}><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" />
-              </svg>Call&nbsp;us</a>
-          </div>
-          <ThemeToggle variant="menu" />
-          <ul class="nav__social" aria-label="Urobins on social media">
-            {SITE.social.map(([n, h, ic]) => (
-              <li><a href={h} target="_blank" rel="noopener me" aria-label={`Urobins on ${n}`} title={n}><svg aria-hidden="true"><use href={`#${ic}`} /></svg></a></li>
-            ))}
-          </ul>
+    {/* 1. Hero: the brand-blue ribbed glass (CSS first, WebGL on idle), the promise, two actions, three facts
+       and the clients we shipped for, all on the first screen (plan 1.1) */}
+    <section class="home-hero" id="top" aria-labelledby="home-title">
+      <div class="home-hero__glass" aria-hidden="true"><svg class="home-hero__mark" viewBox="0 0 340 303"><use href="#logo-mark" /></svg></div>
+      <canvas class="home-hero__gl" aria-hidden="true"></canvas>
+      <div class="home-hero__in">
+        <p class="home-hero__eyebrow" data-enter style="--d:0s">{HOME.hero.eyebrow}</p>
+        <h1 class="home-hero__title" id="home-title" set:html={lines(HOME.hero.h1Html)} />
+        <p class="home-hero__sub" data-enter style="--d:.25s">{HOME.hero.sub}</p>
+        <div class="home-hero__actions" data-enter style="--d:.35s">
+          <a class="pill pill--onblue pill--lg" href="/idea-session/" data-track="cta_click" data-track-label="hero_idea_session">Book a free idea session <Arrow /></a>
+          <a class="pill pill--ghost pill--lg" href="/estimate/" data-track="cta_click" data-track-label="hero_estimate">See your price in 2 minutes</a>
         </div>
-      </nav>
-      <div class="nav__right">
-        {/* chat straight away, beside the primary CTA */}
-        <a class="nav__wa" href={wa("Hi Urobins, I'd like to discuss a project.")}
-          target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" data-track="whatsapp_click"><svg aria-hidden="true">
-            <use href="#i-whatsapp" />
-          </svg></a>
-        <a class="nav__cta pill pill--brand" href="/contact/" data-track="cta_click" data-track-label="nav_start_project"><span class="nav__cta-full">Start a project</span><span
-            class="nav__cta-quote">Get a quote</span> <svg class="arr" aria-hidden="true">
-            <use href="#i-arrow" />
-          </svg></a>
-        <button class="nav__toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu"
-          aria-label="Menu"><span></span><span></span></button>
+        <ul class="home-hero__facts" data-enter style="--d:.45s">
+          {HOME.hero.facts.map(([k, v]) => <li><b>{k}</b> {v}</li>)}
+        </ul>
       </div>
-    </div>
-    <ThemeLamp />
-  </header>
-
-  <main id="main">
-
-    {/* B. Hero + C. Transition 1 (stepped bars, drawn in WebGL) */}
-    <section class="hero" id="top" aria-label="Introduction">
-      <div class="hero__pin">
-        <canvas class="hero__gl" aria-hidden="true"></canvas>
-        <div class="hero__layer">
-          <div class="hero__content">
-            <h1 class="hero__eyebrow eyebrow"><span class="line"><span class="line__in">Urobins · Web &amp; App
-                  Development, CRM, SEO &amp; Digital Marketing Agency</span></span></h1>
-            <p class="hero__title">
-              <span class="line"><span class="line__in">Scaling <em>Brands</em></span></span>
-              <span class="line"><span class="line__in"><em>Digital</em> Technology
-                  Agency</span></span>
-            </p>
-            <p class="hero__sub">We build custom websites, mobile applications, CRM workflows, and secure cloud
-              infrastructure, paired with strategic SEO and performance marketing to scale your brand.</p>
-            <div class="hero__actions">
-              <a class="pill pill--brand" href={callUrl} target="_blank" rel="noopener" data-magnet data-track="discovery_call_click" data-track-label="hero_book_call">Book a free call <svg class="arr"
-                  aria-hidden="true">
-                  <use href="#i-arrow" />
-                </svg></a>
-              <a class="pill pill--glass" href="/estimate/" data-magnet data-track="cta_click" data-track-label="hero_estimate">Get a rough estimate</a>
-            </div>
-          </div>
-          <div class="hero__scroll" aria-hidden="true"><span>Scroll</span><i></i></div>
-        </div>
+      <div class="proof" data-enter style="--d:.6s">
+        <p class="proof__k">Shipped and live for</p>
+        <ul class="proof__logos">
+          {CLIENTS.filter((c) => logos[`../assets/clients/${c.logo}.png`]).map((c) => (
+            <li><a href={c.href} style={`--h:${c.h}px`} {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}><img src={logos[`../assets/clients/${c.logo}.png`]} alt={c.name} width={c.w} height={c.hPx} loading="eager" decoding="async"></a></li>
+          ))}
+        </ul>
       </div>
     </section>
 
-    {/* D. About (one sticky stage; the video pill opens into the Impact chapter) */}
-    <section class="story" id="about" aria-label="About Urobins">
-      <div class="story__pin">
-
-        <div class="about">
-          <div class="about__smoke" aria-hidden="true"></div>
-          <svg class="about__line" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
-            <path
-              d="M 277 162 L 304 189 L 296 181 C 293 178, 286 169, 281 163 C 277 157, 276 152, 271 145 C 267 138, 260 127, 254 120 C 249 112, 241 103, 238 100 C 242 105, 256 123, 265 132 C 273 142, 280 146, 290 155 C 299 165, 310 177, 321 190 C 332 202, 341 212, 356 230 C 371 248, 392 272, 413 299 C 434 326, 465 368, 481 391 C 497 414, 501 423, 507 437 C 513 452, 516 464, 517 478 C 519 491, 517 502, 515 518 C 513 534, 509 559, 507 575 C 505 592, 501 604, 502 616 C 502 627, 505 637, 509 643 C 513 649, 514 653, 524 651 C 535 650, 542 646, 571 633 C 600 620, 655 595, 699 575 C 744 556, 801 531, 839 518 C 877 505, 911 498, 930 496 C 949 494, 951 500, 956 504 C 961 508, 959 514, 958 520 C 957 526, 956 526, 948 541 C 939 556, 920 591, 909 610 C 898 629, 893 639, 882 656 C 872 673, 862 689, 847 714 C 832 738, 806 781, 793 806 C 781 830, 774 849, 771 861 C 768 872, 771 874, 776 875 C 780 875, 785 875, 798 863 C 810 852, 831 831, 850 806 C 870 781, 897 740, 914 714 C 932 687, 944 668, 958 645 C 972 621, 984 600, 997 575 C 1011 551, 1028 518, 1040 495 C 1051 472, 1060 455, 1068 437 C 1075 420, 1081 407, 1086 391 C 1091 376, 1095 360, 1098 345 C 1100 330, 1103 312, 1103 302 C 1102 291, 1099 284, 1094 281 C 1090 278, 1089 279, 1076 282 C 1062 285, 1037 291, 1014 302 C 991 312, 963 331, 936 345 C 909 360, 874 380, 850 389 C 827 398, 815 398, 797 398 C 778 399, 760 396, 740 391 C 719 387, 692 378, 672 371 C 653 363, 638 354, 625 345 C 612 336, 601 326, 595 316 C 588 307, 587 297, 587 288 C 586 278, 593 265, 594 260" />
-          </svg>
-
-          <h2 class="about__title" aria-label="A Clear Digital Path To Scale Fast">
-            <span class="aline" aria-hidden="true"><span class="split">A Clear</span></span>
-            <span class="aline aline--mid" aria-hidden="true">
-              <span class="split">Digital</span>
-              <span class="about__video">
-                <video poster={posterUrl} muted loop playsinline preload="none">
-                  <source src={loopMp4} type="video/mp4; codecs=avc1.64001F">
-                  <source src={loopWebm} type="video/webm; codecs=vp9">
-                </video>
-              </span>
-              <span class="split">Path</span>
-            </span>
-            <span class="aline" aria-hidden="true"><em class="split">To Scale Fast</em></span>
-          </h2>
-
-          <div class="about__grid">
-            <div class="about__col">
-              <p class="eyebrow">About us</p>
-            </div>
-            <div class="about__col about__col--mid">
-              <p class="eyebrow">Promises</p>
-              {/* the studio chip: the brand mark, not a person */}
-              <div class="studio">
-                <span class="studio__img studio__img--mark" aria-hidden="true"><svg viewBox="0 0 340 303"><use href="#logo-mark" /></svg></span>
-                <div class="studio__text">
-                  <p class="studio__name">One in-house team</p>
-                  <p class="studio__role">Bengaluru &amp; Mathura, India</p>
-                </div>
-              </div>
-            </div>
-            <div class="about__col about__copy">
-              {HOME.about.map((p) => <p>{p}</p>)}
-            </div>
-          </div>
-        </div>
-
-        {/* the pill grows into this panel: the header of the Impact chapter */}
-        <div class="portal">
-          <div class="portal__bg" aria-hidden="true"></div>
-          <div class="portal__inner">
-            <svg class="portal__mark" viewBox="0 0 340 303" aria-hidden="true">
-              <use href="#logo-mark" />
-            </svg>
-            <div class="portal__head section__head">
-              <p class="eyebrow">Our commitments</p>
-              <h2 class="section__title">
-                <span class="line"><span class="line__in">Numbers we</span></span>
-                <span class="line"><span class="line__in"><em>stand behind</em></span></span>
-              </h2>
-              <p class="section__lede">No inflated case numbers. These are the standards we hold ourselves to on every
-                project, written down before we start.</p>
-            </div>
-          </div>
-        </div>
+    {/* 2. Five stages: the breadth as one outcome, each stage with a scene of the work (capabilities.js) */}
+    <section class="stages caps" id="stages" aria-labelledby="stages-title">
+      <div class="section__head">
+        <p class="eyebrow">What we do</p>
+        <h2 class="section__title" id="stages-title" set:html={lines(['Five stages,', '<em>one accountable team</em>'])} />
+        <p class="section__lede">{HOME.stagesLede}</p>
       </div>
-    </section>
-
-    {/* E. Impact: bento of commitments (slides up over the open portal) */}
-    <section class="metrics" id="impact" aria-label="Our commitments">
-      <div class="bento">
-        <article class="card card--hero">
-          <h3 class="tag"><i class="tag__ic"><svg class="ic-bolt" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
-              </svg></i>Engineering-led delivery</h3>
-          <div class="card__foot">
-            <p class="card__big"><span class="count" data-count="45" data-suffix=" days">45 days</span></p>
-            <div class="card__side">
-              <p class="card__text">from kickoff to a production-ready MVP for a typical product, with a working build
-                to review every two weeks along the way.</p>
-              <a class="pill pill--white" href="/contact/" data-magnet data-track="cta_click" data-track-label="impact_start_project">Start a project <svg class="arr"
-                  aria-hidden="true">
-                  <use href="#i-arrow" />
-                </svg></a>
+      {/* the static five-stage diagram: where a founder is, and what comes next */}
+      <ol class="rail" aria-label="The five stages">
+        {STAGES.map((st) => <li><a href={`#stage-${st.id}`}><span>{st.n}</span>{st.name}</a></li>)}
+      </ol>
+      <div class="caps__grid stages__grid">
+        {STAGES.map((st) => (
+          <article class={`cap cap--${st.id}`} data-cap={st.cap} id={`stage-${st.id}`}>
+            <div class="cap__body">
+              <p class="tag"><i class="tag__ic"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={STAGE_ICONS[st.id]} /></i>{st.n} · {st.name}</p>
+              <h3 class="cap__title">{st.title}</h3>
+              <p class="cap__text">{st.text}</p>
+              <ul class="cap__more">
+                {st.items.map(([n, h]) => <li><a href={h}>{n} <Arrow /></a></li>)}
+              </ul>
             </div>
-          </div>
-        </article>
-        <article class="card card--bars">
-          <h3 class="tag"><i class="tag__ic"><svg class="ic-ring" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 4a8 8 0 1 1-5.7 2.3" />
-              </svg><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 8v4l3 2" />
-              </svg></i>Cloud uptime target</h3>
-          <p class="card__big"><span class="count" data-count="99.9" data-decimals="1" data-suffix="%">99.9%</span></p>
-          <p class="card__text">uptime target for every environment we run, with monitoring, backups, and patching in
-            place before the first user signs in.</p>
-          <div class="card__bars" aria-hidden="true"></div>
-        </article>
-        <article class="card card--third">
-          <h3 class="tag"><i class="tag__ic"><svg class="ic-rocket" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 15c-2.6-2.6-2.6-7.6 0-11.2 2.6 3.6 2.6 8.6 0 11.2z" />
-                <path d="M9.6 12.4 7 14l1 3 2.2-1.6M14.4 12.4 17 14l-1 3-2.2-1.6M12 15v4.5" />
-              </svg></i>Release cadence</h3>
-          <p class="card__big"><span class="count" data-count="2" data-suffix=" weeks" data-static>2 weeks</span></p>
-          <p class="card__text">between releases you can click through yourself. Progress is something you use, not
-            something we present.</p>
-        </article>
-        <article class="card card--third">
-          <h3 class="tag"><i class="tag__ic"><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path class="ic-chart" d="M4 17l5-6 4 3 7-8" />
-                <path d="M15 6h5v5" />
-              </svg></i>Response time</h3>
-          <p class="card__big"><span class="count" data-count="24" data-suffix="h">24h</span></p>
-          <p class="card__text">to answer every inquiry with next steps and a rough timeline. One business day, every
-            time.</p>
-        </article>
-        <article class="card card--third">
-          <h3 class="tag"><i class="tag__ic"><svg class="ic-gear" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" />
-              </svg></i>In-house team</h3>
-          <p class="card__big"><span class="count" data-count="100" data-suffix="%">100%</span></p>
-          <p class="card__text">of design and engineering is done by our own team. Nothing is outsourced, so nothing
-            gets lost in a hand-off.</p>
-        </article>
-      </div>
-      {/* phones: the cards read as a ledger, with one CTA after the last row */}
-      <div class="metrics__cta">
-        <a class="pill pill--white" href="/contact/" data-track="cta_click" data-track-label="impact_start_project">Start a project <svg class="arr" aria-hidden="true">
-            <use href="#i-arrow" />
-          </svg></a>
-      </div>
-    </section>
-
-    {/* F. How we work: a pinned, scrolling column of stages beside a tilted wall of project mockups */}
-    <section class="process" id="process" aria-label="How we work">
-      <div class="process__pin">
-        <div class="process__left">
-          <p class="eyebrow process__eyebrow">How we work</p>
-          {/* phones only: the stages read as a timeline under a heading */}
-          <h2 class="process__title">
-            <span class="line"><span class="line__in">Four steps,</span></span>
-            <span class="line"><span class="line__in"><em>one team</em></span></span>
-          </h2>
-          <div class="process__scroller">
-            <article class="stage">
-              <p class="stage__num">01 / 04</p>
-              <h3 class="stage__title">Discover</h3>
-              <p class="stage__text">We start with a technical audit of your product, users, and systems, then design
-                the architecture and a roadmap you can hold us to.</p>
-              <p class="stage__stat"><b>A fixed-scope first sprint.</b> You see working software inside the first two
-                weeks, not a deck.</p>
-            </article>
-            <article class="stage">
-              <p class="stage__num">02 / 04</p>
-              <h3 class="stage__title">Build</h3>
-              <p class="stage__text">Design and engineering move together: UX, front end, back end, and QA, shipped in
-                two-week releases you can click through.</p>
-              <p class="stage__stat"><b>Production-ready in about 45 days</b> for a typical MVP, on a codebase built to
-                keep growing.</p>
-            </article>
-            <article class="stage">
-              <p class="stage__num">03 / 04</p>
-              <h3 class="stage__title">Launch</h3>
-              <p class="stage__text">Cloud infrastructure, monitoring, backups, and a go-live checklist, so launch day
-                is the quietest day of the project.</p>
-              <p class="stage__stat"><b>Monitoring, backups and alerts</b> are live before the first user signs in.</p>
-            </article>
-            <article class="stage">
-              <p class="stage__num">04 / 04</p>
-              <h3 class="stage__title">Scale</h3>
-              <p class="stage__text">SEO, performance marketing, and CRM automation turn a launched product into a
-                growing business, reported against revenue.</p>
-              <p class="stage__stat"><b>Reporting tied to revenue,</b> not vanity metrics: rankings, traffic,
-                conversions and spend in one dashboard.</p>
-            </article>
-          </div>
-          <div class="process__rail" aria-hidden="true">
-            <span class="process__track"><i class="process__fill"></i></span>
-            <span class="process__dots"><i class="is-on"></i><i></i><i></i><i></i></span>
-          </div>
-        </div>
-        <div class="process__right" aria-hidden="true">
-          <div class="wall">
-            {[SOLUTIONS.slice(0, 5), SOLUTIONS.slice(5)].map((col, c) => (
-              <div class={`wall__col wall__col--${c ? 'b' : 'a'}`}>
-                {col.map((x) => (
-                  <a class="mock" href={`/solutions/${x.slug}/`} tabindex="-1" data-slug={x.slug} style={`--acc:${x.acc}`}><span class="mock__label">{x.short}</span></a>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    {/* F2. Products we build: the wall's mockups as a plain list of their solution pages */}
-    <section class="sols" aria-labelledby="sols-title">
-      <div class="sols__head">
-        <p class="eyebrow">Products we build</p>
-        <h2 class="sols__title" id="sols-title">Ten kinds of product, <em>one playbook</em></h2>
-        <a class="sols__all" href="/solutions/">All solutions <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></a>
-      </div>
-      <ul class="sols__list">
-        {SOLUTIONS.map((x) => (
-          <li><a href={`/solutions/${x.slug}/`} style={`--acc:${x.acc}`}><i aria-hidden="true"></i>{x.name}<svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
+            <div class="cap__visual" aria-hidden="true"></div>
+          </article>
         ))}
-      </ul>
+      </div>
     </section>
 
-    {/* F3. Shipped work: real, live client projects from content/work.mjs */}
+    {/* 3. AI-built app rescue (D12, the owner's line) */}
+    <section class="rescue" id="rescue" aria-labelledby="rescue-title">
+      <div class="rescue__in">
+        <div class="rescue__copy">
+          <p class="eyebrow">{HOME.rescue.eyebrow}</p>
+          <h2 class="rescue__title" id="rescue-title" set:html={lines(HOME.rescue.titleHtml)} />
+          <p class="rescue__text">{HOME.rescue.text}</p>
+          <div class="rescue__actions">
+            <a class="pill pill--white pill--lg" href="/ai-app-rescue/" data-track="cta_click" data-track-label="home_rescue">Get a free first look <Arrow /></a>
+            <p class="rescue__price">Free first look, then a written quote.</p>
+          </div>
+        </div>
+        <ol class="rescue__list">
+          {HOME.rescue.points.map((p, i) => <li><span>{String(i + 1).padStart(2, '0')}</span>{p}</li>)}
+        </ol>
+      </div>
+    </section>
+
+    {/* 4. Shipped work: real, live projects from content/work.mjs */}
     <section class="ship" id="work" aria-labelledby="ship-title">
       <div class="section__head">
         <p class="eyebrow">Shipped work</p>
-        <h2 class="section__title rv" id="ship-title">
-          <span class="line"><span class="line__in">Live, online,</span></span>
-          <span class="line"><span class="line__in"><em>and real</em></span></span>
-        </h2>
-        <p class="section__lede rv-text">Websites, platforms and stores we have built and launched. Every project here is online today, with a short case study on the brief, the build and the stack.</p>
+        <h2 class="section__title" id="ship-title" set:html={lines(['Live, online,', '<em>and real</em>'])} />
+        <p class="section__lede">Websites, platforms and stores we built and launched. All live today.</p>
       </div>
       <ul class="ship__grid">
         {homeWork.map((w) => (
@@ -420,107 +139,40 @@ import ThemeLamp from '../components/ThemeLamp.astro';
               <h3 class="ship__name">{w.name}</h3>
               <span class="ship__text">{w.summary}</span>
               <span class="ship__stack">{w.stack.slice(0, 3).map((t) => <i>{t}</i>)}</span>
-              <span class="ship__more">Read the case study <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></span>
+              <span class="ship__more">Read the case study <Arrow /></span>
             </a>
           </li>
         ))}
       </ul>
       <div class="ship__foot">
-        {own && <p class="ship__note"><b>Engineering note:</b> this site is a case study too. <a href={`/portfolio/${own.slug}/`}>How we built urobins.com</a> with Astro, WebGL and a GPU-less fallback that keeps it fast for crawlers.</p>}
-        <a class="pill pill--white" href="/portfolio/" data-track="cta_click" data-track-label="home_all_case_studies">View all case studies <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        {own && <p class="ship__note"><b>Engineering note:</b> this site is a case study too. <a href={`/portfolio/${own.slug}/`}>How we built urobins.com</a> to load fast on mid-range phones and for crawlers.</p>}
+        <a class="pill pill--white" href="/portfolio/" data-track="cta_click" data-track-label="home_all_case_studies">See all case studies <Arrow /></a>
       </div>
     </section>
 
-    {/* G. What we build: capability cards with vector scenes */}
-    <section class="caps" id="capabilities" aria-label="What we build">
+    {/* 5. Terms a founder can hold us to (content/terms.mjs, the same figures as /trust/) */}
+    <section class="terms" id="terms" aria-labelledby="terms-title">
       <div class="section__head">
-        <p class="eyebrow">What we build</p>
-        <h2 class="section__title rv">
-          <span class="line"><span class="line__in">Everything your product needs,</span></span>
-          <span class="line"><span class="line__in"><em>under one roof</em></span></span>
-        </h2>
-        <p class="section__lede rv-text">One accountable team from the first wireframe to the last deployment, so
-          nothing gets lost between agencies.</p>
-        {/* outside the .rv-text paragraph: its line split (lines.js) keeps text only */}
-        <a class="caps__hub" href="/services/">See every service <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        <p class="eyebrow">How we work with you</p>
+        <h2 class="section__title" id="terms-title" set:html={lines(['Terms you can', '<em>hold us to</em>'])} />
+        <p class="section__lede">Written into every proposal, before you pay anything.</p>
       </div>
-      <div class="caps__grid">
-        <article class="cap" data-cap="apps">
-          <div class="cap__body">
-            <p class="tag"><i class="tag__ic"><svg viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
-                  <path d="M11 18h2" />
-                </svg></i>Web &amp; Mobile</p>
-            <h3 class="cap__title">Custom Web &amp; <em>Mobile Apps</em></h3>
-            <p class="cap__text">High-performance web platforms and native mobile experiences, engineered for speed and
-              built to grow with your users.</p>
-            <ul class="cap__more">
-              <li><a href="/mvp-development/">MVP in 45 days <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
-              <li><a href="/web-development/">Web development <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
-              <li><a href="/mobile-app-development/">App development <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
-            </ul>
-          </div>
-          <div class="cap__visual" aria-hidden="true"></div>
-        </article>
-        <article class="cap" data-cap="dev">
-          <div class="cap__body">
-            <p class="tag"><i class="tag__ic"><svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M8 8 4 12l4 4M16 8l4 4-4 4M13.5 5l-3 14" />
-                </svg></i>Engineering</p>
-            <h3 class="cap__title">Development &amp; <em>Cloud</em></h3>
-            <p class="cap__text">Modern stacks, secure cloud architecture, CI/CD, and DevOps, so every release is fast,
-              repeatable, and safe.</p>
-            <ul class="cap__more">
-              <li><a href="/cloud-devops/">Cloud &amp; DevOps <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
-            </ul>
-          </div>
-          <div class="cap__visual" aria-hidden="true"></div>
-        </article>
-        <article class="cap" data-cap="crm">
-          <div class="cap__body">
-            <p class="tag"><i class="tag__ic"><svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="5" cy="12" r="2.5" />
-                  <circle cx="19" cy="6" r="2.5" />
-                  <circle cx="19" cy="18" r="2.5" />
-                  <path d="M7.3 11 16.7 7M7.3 13l9.4 4" />
-                </svg></i>Automation</p>
-            <h3 class="cap__title">CRM Workflows &amp; <em>Automation</em></h3>
-            <p class="cap__text">Custom pipelines and integrations that connect sales, support, and billing into one
-              reliable flow your team actually uses.</p>
-            <ul class="cap__more">
-              <li><a href="/crm-development/">CRM development <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
-            </ul>
-          </div>
-          <div class="cap__visual" aria-hidden="true"></div>
-        </article>
-        <article class="cap" data-cap="seo">
-          <div class="cap__body">
-            <p class="tag"><i class="tag__ic"><svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 17l5-6 4 3 7-8M15 6h5v5" />
-                </svg></i>Growth</p>
-            <h3 class="cap__title">SEO &amp; Performance <em>Marketing</em></h3>
-            <p class="cap__text">Technical SEO, content that ranks, and paid acquisition measured against revenue rather
-              than vanity metrics.</p>
-            <ul class="cap__more">
-              <li><a href="/seo-services/">SEO services <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
-              <li><a href="/digital-marketing/">Digital marketing <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
-            </ul>
-          </div>
-          <div class="cap__visual" aria-hidden="true"></div>
-        </article>
-      </div>
+      <ul class="terms__grid">
+        {TERMS_SUMMARY.map(([k, v]) => <li><h3>{k}</h3><p>{v}</p></li>)}
+        <li class="terms__ai"><h3>AI, with a person accountable</h3><p>{HOME.aiUse}</p></li>
+      </ul>
+      <a class="terms__all" href="/trust/">Read our full terms and guarantees <Arrow /></a>
     </section>
 
-    {/* H. Team: the four in-house pods (content/site.mjs TEAM), then the company's facts at a glance
-       (GLANCE): a question, its direct answer and short fact pairs, for search and AI answers. No people are named */}
-    <section class="team" id="team" aria-label="The team">
+    {/* 6. About: who we are, in normal flow; the four pods (no named people, D2) and the facts at a glance */}
+    <section class="team about-home" id="about" aria-labelledby="about-title">
       <div class="section__head">
-        <p class="eyebrow">The team</p>
-        <h2 class="section__title rv">
-          <span class="line"><span class="line__in">{TEAM.titleHtml[0]}</span></span>
-          <span class="line"><span class="line__in" set:html={TEAM.titleHtml[1]} /></span>
-        </h2>
-        <p class="section__lede rv-text">{TEAM.lede}</p>
+        <p class="eyebrow">About Urobins</p>
+        <h2 class="section__title" id="about-title" set:html={lines(['An engineering team', '<em>that also sells</em>'])} />
+        <div class="about-home__copy">
+          {HOME.about.map((p) => <p>{p}</p>)}
+          <p class="about-home__where">{SITE.locationLine}</p>
+        </div>
       </div>
       <div class="team__grid">
         {TEAM.pods.map((pod, i) => (
@@ -541,19 +193,17 @@ import ThemeLamp from '../components/ThemeLamp.astro';
           <p class="glance__a">{GLANCE.answer}</p>
         </div>
         <dl class="glance__list">
-          {GLANCE.facts.map(([k, v]) => (
-            <div><dt>{k}</dt><dd>{v}</dd></div>
-          ))}
+          {GLANCE.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
         </dl>
       </div>
     </section>
 
-    {/* I. Latest notes from the build: three guides from the blog */}
+    {/* 7. Guides: three from the blog */}
     <section class="notes" id="notes" aria-labelledby="notes-title">
       <div class="notes__head">
-        <p class="eyebrow">Latest notes from the build</p>
+        <p class="eyebrow">Guides for founders</p>
         <h2 class="notes__title" id="notes-title">Straight answers for <em>founders</em></h2>
-        <a class="notes__all" href="/blog/">Read all guides <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+        <a class="notes__all" href="/blog/">Read all guides <Arrow /></a>
       </div>
       <ul class="notes__grid">
         {guides.map((p) => (
@@ -562,60 +212,20 @@ import ThemeLamp from '../components/ThemeLamp.astro';
               <span class="note__meta">{p.data.category} · {readMinutes(p.body)} min read</span>
               <h3 class="note__title">{p.data.heading}</h3>
               <span class="note__text">{p.data.description}</span>
-              <span class="note__more">Read the guide <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></span>
+              <span class="note__more">Read the guide <Arrow /></span>
             </a>
           </li>
         ))}
       </ul>
     </section>
 
-  </main>
-
-  {/* Contact, FAQ, services: the page's footer (contentinfo), outside <main> */}
-  <footer class="contact" id="contact">
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee__track">
-        <span>Websites</span><i></i><span>Mobile apps</span><i></i><span>CRM workflows</span><i></i><span>Cloud
-          infrastructure</span><i></i><span>Technical SEO</span><i></i><span>Performance marketing</span><i></i>
-        <span>Websites</span><i></i><span>Mobile apps</span><i></i><span>CRM workflows</span><i></i><span>Cloud
-          infrastructure</span><i></i><span>Technical SEO</span><i></i><span>Performance marketing</span><i></i>
+    {/* 8. FAQ: the same questions as the FAQPage structured data, word for word */}
+    <section class="home-faq" id="faq" aria-labelledby="faq-title">
+      <div class="home-faq__head">
+        <p class="eyebrow">Questions</p>
+        <h2 class="section__title" id="faq-title" set:html={lines(['Questions founders', '<em>ask first</em>'])} />
       </div>
-    </div>
-    <div class="contact__cta">
-      <h2 class="contact__title rv">
-        <span class="line"><span class="line__in">Have a product</span></span>
-        <span class="line"><span class="line__in"><em>to scale?</em></span></span>
-      </h2>
-      <div class="contact__actions">
-        <p class="rv-text">Tell us what you are building. We reply within one business day with next steps and a rough
-          timeline.</p>
-        <div class="contact__btns">
-          <a class="pill pill--brand pill--lg" href="/contact/" data-magnet data-track="cta_click" data-track-label="footer_start_project">Start a project <svg
-              class="arr" aria-hidden="true">
-              <use href="#i-arrow" />
-            </svg></a>
-          <a class="pill pill--glass pill--lg" href={callUrl} target="_blank" rel="noopener" data-track="discovery_call_click">Book a free 15-min call</a>
-        </div>
-        <dl class="contact__list">
-          <div>
-            <dt>General inquiries</dt>
-            <dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd>
-          </div>
-          <div>
-            <dt>Client &amp; technical support</dt>
-            <dd><a href={`mailto:${SITE.support}`}>{SITE.support}</a></dd>
-          </div>
-          <div>
-            <dt>Phone / WhatsApp</dt>
-            <dd><a href={tel} set:html={SITE.phone.replace(/ /g, '&nbsp;')} /> &middot; <a href={wa("Hi Urobins, I'd like to discuss a project.")}
-                target="_blank" rel="noopener" data-track="whatsapp_click">WhatsApp</a></dd>
-          </div>
-        </dl>
-      </div>
-    </div>
-    <div class="contact__cols">
-      <div class="faq" id="faq">
-        <h2 class="eyebrow">FAQ</h2>
+      <div class="faq">
         {HOME.faqs.map(([q, a, html]) => (
           <details>
             <summary>{q}</summary>
@@ -623,55 +233,10 @@ import ThemeLamp from '../components/ThemeLamp.astro';
           </details>
         ))}
       </div>
-      <nav class="resources" aria-labelledby="footer-services">
-        <h2 class="eyebrow" id="footer-services">Services</h2>
-        <ul>
-          {SERVICES.map((x) => (
-            <li><a href={`/${x.slug}/`}>{x.name} <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
-          ))}
-        </ul>
-        <h2 class="eyebrow resources__sub" id="footer-company">Company</h2>
-        <ul aria-labelledby="footer-company">
-          {COMPANY_LINKS.map(([n, h]) => (
-            <li><a href={h}>{n} <svg class="arr" aria-hidden="true"><use href="#i-arrow" /></svg></a></li>
-          ))}
-        </ul>
-      </nav>
-    </div>
-    <div class="contact__base">
-      <p class="contact__mark" role="img" aria-label="Urobins">
-        <svg class="contact__mark-m" viewBox="0 0 340 303" aria-hidden="true">
-          <use href="#logo-mark" />
-        </svg>
-        <svg class="contact__mark-w" viewBox="0 0 881 211" aria-hidden="true">
-          <use href="#logo-word" />
-        </svg>
-      </p>
-      <div class="contact__meta">
-        <ul class="social" aria-label="Urobins on social media">
-          {SITE.social.map(([n, h, ic]) => (
-            <li><a href={h} target="_blank" rel="noopener me" aria-label={`Urobins on ${n}`} title={n}><svg aria-hidden="true"><use href={`#${ic}`} /></svg></a></li>
-          ))}
-        </ul>
-        <p>&copy; {YEAR} Urobins. Engineering and growth for ambitious brands. <span class="contact__legal">{LEGAL_LINKS.map(([n, h]) => <a href={h}>{n}</a>)}</span></p>
-      </div>
-    </div>
-  </footer>
+    </section>
 
-  <aside aria-label="Book a call">
-    <a class="book" id="book"
-      href={callUrl} target="_blank"
-      rel="noopener" data-track="discovery_call_click" data-track-label="floating_book"><svg class="book__ic" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5ZM3.5 10h17M8 3.5v4M16 3.5v4" />
-        <path d="M13.5 13.5h3v3h-3z" />
-      </svg><span class="book__label">Book a free call</span> <svg class="arr" aria-hidden="true">
-        <use href="#i-arrow" />
-      </svg></a>
-  </aside>
+    <script>
+      import '../scripts/home.js';
+    </script>
 
-  <script>
-    import '../scripts/main.js';
-  </script>
-</body>
-
-</html>
+</PageShell>

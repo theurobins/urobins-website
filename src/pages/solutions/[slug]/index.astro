@@ -1,7 +1,7 @@
 ---
 // /solutions/<slug>/: one page per product type in content/solutions.mjs. The problem, what matters in
 // India, core modules, a 45-day MVP plan, the stack, real related work, guides, FAQ and CTAs
-import { SERVICES } from '../../../../content/site.mjs';
+import { SITE, SERVICES } from '../../../../content/site.mjs';
 import { WORK } from '../../../../content/work.mjs';
 import { SOLUTIONS } from '../../../../content/solutions.mjs';
 import PageShell from '../../../components/PageShell.astro';
@@ -145,7 +145,7 @@ const head = {
       <div class="qa__head" data-rv>
         <p class="eyebrow">FAQ</p>
         <h2 class="section__title" id="faq-title" set:html={lines(['Questions,', '<em>answered</em>'])} />
-        <p class="section__lede">Something else on your mind? <a href="/contact/">Send us a brief</a>; we reply within one business day.</p>
+        <p class="section__lede">Something else on your mind? <a href="/contact/">Send us a brief</a>; a person replies {SITE.reply.inline}.</p>
       </div>
       <div class="faq qa__list" data-rv>
         {x.faqs.map(([q, a]: string[]) => (

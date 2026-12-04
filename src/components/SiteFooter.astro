@@ -1,16 +1,20 @@
 ---
-// The inner pages' and 404's footer: the call to action (send a brief, or book a free call), contact
-// details, every service, the company links and the legal links
-import { SITE, SERVICES } from '../../content/site.mjs';
-import { wa, tel, lines, booking, YEAR, COMPANY_LINKS, LEGAL_LINKS } from '../lib/text.mjs';
+// Every page's footer: the call to action (the free idea session, or a price in two minutes), contact
+// details, every service grouped by its stage, the company links, the legal links, and the company's
+// offices and GSTIN (plan 0.5)
+import { SITE, STAGES } from '../../content/site.mjs';
+import { wa, tel, lines, YEAR, COMPANY_LINKS, LEGAL_LINKS } from '../lib/text.mjs';
 import Arrow from './Arrow.astro';
 
 // current: the service slug, or the path of a company page ('/about/'), marked as the current page
 // bookKind: which Cal.com call the footer offers ('discuss' or 'scaling')
 interface Props { ctaHtml: string[]; waText: string; current?: string | null; bookKind?: string }
 const { ctaHtml, waText, current = null, bookKind = 'discuss' } = Astro.props;
-const marquee = ['Websites', 'Mobile apps', 'MVPs', 'CRM workflows', 'Cloud infrastructure', 'Technical SEO', 'Performance marketing'];
+const marquee = ['Idea validation', 'Product design', 'MVPs', 'Web & mobile apps', 'CRM & automation', 'Cloud', 'SEO & ads', 'Content studio'];
 const company = [['Home', '/'], ...COMPANY_LINKS, ['FAQ', '/#faq']];
+// each service once, in stage order (the CRM page is in two stages)
+const seen = new Set();
+const serviceLinks = STAGES.flatMap((st) => st.items).filter(([, h]) => (seen.has(h) ? false : seen.add(h)));
 const isCurrent = (h: string) => (current && current.startsWith('/') && current.startsWith(h) && h !== '/' ? 'page' : undefined);
 ---
   <footer class="contact" id="contact">
@@ -20,10 +24,10 @@ const isCurrent = (h: string) => (current && current.startsWith('/') && current.
     <div class="contact__cta">
       <h2 class="contact__title" set:html={lines(ctaHtml)} />
       <div class="contact__actions">
-        <p>Tell us what you are building. We reply within one business day with next steps and a rough timeline.</p>
+        <p>Start with a free idea session and leave with a written one-page plan, or see your price first. A person replies {SITE.reply.inline}.</p>
         <div class="contact__btns">
-          <a class="pill pill--brand pill--lg" href="/contact/" data-track="cta_click" data-track-label="footer_start_project">Start a project <Arrow /></a>
-          <a class="pill pill--glass pill--lg" href={booking(bookKind)} target="_blank" rel="noopener" data-track="discovery_call_click">Book a free 15-min call</a>
+          <a class="pill pill--brand pill--lg" href="/idea-session/" data-track="cta_click" data-track-label="footer_idea_session">Book a free idea session <Arrow /></a>
+          <a class="pill pill--glass pill--lg" href="/estimate/" data-track="cta_click" data-track-label="footer_estimate">See your price in 2 minutes</a>
         </div>
         <dl class="contact__list">
           <div>
@@ -45,8 +49,8 @@ const isCurrent = (h: string) => (current && current.startsWith('/') && current.
       <nav class="resources" aria-labelledby="ft-services">
         <h2 class="eyebrow" id="ft-services">Services</h2>
         <ul>
-          {SERVICES.map((s) => (
-            <li><a href={`/${s.slug}/`} aria-current={s.slug === current ? 'page' : undefined}>{s.name} <Arrow /></a></li>
+          {serviceLinks.map(([n, h]) => (
+            <li><a href={h} aria-current={current && h === `/${current}/` ? 'page' : isCurrent(h)}>{n} <Arrow /></a></li>
           ))}
         </ul>
       </nav>
@@ -68,7 +72,8 @@ const isCurrent = (h: string) => (current && current.startsWith('/') && current.
             <li><a href={h} target="_blank" rel="noopener me" aria-label={`Urobins on ${n}`} title={n}><svg aria-hidden="true"><use href={`#${ic}`} /></svg></a></li>
           ))}
         </ul>
-        <p>&copy; {YEAR} Urobins. Engineering and growth for ambitious brands. <span class="contact__legal">{LEGAL_LINKS.map(([n, h]) => <a href={h} aria-current={isCurrent(h)}>{n}</a>)}</span></p>
+        <p class="contact__where">{SITE.locationLine}{SITE.legal.gstin && <Fragment> · GSTIN {SITE.legal.gstin}</Fragment>}</p>
+        <p>&copy; {YEAR} Urobins. From idea to paying customers. <span class="contact__legal">{LEGAL_LINKS.map(([n, h]) => <a href={h} aria-current={isCurrent(h)}>{n}</a>)}<a href="/privacy-policy/#cookies" data-consent-open>Cookie settings</a></span></p>
       </div>
     </div>
   </footer>

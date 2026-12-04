@@ -1,15 +1,23 @@
 {
   "/": {
-    "date": "2026-12-01",
-    "hash": "8c90f15f1f226886"
+    "date": "2026-12-04",
+    "hash": "e02c6cc3d6128356"
   },
   "/about/": {
-    "date": "2026-12-01",
-    "hash": "ee6b7c6c55b95e5f"
+    "date": "2026-12-04",
+    "hash": "420e7e3ffdac071f"
+  },
+  "/ai-app-rescue/": {
+    "date": "2026-12-03",
+    "hash": "a896ed8676827b67"
   },
   "/blog/": {
-    "date": "2026-11-22",
-    "hash": "58c07869e3e47ae1"
+    "date": "2026-12-04",
+    "hash": "4d4469e4e9ea60ed"
+  },
+  "/blog/app-development-cost-india/": {
+    "date": "2026-12-04",
+    "hash": "3f1c973306d3a110"
   },
   "/blog/aws-vs-google-cloud-vs-firebase/": {
     "date": "2026-11-22",
@@ -56,8 +64,8 @@
     "hash": "464a747da02dcaec"
   },
   "/blog/website-cost-india/": {
-    "date": "2026-11-22",
-    "hash": "5779f2fc556254da"
+    "date": "2026-12-04",
+    "hash": "3835eb2a96ec6d69"
   },
   "/blog/what-is-geo-aeo-ai-search/": {
     "date": "2026-11-22",
@@ -71,33 +79,69 @@
     "date": "2026-12-01",
     "hash": "d61956b25cfb1829"
   },
+  "/business-automation/": {
+    "date": "2026-12-04",
+    "hash": "eb08bf11600a82c9"
+  },
   "/cloud-devops/": {
-    "date": "2026-11-30",
-    "hash": "b6069d1601979686"
+    "date": "2026-12-04",
+    "hash": "3f67b9732f8e87f2"
   },
   "/contact/": {
-    "date": "2026-11-30",
-    "hash": "092cd758b62c0f64"
+    "date": "2026-12-03",
+    "hash": "890f7607ad22edd1"
+  },
+  "/content-studio/": {
+    "date": "2026-12-04",
+    "hash": "4039a94621e48695"
   },
   "/crm-development/": {
-    "date": "2026-11-30",
-    "hash": "bc56e18732ea0c5b"
+    "date": "2026-12-04",
+    "hash": "db8d5519df1225c6"
   },
   "/digital-marketing/": {
-    "date": "2026-11-30",
-    "hash": "59b77feb356519cb"
+    "date": "2026-12-04",
+    "hash": "0c406c7ea3c34def"
+  },
+  "/editorial-standards/": {
+    "date": "2026-12-03",
+    "hash": "08d9598e27ac718c"
   },
   "/estimate/": {
-    "date": "2026-11-30",
-    "hash": "53982824ed99dce4"
+    "date": "2026-12-04",
+    "hash": "cdcc07b675ed038b"
+  },
+  "/idea-session/": {
+    "date": "2026-12-04",
+    "hash": "1512393ac5e9a072"
+  },
+  "/lead-calculator/": {
+    "date": "2026-12-03",
+    "hash": "d4d96d37023fb10d"
+  },
+  "/lead-generation/": {
+    "date": "2026-12-04",
+    "hash": "8a49e787b76289b0"
+  },
+  "/mathura-vrindavan/": {
+    "date": "2026-12-04",
+    "hash": "860383cf6c8d11e4"
   },
   "/mobile-app-development/": {
-    "date": "2026-11-30",
-    "hash": "ad52f07b9645848d"
+    "date": "2026-12-04",
+    "hash": "01e9da748caf5673"
   },
   "/mvp-development/": {
-    "date": "2026-11-30",
-    "hash": "2a74fdc9d4bfca7e"
+    "date": "2026-12-04",
+    "hash": "59c200d34beff23e"
+  },
+  "/performance-marketing/": {
+    "date": "2026-12-04",
+    "hash": "a8eb912b3ec55cb5"
+  },
+  "/pitch-deck/": {
+    "date": "2026-12-04",
+    "hash": "318478e655706b57"
   },
   "/portfolio/": {
     "date": "2026-11-30",
@@ -123,68 +167,88 @@
     "date": "2026-11-22",
     "hash": "008183fecd90245a"
   },
+  "/pricing/": {
+    "date": "2026-12-04",
+    "hash": "1d01b5732147944d"
+  },
   "/privacy-policy/": {
-    "date": "2026-12-01",
-    "hash": "c40fe7335da6b7d2"
+    "date": "2026-12-03",
+    "hash": "fe458c0830e372d6"
   },
   "/seo-services/": {
-    "date": "2026-11-30",
-    "hash": "2bd595a46cfbe222"
+    "date": "2026-12-04",
+    "hash": "fa4ab877c438e758"
   },
   "/services/": {
-    "date": "2026-11-30",
-    "hash": "cb9955a40f5d1ad1"
+    "date": "2026-12-04",
+    "hash": "15e24eafc66530c7"
+  },
+  "/social-media-management/": {
+    "date": "2026-12-04",
+    "hash": "ebb3e9e12a1d1cd8"
   },
   "/solutions/": {
-    "date": "2026-11-30",
-    "hash": "3ac8bdf9371e358f"
+    "date": "2026-12-04",
+    "hash": "7641777b7b90528a"
   },
   "/solutions/analytics-platform/": {
     "date": "2026-11-30",
     "hash": "f6e13bc2851840a8"
   },
   "/solutions/ecommerce-app/": {
-    "date": "2026-11-30",
-    "hash": "3ca8d5654c5ba1c9"
+    "date": "2026-12-04",
+    "hash": "82c7fed2260b1919"
   },
   "/solutions/fintech-dashboard/": {
-    "date": "2026-11-30",
-    "hash": "58dbfa3518b805cd"
+    "date": "2026-12-04",
+    "hash": "1e403998a6e92bd0"
   },
   "/solutions/healthcare-app/": {
-    "date": "2026-11-30",
-    "hash": "abfc53290452a969"
+    "date": "2026-12-04",
+    "hash": "89e82025ab6c6e39"
   },
   "/solutions/insurance-portal/": {
     "date": "2026-11-30",
     "hash": "a6777e5a661d4378"
   },
   "/solutions/logistics-crm/": {
-    "date": "2026-11-30",
-    "hash": "3a8a42b178ac184c"
+    "date": "2026-12-04",
+    "hash": "2b6c5ae8fbcef884"
   },
   "/solutions/real-estate-portal/": {
-    "date": "2026-11-30",
-    "hash": "e01d2a10dfd74d57"
+    "date": "2026-12-04",
+    "hash": "b48892e04c10ce5d"
   },
   "/solutions/restaurant-ordering/": {
-    "date": "2026-11-30",
-    "hash": "6ab5d6fa6055704f"
+    "date": "2026-12-04",
+    "hash": "1f15bc21d8f0dfb3"
   },
   "/solutions/saas-website/": {
-    "date": "2026-11-30",
-    "hash": "d863b91a0783db7e"
+    "date": "2026-12-04",
+    "hash": "48049c576da92969"
   },
   "/solutions/travel-booking-app/": {
-    "date": "2026-11-30",
-    "hash": "05a3808400ac3c2d"
+    "date": "2026-12-04",
+    "hash": "37a73588231656e0"
+  },
+  "/startups/": {
+    "date": "2026-12-04",
+    "hash": "a4bd2e7776b69942"
   },
   "/terms/": {
-    "date": "2026-11-30",
-    "hash": "f24cb2221c845270"
+    "date": "2026-12-03",
+    "hash": "18162d953e7d19b4"
+  },
+  "/trust/": {
+    "date": "2026-12-03",
+    "hash": "7e58f566d511e6af"
+  },
+  "/ui-ux-branding/": {
+    "date": "2026-12-04",
+    "hash": "6b81143a6cf77329"
   },
   "/web-development/": {
-    "date": "2026-11-30",
-    "hash": "3d006e0d41ae2b22"
+    "date": "2026-12-04",
+    "hash": "9782d59522d4c705"
   }
 }

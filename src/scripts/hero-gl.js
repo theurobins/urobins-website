@@ -1,57 +1,32 @@
-// Full-screen ribbed (fluted) glass gradient for the hero: electric blue, cobalt and violet; in the light
-// theme a pale pearl glass in periwinkle, lilac and sky (LIGHT).
+// Full-screen ribbed (fluted) glass for the home hero, in the brand blue (the site is light-only, but the hero
+// keeps its blue glass: `new HeroGL(canvas, { blue: true })`).
 // The same shader paints the stepped funnel bars below the hero's bottom edge, so each bar
 // reads as a slice of the glass. Everything outside the glass is transparent, so the About
 // stage pinned underneath shows through.
 import { BAR_COUNT } from './funnel.js';
 import { softwareRendering } from './gpu.js';
 
-// palette blobs, electric (mix 0) -> violet (mix 1), painted in order:
+// palette blobs in the brand's own colours (Urobins brand guide: #1B17FF, white, #4B48FF): a brand-blue
+// glass, no violet, magenta or black. Painted in order:
 // [c0x, c0y, c1x, c1y, drift, r0, r1, col0, col1, a0, a1, stretchX, hardness]
-// drift scales the shared slow wander; stretchX widens a blob horizontally; hardness > 1 gives a
-// crisper rim (exp(-d^2k)). y runs past 1: the lower glass is what the funnel bars are cut from.
 const BLOBS = [
-  // electric-blue core, left of centre, drifting
-  [0.24, 0.52, 0.20, 0.48, 1, 0.42, 0.46, [0.10, 0.09, 1.00], [0.22, 0.18, 1.00], 0.96, 0.94, 1.15, 1],
-  // cobalt dome upper-middle with a crisp rim; periwinkle in the second state
-  [0.60, 0.26, 0.62, 0.28, 0.5, 0.32, 0.36, [0.24, 0.36, 1.00], [0.56, 0.54, 1.00], 0.82, 0.92, 1.3, 2.2],
-  // violet top-right
-  [0.92, 0.10, 0.90, 0.08, -1, 0.40, 0.42, [0.36, 0.20, 0.96], [0.52, 0.28, 0.98], 0.92, 0.95, 1, 1],
-  // cyan glint top-left, small and crisp; lilac later
-  [0.12, 0.10, 0.14, 0.12, 1, 0.24, 0.27, [0.30, 0.80, 1.00], [0.74, 0.68, 1.00], 0.55, 0.62, 1.2, 1.1],
-  // indigo lower-right
-  [0.98, 0.80, 0.95, 0.78, 0, 0.36, 0.36, [0.20, 0.14, 0.80], [0.30, 0.18, 0.88], 0.85, 0.85, 1, 1],
-  // navy band under the headline (keeps the white type readable)
-  [0.50, 1.00, 0.50, 1.00, 0, 0.45, 0.45, [0.03, 0.03, 0.14], [0.04, 0.03, 0.16], 0.55, 0.55, 2.0, 1.2],
-  // magenta accent mid-right (second state only)
-  [0.78, 0.55, 0.78, 0.55, 0, 0.20, 0.22, [0.82, 0.32, 0.92], [0.82, 0.32, 0.92], 0, 0.55, 1, 1],
-  // periwinkle lower-left, brightening in the second state
-  [0.06, 0.92, 0.10, 0.90, 0, 0.26, 0.30, [0.44, 0.50, 1.00], [0.56, 0.60, 1.00], 0.30, 0.80, 1, 1],
-  // soft white sheen upper-centre (second state only)
-  [0.45, 0.16, 0.45, 0.16, 0.5, 0.17, 0.20, [0.92, 0.92, 1.00], [0.92, 0.92, 1.00], 0, 0.34, 1.6, 1.4],
-  // lower glass: vivid cobalt, violet and cyan (seen once the hero scrolls up and in the funnel bars)
-  [0.50, 1.50, 0.50, 1.50, 0, 0.50, 0.50, [0.22, 0.30, 1.00], [0.40, 0.42, 1.00], 0.95, 0.95, 1.8, 1],
-  [0.12, 1.30, 0.12, 1.30, 0, 0.30, 0.30, [0.50, 0.30, 1.00], [0.62, 0.42, 1.00], 0.9, 0.9, 1, 1],
-  [0.88, 1.65, 0.88, 1.65, 0, 0.30, 0.30, [0.36, 0.86, 1.00], [0.70, 0.76, 1.00], 0.8, 0.85, 1, 1.4],
+  [0.24, 0.52, 0.20, 0.48, 1, 0.42, 0.46, [0.106, 0.090, 1.00], [0.294, 0.282, 1.00], 0.96, 0.94, 1.15, 1],
+  [0.60, 0.26, 0.62, 0.28, 0.5, 0.32, 0.36, [0.294, 0.282, 1.00], [0.106, 0.090, 1.00], 0.82, 0.92, 1.3, 2.2],
+  [0.92, 0.10, 0.90, 0.08, -1, 0.40, 0.42, [0.045, 0.035, 0.50], [0.106, 0.090, 1.00], 0.92, 0.95, 1, 1],
+  [0.12, 0.10, 0.14, 0.12, 1, 0.24, 0.27, [0.78, 0.78, 1.00], [0.78, 0.78, 1.00], 0.40, 0.45, 1.2, 1.1],
+  [0.98, 0.80, 0.95, 0.78, 0, 0.36, 0.36, [0.045, 0.035, 0.50], [0.045, 0.035, 0.50], 0.85, 0.85, 1, 1],
+  // a deeper blue band under the headline, so the white type reads
+  [0.50, 1.00, 0.50, 1.00, 0, 0.45, 0.45, [0.03, 0.02, 0.30], [0.03, 0.02, 0.30], 0.55, 0.55, 2.0, 1.2],
+  [0.78, 0.55, 0.78, 0.55, 0, 0.20, 0.22, [0.106, 0.090, 1.00], [0.106, 0.090, 1.00], 0, 0.45, 1, 1],
+  [0.06, 0.92, 0.10, 0.90, 0, 0.26, 0.30, [0.106, 0.090, 1.00], [0.294, 0.282, 1.00], 0.30, 0.80, 1, 1],
+  [0.45, 0.16, 0.45, 0.16, 0.5, 0.17, 0.20, [0.92, 0.92, 1.00], [0.92, 0.92, 1.00], 0, 0.28, 1.6, 1.4],
+  [0.50, 1.50, 0.50, 1.50, 0, 0.50, 0.50, [0.106, 0.090, 1.00], [0.106, 0.090, 1.00], 0.95, 0.95, 1.8, 1],
+  [0.12, 1.30, 0.12, 1.30, 0, 0.30, 0.30, [0.045, 0.035, 0.50], [0.045, 0.035, 0.50], 0.9, 0.9, 1, 1],
+  [0.88, 1.65, 0.88, 1.65, 0, 0.30, 0.30, [0.294, 0.282, 1.00], [0.294, 0.282, 1.00], 0.8, 0.85, 1, 1.4],
 ];
 const MAX_BLOBS = BLOBS.length;
-// the light theme's glass: the same blobs in pearl, periwinkle, lilac, sky and a peach glint, with a white
-// pool under the headline (for the dark type) and deeper periwinkle in the lower glass, so the funnel
-// bars still read against the pale page. Per blob: [col0, col1, a0, a1], in BLOBS order
-const LIGHT = [
-  [[0.68, 0.70, 1.00], [0.74, 0.72, 1.00], 0.78, 0.74],
-  [[0.83, 0.87, 1.00], [0.88, 0.84, 1.00], 0.80, 0.86],
-  [[0.85, 0.77, 1.00], [0.89, 0.75, 0.99], 0.86, 0.88],
-  [[1.00, 0.86, 0.78], [0.92, 0.85, 1.00], 0.62, 0.62],
-  [[0.76, 0.74, 1.00], [0.81, 0.72, 0.99], 0.72, 0.74],
-  [[0.99, 0.99, 1.00], [0.99, 0.99, 1.00], 0.80, 0.80],
-  [[1.00, 0.80, 0.90], [1.00, 0.80, 0.90], 0, 0.50],
-  [[0.76, 0.82, 1.00], [0.80, 0.84, 1.00], 0.32, 0.62],
-  [[1.00, 1.00, 1.00], [1.00, 1.00, 1.00], 0, 0.62],
-  [[0.56, 0.58, 1.00], [0.62, 0.60, 1.00], 0.95, 0.95],
-  [[0.70, 0.58, 1.00], [0.76, 0.62, 1.00], 0.9, 0.9],
-  [[0.58, 0.80, 1.00], [0.74, 0.76, 1.00], 0.8, 0.85],
-];
+// the light theme's glass (unused while the hero asks for the blue glass: see `blue` below)
+const LIGHT = BLOBS.map((b) => [b[7], b[8], b[9], b[10]]);
 // the light theme is on: read per frame from the root, so a switch shows on the very next draw
 const isLight = () => document.documentElement.dataset.theme === 'light';
 // the brand mark's six parallelograms (the #logo-mark paths), as edge lines for the shader: each edge's
@@ -217,8 +192,9 @@ void main() {
 `;
 
 export class HeroGL {
-  constructor(canvas) {
+  constructor(canvas, { blue = false } = {}) {
     this.canvas = canvas;
+    this.blue = blue;
     // mark: [centre x, centre y, height, strength], strength 0 = none (desktop)
     this.state = { mix: 0, heroBottom: 1, shift: 0, pitch: 1400, hyp: 12, flash: 0, reveal: 0, lg: 30, fan: 0, hand: [0.035, 0.035, 0.043], mark: [0, 0, 0, 0] };
     this.bars = new Float32Array(BAR_COUNT * 4);
@@ -321,7 +297,7 @@ export class HeroGL {
       n++;
     }
     if (light) gl.uniform3f(u.base, lerp(0.93, 0.95, m), lerp(0.94, 0.93, m), lerp(0.99, 0.99, m));
-    else gl.uniform3f(u.base, lerp(0.035, 0.05, m), lerp(0.035, 0.035, m), lerp(0.10, 0.13, m));
+    else gl.uniform3f(u.base, lerp(0.07, 0.08, m), lerp(0.06, 0.06, m), lerp(0.55, 0.60, m));
     gl.uniform1i(u.n, n);
     gl.uniform2fv(u.C, fC);
     gl.uniform2fv(u.K, fK);
@@ -346,7 +322,7 @@ export class HeroGL {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(u.res, this.canvas.width / this.dpr, this.canvas.height / this.dpr);
     gl.uniform1f(u.dpr, this.dpr);
-    const light = isLight();
+    const light = !this.blue && isLight();
     this.setField(time, state.mix, light);
     gl.uniform1f(u.light, light ? 1 : 0);
     gl.uniform1f(u.heroBottom, state.heroBottom * this.h);

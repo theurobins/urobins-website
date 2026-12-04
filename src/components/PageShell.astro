@@ -1,6 +1,6 @@
 ---
-// The document around a service page or the 404: head, shared symbols, nav, footer, call button and
-// the pages' small script (page.js: no GSAP or Lenis). The page fills <main>.
+// The document around every page, the home page included: head, shared symbols, nav, footer, call
+// button and the pages' small script (page.js: no GSAP or Lenis). The page fills <main>.
 import BaseHead from './BaseHead.astro';
 import Symbols from './Symbols.astro';
 import SiteHeader from './SiteHeader.astro';
@@ -16,11 +16,13 @@ interface Props {
   // which Cal.com call the floating button and the footer offer ('discuss' or 'scaling')
   bookKind?: string;
   footer: { ctaHtml: string[]; waText: string; current?: string | null };
+  // the torch-lit nav logo (on by default, every page)
+  torch?: boolean;
 }
-const { head, bodyClass, waText, bookKind = 'discuss', footer } = Astro.props;
+const { head, bodyClass, waText, bookKind = 'discuss', footer, torch = true } = Astro.props;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 
 <head>
 <BaseHead {...head} />
@@ -30,7 +32,7 @@ const { head, bodyClass, waText, bookKind = 'discuss', footer } = Astro.props;
 
 <Symbols />
 
-<SiteHeader waText={waText} />
+<SiteHeader waText={waText} torch={torch} />
 
   <main id="main">
 <slot />

@@ -2,11 +2,12 @@
 // rss.xml, the pages' Markdown twins, the agent skill and the WebMCP facts. The endpoints in src/pages
 // serve these strings; the .astro pages use the helpers.
 import { createHash } from 'node:crypto';
-import { SITE, HOME, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG, TEAM, GLANCE, ENGAGEMENT, SERVICES_PAGE, SOLUTIONS_PAGE, ESTIMATE_PAGE, LEGAL } from '../../content/site.mjs';
+import { SITE, HOME, STAGES, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG, TEAM, GLANCE, ENGAGEMENT, SERVICES_PAGE, SOLUTIONS_PAGE, ESTIMATE_PAGE, LEGAL } from '../../content/site.mjs';
 import { WORK } from '../../content/work.mjs';
 import { SOLUTIONS } from '../../content/solutions.mjs';
-import { PROBLEMS, SCOPES, ADDONS, AGENCY_TIME, MAX_DAYS, estimateFor } from '../../content/estimate.mjs';
-import { range, timeline } from './money.mjs';
+import { PRODUCTS, SCOPES, MIN_DAYS, MAX_DAYS, EXCLUSIONS, PRICE_REASONS, QUOTE_NOTE, estimateFor } from '../../content/estimate.mjs';
+import { range, timeline, money } from './money.mjs';
+import { fillPrices } from './fill.mjs';
 
 export const ORG = `${SITE.origin}/#organization`;
 export const WEBSITE = `${SITE.origin}/#website`;
@@ -28,7 +29,7 @@ export const booking = (kind = 'discuss') => (SITE.booking[kind] || SITE.booking
 // plain-text readers. Parts may hold <em>, so the result is HTML (render it with set:html)
 export const lines = (parts) => parts.map((p) => `<span class="line"><span class="line__in">${p}</span></span>`).join(' ');
 // the footers' Company links (home page and every inner page), then the legal links
-export const COMPANY_LINKS = [['About', '/about/'], ['Services', '/services/'], ['Solutions', '/solutions/'], ['Portfolio', '/portfolio/'], ['Blog', '/blog/'], ['Estimate a project', '/estimate/'], ['Contact', '/contact/']];
+export const COMPANY_LINKS = [['About', '/about/'], ['Services', '/services/'], ['For startups', '/startups/'], ['Pricing', '/pricing/'], ['Terms & guarantees', '/trust/'], ['Solutions', '/solutions/'], ['Portfolio', '/portfolio/'], ['Blog', '/blog/'], ['Estimate a project', '/estimate/'], ['Lead calculator', '/lead-calculator/'], ['Studio in Vrindavan', '/mathura-vrindavan/'], ['Editorial standards', '/editorial-standards/'], ['Contact', '/contact/']];
 export const LEGAL_LINKS = [['Privacy policy', '/privacy-policy/'], ['Terms of use', '/terms/']];
 export const located = `${SITE.where}, working with clients across India and worldwide`;
 // an office as one line, as the user wrote it: "475, 80 Feet Rd, …, Bengaluru, Karnataka 560095, India"
@@ -98,12 +99,13 @@ export function llms(posts = []) {
 
 > ${SITE.summary}
 
-Urobins is engineering-led: design, front end, back end, mobile, cloud and marketing are done by one in-house team, and nothing is outsourced. Projects start with a fixed-scope first sprint and ship working software every two weeks. Its published numbers are standards it commits to on every project, not inflated case-study claims: ${c.map(([b, d]) => `${b} ${d}`).join('; ')}.
+Urobins takes founders from idea to launched product to paying customers with one accountable in-house team, organised in five stages: Validate, Build, Launch, Grow and Convert. Nothing is outsourced. Prices are published in INR, plus 18% GST, for defined scopes. Its published numbers are standards it commits to, not case-study claims: ${c.map(([b, d]) => `${b} ${d}`).join('; ')}.
 
-## Services
+## Services, by stage
 
 - [All services](${abs('/services/')}): every service, the products we build and how to engage
-${SERVICES.map((s) => `- [${s.name}](${pageUrl(s)}): ${s.blurb}`).join('\n')}
+- [For startups](${abs('/startups/')}): one end-to-end team as tech partner and marketing agency, from idea to paying customers
+${STAGES.map((st) => `- **${st.n} ${st.name}: ${st.title}.** ${st.items.map(([n, h]) => `[${n}](${abs(h)})`).join(', ')}`).join('\n')}
 
 ## Solutions
 
@@ -115,10 +117,15 @@ ${SOLUTIONS.map((s) => `- [${s.name}](${solutionUrl(s)}): ${s.description}`).joi
 - [Home page](${SITE.origin}/): who we are, how we work, commitments, shipped work and FAQ
 - [About Urobins](${abs('/about/')}): the company at a glance, the team, principles and where we work
 - [Contact](${abs('/contact/')}): book a call, send a brief, email, phone and WhatsApp
-- [Project estimator](${abs('/estimate/')}): pick a business problem and see a timeline (within 45 days) and price beside typical agency quotes
+- [Project estimator](${abs('/estimate/')}): pick a business problem and see a timeline and a price range (plus GST) straight away, with no form before the price
+- [Pricing](${abs('/pricing/')}): every price by stage, how each kind of work is priced, an example bundle and what is not included
+- [Terms and guarantees](${abs('/trust/')}): ownership, milestone payments, a 30-day exit, late-delivery credits, service levels and how we use AI
+- [Lead-to-revenue calculator](${abs('/lead-calculator/')}): ad spend to customers and revenue, and what faster follow-up is worth
+- [Studio in Vrindavan, Mathura](${abs('/mathura-vrindavan/')}): the team's studio, by appointment
+- [Editorial standards](${abs('/editorial-standards/')}): how our guides are written, sourced and corrected
 - Team: one in-house team in ${TEAM.pods.length} pods (${TEAM.pods.map((p) => p.name).join(', ')}); nothing is outsourced
 - Location: ${located}
-- Good fit for: startups and growing businesses that want one accountable partner to build a website, app, CRM or cloud platform and then grow it with SEO and digital marketing
+- Good fit for: founders and growing businesses that want one accountable partner from the first idea to paying customers: validation, design, a production-grade build, launch, then SEO, ads, content and lead follow-up
 
 ## Portfolio
 
@@ -159,7 +166,7 @@ const contactMd = () => `## Contact
 - New projects: ${SITE.email}
 - Client and technical support: ${SITE.support}
 - Phone and WhatsApp: ${SITE.phone} (${SITE.whatsapp})
-- Reply time: within one business day, with next steps and a rough timeline
+- Reply time: ${SITE.reply.sentence}
 ${SITE.offices.map((o) => `- ${o.label}: ${officeLine(o)}`).join('\n')}
 `;
 
@@ -247,9 +254,19 @@ These are targets and cadences, not claimed past results.
 
 ${SITE.commitments.map(([b, d]) => `- **${b}** ${d}`).join('\n')}
 
-## How we work
+## Five stages, one accountable team
 
-${HOME.process.map(([t, d], i) => `${i + 1}. **${t}**: ${d}`).join('\n')}
+${HOME.stagesLede}
+
+${STAGES.map((st) => `${st.n}. **${st.name}: ${st.title}.** ${st.text} ${st.items.map(([n, h]) => `[${n}](${abs(h)})`).join(', ')}.`).join('\n')}
+
+## AI-built app rescue
+
+${HOME.rescue.text} ${HOME.rescue.points.join('. ')}. Details: ${abs('/ai-app-rescue/')}
+
+## How we use AI
+
+${HOME.aiUse}
 
 ## Services
 
@@ -270,7 +287,7 @@ ${teamMd()}
 }
 
 export function homeMd() {
-  return frontmatter(HOME.title, HOME.description, `${SITE.origin}/`) + `# Urobins: web and app development, CRM, cloud, SEO and digital marketing
+  return frontmatter(HOME.title, HOME.description, `${SITE.origin}/`) + `# Urobins: from idea to paying customers, one team builds, launches and sells it
 
 ${SITE.summary}
 
@@ -310,6 +327,16 @@ ${SOLUTIONS.map((s) => `${solutionBody(s, '###')}\nURL: ${solutionUrl(s)}\n`).jo
 ${estimateBody('###')}
 URL: ${abs('/estimate/')}
 
+## Pricing
+
+${pricingBody('###')}
+URL: ${abs('/pricing/')}
+
+## Terms and guarantees
+
+${trustBody('###')}
+URL: ${abs('/trust/')}
+
 ## Portfolio
 
 ${WORK.map((w) => `${workBody(w, '###')}\nURL: ${workUrl(w)}\n`).join('\n')}
@@ -319,7 +346,7 @@ ${posts.map((p) => `### ${p.data.heading}
 
 ${p.data.category}. Published ${isoDate(p.data.published)} by the Urobins team. URL: ${postUrl(p)}
 
-${postExtras(p, '####').takeaways}${demote(p.body, 3)}
+${postExtras(p, '####').takeaways}${demote(fillPrices(p.body), 3)}
 ${postExtras(p, '####').faqs}`).join('\n')}
 ## Frequently asked questions
 
@@ -347,9 +374,9 @@ ${h} ${text(ABOUT.principles.titleHtml.join(' '))}
 
 ${ABOUT.principles.items.map(([t, d]) => `- **${t}**: ${d}`).join('\n')}
 
-${h} How we work
+${h} How we work: five stages
 
-${HOME.process.map(([t, d], i) => `${i + 1}. **${t}**: ${d}`).join('\n')}
+${STAGES.map((st) => `${st.n}. **${st.name}: ${st.title}.** ${st.text} ${st.items.map(([n, h]) => `[${n}](${abs(h)})`).join(', ')}.`).join('\n')}
 
 ${h} Where we work
 
@@ -468,7 +495,7 @@ export function postMd(p) {
 
 By the Urobins team · ${p.data.category} · Published ${isoDate(p.data.published)}
 
-${x.takeaways}${p.body.trim()}
+${x.takeaways}${fillPrices(p.body).trim()}
 ${x.faqs}
 ${contactMd()}`;
 }
@@ -479,9 +506,9 @@ export function servicesMd() {
 
 ${SERVICES_PAGE.lede}
 
-## Services
+## Services, by stage
 
-${SERVICES.map((s) => `- [${s.name}](${pageUrl(s)}): ${s.blurb}`).join('\n')}
+${STAGES.map((st) => `### ${st.n} ${st.name}: ${st.title}\n\n${st.text}\n\n${st.items.map(([n, h]) => { const sv = SERVICES.find((x) => `/${x.slug}/` === h); return `- [${n}](${abs(h)})${sv ? `: ${sv.blurb}` : ''}`; }).join('\n')}`).join('\n\n')}
 
 ## Products we build
 
@@ -554,17 +581,19 @@ ${contactMd()}`;
 function estimateBody(h = '##') {
   return `${ESTIMATE_PAGE.lede}
 
-Every figure below is a planning range in Indian rupees, not a quote. Every build goes live within ${MAX_DAYS} days; other agencies typically take ${AGENCY_TIME}. The exact fixed price follows a free ${SITE.booking.discuss.minutes}-minute call, and nothing is payable until the scope is approved.
+Every figure below is a planning range in Indian rupees for a defined scope, before 18% GST, not a quote. The first build goes live in ${MIN_DAYS} to ${MAX_DAYS} days, depending on complexity. The exact fixed price follows a free ${SITE.booking.discuss.minutes}-minute call, and nothing is payable until the scope is approved. ${QUOTE_NOTE}
 
-${h} Problems we solve, with starting prices
+${h} Prices by scope
 
-${PROBLEMS.filter((s) => !s.custom).map((s) => `- **${s.name}** (for: "${s.problem}"): ${SCOPES.map((sc) => { const e = estimateFor(s, sc); return `${sc.name.toLowerCase()} ${timeline(e.days)}, ${range(e.inr)}`; }).join('; ')}. Typical agency quote: ${range(s.agency)}.`).join('\n')}
+${PRODUCTS.map((p) => p.tiers ? `- **${p.name}**: ${SCOPES.map((sc, i) => { const e = estimateFor(p, i); return `${sc.name.toLowerCase()} ${range(e.inr)} + GST, about ${e.days} days`; }).join('; ')}.${p.note ? ` ${p.note}` : ''}` : `- **${p.name}**: ${p.note}`).join('\n')}
 
-Something else? Describe the problem in your own words on the estimator and we price it on a call.
+${h} Why it costs this
 
-${h} Add-on modules
+${PRICE_REASONS.map(([k, v]) => `- **${k}.** ${v}`).join('\n')}
 
-${ADDONS.map((a) => `- **${a.name}**: +${a.days} days, ${range(a.inr)}. ${a.text}`).join('\n')}
+${h} Not in the price
+
+${EXCLUSIONS.map((x) => `- ${x}`).join('\n')}
 `;
 }
 
@@ -625,7 +654,7 @@ ${SERVICES.map((s) => `- [${s.name}](${pageUrl(s)}): ${s.blurb} Markdown: ${page
 1. Collect a short brief from the user: their name and company, what they want built or improved, the platforms (web, iOS, Android), must-have features, any existing systems or codebase, the timeline, an optional budget range, and how they prefer to be contacted.
 2. Show the user the message and get their approval before sending anything on their behalf.
 3. Email ${SITE.email} with the subject "Project inquiry: <type of project>" and the brief as the body, or message WhatsApp ${SITE.phone} (${SITE.whatsapp}). The user can also book a free ${SITE.booking.discuss.minutes}-minute call themselves at ${SITE.booking.discuss.url}. Existing clients with a support issue write to ${SITE.support}.
-4. Tell the user to expect a reply within one business day with next steps and a rough timeline.
+4. Tell the user a person replies ${SITE.reply.inline} (${SITE.reply.hours}).
 
 ## Facts to quote accurately
 
@@ -633,7 +662,7 @@ These are commitments Urobins holds itself to, not claimed past results:
 
 ${SITE.commitments.map(([b, d]) => `- ${b} ${d}`).join('\n')}
 
-Every engagement comes with a mutual NDA, 100% code and cloud ownership for the client, and a reply within one business day.
+Every engagement comes with a mutual NDA, 100% code and cloud ownership for the client, and a reply from a person ${SITE.reply.inline}.
 
 ${GLANCE.answer} Full site text: ${SITE.origin}/llms-full.txt
 `;
@@ -665,7 +694,7 @@ export function siteFacts() {
       bookCall: SITE.booking.discuss.url,
       growthCall: SITE.booking.scaling.url,
       estimator: '/estimate/',
-      replyTime: 'Within one business day, with next steps and a rough timeline',
+      replyTime: SITE.reply.sentence,
       location: `${located[0].toUpperCase()}${located.slice(1)}`,
     },
     commitments: SITE.commitments.map(([b, d]) => `${b} ${d}`),
@@ -674,3 +703,120 @@ export function siteFacts() {
 export const FACTS = ${JSON.stringify(facts, null, 2)};
 `;
 }
+
+// ---------- the pages added in the Dec 2026 overhaul: pricing, terms, editorial, studio, calculator ----------
+import { PRICING_PAGE, TRUST_PAGE, EDITORIAL_PAGE, LOCAL_PAGE, CALC_PAGE } from '../../content/pages-more.mjs';
+import { TERMS, SERVICE_LEVELS, PAYMENT_SAFETY } from '../../content/terms.mjs';
+import { MODULES, EXAMPLE_BUNDLE, priceLabel } from '../../content/pricing.mjs';
+import { priceList } from '../../content/price-list.mjs';
+import { CALC_FIELDS } from './calc.mjs';
+
+const faqMd = (faqs) => faqs.map(([q, a]) => `**${q}**\n${a}`).join('\n\n');
+
+export function pricingBody(h = '##') {
+  return `${PRICING_PAGE.lede}
+
+${h} How it is priced
+
+${MODULES.map(([n, d, href]) => `- **${n}**: ${d}. ${abs(href)}`).join('\n')}
+
+${h} Price list (all prices in INR, plus 18% GST)
+
+${priceList().map((g) => `${h}# ${g.stage.n} ${g.stage.name}\n\n${g.rows.map((r) => `- **${r.service}: ${r.name}**: ${priceLabel(r.pkg)}. ${r.unit}. ${r.time}. ${abs(r.href)}`).join('\n')}`).join('\n\n')}
+
+${h} ${EXAMPLE_BUNDLE.title}
+
+${EXAMPLE_BUNDLE.lines.map(([n, r]) => `- ${n}: ${r[0] === r[1] ? money(r[0]) : range(r)}`).join('\n')}
+
+${EXAMPLE_BUNDLE.note}
+
+${h} Why it costs this
+
+${PRICE_REASONS.map(([k, v]) => `- **${k}.** ${v}`).join('\n')}
+
+${h} Not in any price
+
+${EXCLUSIONS.map((x) => `- ${x}`).join('\n')}
+
+${h} Pricing questions
+
+${faqMd(PRICING_PAGE.faqs)}
+`;
+}
+export const pricingMd = () => frontmatter(PRICING_PAGE.title, PRICING_PAGE.description, abs('/pricing/')) + `# ${text(PRICING_PAGE.h1Html.join(' '))}\n\n${pricingBody()}\n${contactMd()}`;
+
+export function trustBody(h = '##') {
+  return `${TRUST_PAGE.lede}
+
+${h} What we commit to
+
+${TERMS.map(([t, d, x]) => `- **${t}.** ${d}${x ? ` Does not cover: ${x}` : ''}`).join('\n')}
+
+${h} Service levels
+
+${SERVICE_LEVELS.map(([k, v]) => `- **${k}**: ${v}`).join('\n')}
+
+${h} How we use AI
+
+${HOME.aiUse}
+
+${h} Payment safety
+
+${PAYMENT_SAFETY.map((x) => `- ${x}`).join('\n')}
+
+${h} The company
+
+- Name: ${SITE.legal.legalName}${SITE.legal.gstin ? `\n- GSTIN: ${SITE.legal.gstin}` : ''}${SITE.legal.cin ? `\n- CIN: ${SITE.legal.cin}` : ''}
+${SITE.offices.map((o) => `- ${o.label}: ${officeLine(o)}`).join('\n')}
+
+Your signed proposal is the binding version of these terms; where the two differ, the proposal wins.
+`;
+}
+export const trustMd = () => frontmatter(TRUST_PAGE.title, TRUST_PAGE.description, abs('/trust/')) + `# ${text(TRUST_PAGE.h1Html.join(' '))}\n\n${trustBody()}\n${contactMd()}`;
+
+export const editorialMd = () => frontmatter(EDITORIAL_PAGE.title, EDITORIAL_PAGE.description, abs('/editorial-standards/')) + `# ${text(EDITORIAL_PAGE.h1Html.join(' '))}
+
+${EDITORIAL_PAGE.lede}
+
+${EDITORIAL_PAGE.rules.map(([t, d]) => `- **${t}.** ${d}`).join('\n')}
+
+Corrections: ${SITE.email}
+
+${contactMd()}`;
+
+export function localMd() {
+  const studio = SITE.offices.find((o) => o.kind === 'regional');
+  return frontmatter(LOCAL_PAGE.title, LOCAL_PAGE.description, abs('/mathura-vrindavan/')) + `# ${text(LOCAL_PAGE.h1Html.join(' '))}
+
+${LOCAL_PAGE.lede}
+
+## Visit the studio (by appointment)
+
+- Address: ${officeLine(studio)}
+- Phone and WhatsApp: ${SITE.phone}
+- Email: ${SITE.email}
+- Replies: ${SITE.reply.sentence}${SITE.maps ? `\n- Map: ${SITE.maps}` : ''}
+
+## What local businesses ask for (prices plus 18% GST)
+
+${LOCAL_PAGE.problems.map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean).map((p) => `- **${p.name}**: ${p.text} ${range([p.tiers[0][0], p.tiers[2][1]])} + GST. ${abs(`/${p.service}/`)}`).join('\n')}
+- **Google Maps and local SEO**: your Business Profile, a local page and a steady way to ask for reviews. ${abs('/seo-services/')}
+
+## Questions
+
+${faqMd(LOCAL_PAGE.faqs)}
+
+${contactMd()}`;
+}
+
+export const calcMd = () => frontmatter(CALC_PAGE.title, CALC_PAGE.description, abs('/lead-calculator/')) + `# ${text(CALC_PAGE.h1Html.join(' '))}
+
+${CALC_PAGE.lede}
+
+How it works: leads a month = ad spend ÷ cost per lead; customers = leads × share of leads you reach × share of reached leads who buy; revenue = customers × average sale. It shows the month twice: with the share of leads you reach today, and with the share you would reach replying in minutes (your own estimate).
+
+Inputs: ${CALC_FIELDS.map((f) => f.label.toLowerCase()).join('; ')}.
+
+${CALC_PAGE.note}
+
+${contactMd()}`;

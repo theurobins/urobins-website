@@ -6,6 +6,10 @@
 // Optional, only once the client has confirmed them in writing and agreed to publish:
 //   outcome: ['<a result the client confirmed>', ...]   one line per result, shown as "Results"
 //   quote:   { text: '...', author: 'Full Name', role: 'Founder, Company' }   shown as a testimonial
+//            (if the client is a group or sister company of Urobins, add `related: true` and the quote shows
+//            "Group company" beside the name: ASCI and the 2022 Guidelines require that connection disclosed)
+//   differently: 'One or two candid sentences on what we would change next time'   shown as "What we would
+//            do differently" (plan 2.6; it helps only beside real results, so add it with an outcome)
 // Never estimate, round up or invent these: leave the field out until there is a confirmed number.
 
 export const WORK = [

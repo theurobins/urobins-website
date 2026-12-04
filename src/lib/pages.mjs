@@ -4,11 +4,15 @@
 import { getCollection } from 'astro:content';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SITE, HOME, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG, TEAM, GLANCE, ENGAGEMENT, SERVICES_PAGE, SOLUTIONS_PAGE, ESTIMATE_PAGE, LEGAL } from '../../content/site.mjs';
+import { SITE, HOME, STAGES, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG, TEAM, GLANCE, ENGAGEMENT, SERVICES_PAGE, SOLUTIONS_PAGE, ESTIMATE_PAGE, ESTIMATE_NOTICE, LEGAL } from '../../content/site.mjs';
 import { WORK } from '../../content/work.mjs';
 import { SOLUTIONS } from '../../content/solutions.mjs';
-import { PROBLEMS, SCOPES, ADDONS, USD_RATE, AGENCY_TIME, MAX_DAYS } from '../../content/estimate.mjs';
+import { PRODUCTS, SCOPES, MIN_DAYS, MAX_DAYS, EXCLUSIONS, PRICE_REASONS, QUOTE_NOTE } from '../../content/estimate.mjs';
 import { lastmod } from './lastmod.mjs';
+import { PRICING_PAGE, TRUST_PAGE, EDITORIAL_PAGE, LOCAL_PAGE, CALC_PAGE } from '../../content/pages-more.mjs';
+import { PACKAGES, MODULES, EXAMPLE_BUNDLE } from '../../content/pricing.mjs';
+import { TERMS, SERVICE_LEVELS, PAYMENT_SAFETY } from '../../content/terms.mjs';
+import { CALC_FIELDS } from './calc.mjs';
 
 // newest first
 export async function getPosts() {
@@ -31,18 +35,23 @@ export async function pages() {
   const cards = (list) => list.map((x) => (x.data ? [x.id, x.data.heading] : [x.slug, x.name]));
   const related = (slugs) => [...WORK.filter((w) => w.related.some((r) => slugs.includes(r))), ...posts.filter((p) => p.data.related.some((r) => slugs.includes(r)))];
   const list = [
-    ['/', [SITE, HOME, TEAM, GLANCE, homeSource(), cards(WORK), cards(homeGuides(posts)), SOLUTIONS.map((s) => [s.slug, s.short])]],
-    ['/services/', [SERVICES_PAGE, ENGAGEMENT, SERVICES.map((s) => [s.slug, s.name, s.blurb]), SOLUTIONS.map((s) => [s.slug, s.name])]],
+    ['/', [SITE, HOME, STAGES, TEAM, GLANCE, homeSource(), cards(WORK), cards(homeGuides(posts)), SOLUTIONS.map((s) => [s.slug, s.short])]],
+    ['/services/', [SERVICES_PAGE, ENGAGEMENT, STAGES, SERVICES.map((s) => [s.slug, s.name, s.blurb]), SOLUTIONS.map((s) => [s.slug, s.name])]],
     ...SERVICES.map((s) => [`/${s.slug}/`, [s, SITE.booking, cards(related([s.slug]))]]),
     ['/solutions/', [SOLUTIONS_PAGE, SOLUTIONS.map((s) => [s.slug, s.name, s.description])]],
     ...SOLUTIONS.map((s) => [`/solutions/${s.slug}/`, [s, cards(related(s.services))]]),
-    ['/estimate/', [ESTIMATE_PAGE, PROBLEMS, SCOPES, ADDONS, USD_RATE, AGENCY_TIME, MAX_DAYS, SITE.booking]],
-    ['/about/', [ABOUT, TEAM, GLANCE, SITE.offices, SITE.commitments, HOME.process, SITE.social]],
+    ['/estimate/', [ESTIMATE_PAGE, ESTIMATE_NOTICE, PRODUCTS, SCOPES, MIN_DAYS, MAX_DAYS, EXCLUSIONS, PRICE_REASONS, QUOTE_NOTE, SITE.booking]],
+    ['/about/', [ABOUT, TEAM, GLANCE, SITE.offices, SITE.commitments, STAGES, SITE.social]],
     ['/portfolio/', [PORTFOLIO, WORK.map((w) => [w.slug, w.name, w.kind, w.industry, w.summary])]],
     ...WORK.map((w) => [`/portfolio/${w.slug}/`, [w]]),
     ['/blog/', [BLOG, posts.map((p) => [p.id, p.data.heading, p.data.description, p.data.published])]],
     ...posts.map((p) => [`/blog/${p.id}/`, [p.data, p.body]]),
     ['/contact/', [CONTACT, ENGAGEMENT, SITE.email, SITE.support, SITE.phone, SITE.offices, SITE.social, SITE.booking]],
+    ['/pricing/', [PRICING_PAGE, PACKAGES, MODULES, EXAMPLE_BUNDLE, PRODUCTS, SCOPES, EXCLUSIONS, PRICE_REASONS, STAGES]],
+    ['/trust/', [TRUST_PAGE, TERMS, SERVICE_LEVELS, PAYMENT_SAFETY, HOME.aiUse, SITE.legal, SITE.offices]],
+    ['/editorial-standards/', [EDITORIAL_PAGE]],
+    ['/mathura-vrindavan/', [LOCAL_PAGE, SITE.offices, SITE.reply, SITE.maps, PRODUCTS, cards(WORK)]],
+    ['/lead-calculator/', [CALC_PAGE, CALC_FIELDS]],
     ['/privacy-policy/', [LEGAL.privacy]],
     ['/terms/', [LEGAL.terms]],
   ];

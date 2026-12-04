@@ -1,0 +1,149 @@
+---
+// /pricing/ (plan 2.4): how each kind of work is priced, the whole price list by stage, an example
+// bundle, what is not included, and why it costs what it does. Every figure comes from
+// content/pricing.mjs and content/estimate.mjs (via content/price-list.mjs); copy: PRICING_PAGE
+import { PRICING_PAGE } from '../../../content/pages-more.mjs';
+import { MODULES, EXAMPLE_BUNDLE, priceLabel } from '../../../content/pricing.mjs';
+import { EXCLUSIONS, PRICE_REASONS } from '../../../content/estimate.mjs';
+import { priceList } from '../../../content/price-list.mjs';
+import PageShell from '../../components/PageShell.astro';
+import Glass from '../../components/Glass.astro';
+import Arrow from '../../components/Arrow.astro';
+import { lines, pad } from '../../lib/text.mjs';
+import { range, money } from '../../lib/money.mjs';
+import { pageLd, faqNode, offerNode } from '../../lib/schema.mjs';
+import { lastmodOf } from '../../lib/pages.mjs';
+
+const P = PRICING_PAGE;
+const groups = priceList();
+const isMonthly = (label: string) => /month/.test(label);
+const oneOff = EXAMPLE_BUNDLE.lines.filter(([n]) => !isMonthly(n));
+const monthly = EXAMPLE_BUNDLE.lines.filter(([n]) => isMonthly(n));
+const sum = (ls: any[]) => [ls.reduce((n, [, r]) => n + r[0], 0), ls.reduce((n, [, r]) => n + r[1], 0)];
+const waText = "Hi Urobins, I have a question about your prices.";
+const head = {
+  title: P.title,
+  description: P.description,
+  path: '/pricing/',
+  ogImage: '/assets/og/estimate.jpg',
+  ogAlt: 'Urobins pricing: fixed, all-in and explained',
+  jsonld: pageLd({
+    path: '/pricing/', title: P.title, description: P.description, crumb: 'Pricing', date: await lastmodOf('/pricing/'), og: '/assets/og/estimate.jpg',
+    extra: [
+      (url: string) => ({ '@type': 'OfferCatalog', '@id': `${url}#prices`, name: 'Urobins price list', itemListElement: groups.flatMap((g) => g.rows.filter((r) => r.pkg.price).map((r) => offerNode(`${r.service}: ${r.name}`, r.pkg.price, `https://urobins.com${r.href}`, r.pkg.per))) }),
+      faqNode(P.faqs),
+    ],
+  }),
+};
+---
+<PageShell head={head} bodyClass="page" waText={waText} footer={{ ctaHtml: P.notSure, waText, current: '/pricing/' }}>
+
+    <section class="page-hero page-hero--short" aria-labelledby="page-title">
+      <Glass />
+      <div class="page-hero__in">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li aria-current="page">Pricing</li>
+          </ol>
+        </nav>
+        <p class="eyebrow page-hero__eyebrow">{P.eyebrow}</p>
+        <h1 class="page-hero__title" id="page-title" set:html={lines(P.h1Html)} />
+        <div class="page-hero__foot">
+          <p class="page-hero__lede">{P.lede}</p>
+          <div class="page-hero__actions">
+            <a class="pill pill--brand pill--lg" href="/estimate/" data-track="cta_click" data-track-label="pricing_hero_estimate">See your price in 2 minutes <Arrow /></a>
+            <a class="pill pill--glass pill--lg" href="/idea-session/" data-track="cta_click" data-track-label="pricing_hero_idea">Book a free idea session</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="modules-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">How it is priced</p>
+        <h2 class="section__title" id="modules-title" set:html={lines(['Four ways', '<em>we charge</em>'])} />
+        <p class="section__lede">Every piece of work fits one of these. You always know the scope, the unit and the timeline before you pay.</p>
+      </div>
+      <ul class="rel">
+        {MODULES.map(([n, d, h], i) => (
+          <li data-rv>
+            <a class="rel__item" href={h}>
+              <span class="rel__num" aria-hidden="true">{pad(i + 1)}</span>
+              <span class="rel__name">{n}</span>
+              <span class="rel__blurb">{d}</span>
+              <Arrow />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="list-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">Price list</p>
+        <h2 class="section__title" id="list-title" set:html={lines(['Every price,', '<em>stage by stage</em>'])} />
+        <p class="section__lede">All prices in rupees, plus 18% GST. Builds show the launch-essentials range; the <a href="/estimate/">estimator</a> prices bigger scopes and add-ons.</p>
+      </div>
+      {groups.map((g) => (
+        <div class="ptable" data-rv>
+          <h3 class="ptable__stage"><span>{g.stage.n}</span>{g.stage.name}</h3>
+          <table>
+            <thead><tr><th scope="col">Service</th><th scope="col">What you get</th><th scope="col">Price</th><th scope="col">One unit buys</th><th scope="col">Timeline</th></tr></thead>
+            <tbody>
+              {g.rows.map((r) => (
+                <tr>
+                  <td><a href={r.href}>{r.service}</a></td>
+                  <th scope="row">{r.name}</th>
+                  <td class="ptable__price">{priceLabel(r.pkg)}</td>
+                  <td>{r.unit}</td>
+                  <td>{r.time}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </section>
+
+    <section class="sp-sec" aria-labelledby="bundle-title">
+      <div class="bundle" data-rv>
+        <div class="bundle__head">
+          <p class="eyebrow">An example</p>
+          <h2 class="bundle__title" id="bundle-title">{EXAMPLE_BUNDLE.title}</h2>
+          <p class="bundle__note">{EXAMPLE_BUNDLE.note}</p>
+        </div>
+        <dl class="bundle__lines">
+          {EXAMPLE_BUNDLE.lines.map(([n, r]) => <div><dt>{n}</dt><dd>{r[0] === r[1] ? money(r[0]) : range(r)}</dd></div>)}
+          <div class="bundle__total"><dt>One-off, before GST</dt><dd>{range(sum(oneOff))}</dd></div>
+          <div class="bundle__total"><dt>Each month, before GST</dt><dd>{money(sum(monthly)[0])}</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="why-price-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">Why it costs this</p>
+        <h2 class="section__title" id="why-price-title" set:html={lines(['Priced for work', '<em>that lasts</em>'])} />
+      </div>
+      <ul class="rules">
+        {PRICE_REASONS.map(([t, d]) => <li data-rv><h3>{t}</h3><p>{d}</p></li>)}
+      </ul>
+      <div class="excl" data-rv>
+        <h3 class="eyebrow">Not in any price</h3>
+        <ul>{EXCLUSIONS.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </section>
+
+    <section class="sp-sec qa" id="faq" aria-labelledby="faq-title">
+      <div class="qa__head" data-rv>
+        <p class="eyebrow">FAQ</p>
+        <h2 class="section__title" id="faq-title" set:html={lines(['Pricing,', '<em>answered</em>'])} />
+        <p class="section__lede">{P.notSureText} <a href="/idea-session/">Book a free idea session</a>.</p>
+      </div>
+      <div class="faq qa__list" data-rv>
+        {P.faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </section>
+
+</PageShell>

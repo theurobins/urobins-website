@@ -1,11 +1,10 @@
 ---
 // Everything a page's <head> needs for search, sharing and fast first paint. The page's CSS is
-// imported by the page itself; Astro inlines it into the head (build.inlineStylesheets).
+// imported by the page itself; Astro links it as one hashed file, cached for a year and shared by
+// every page (build.inlineStylesheets 'auto', plan 1.7).
 import { SITE } from '../../content/site.mjs';
 import { abs } from '../lib/text.mjs';
-import serifUrl from '../assets/fonts/instrument-serif-latin.woff2?url';
-import serifItalicUrl from '../assets/fonts/instrument-serif-italic-latin.woff2?url';
-import sansUrl from '../assets/fonts/inter-tight-latin.woff2?url';
+import fontUrl from '../assets/fonts/onest-latin.woff2?url';
 
 interface Props {
   title: string;
@@ -50,16 +49,16 @@ const ld = jsonld && JSON.stringify(jsonld, null, 2).replace(/</g, '\\u003c');
     <meta name="twitter:site" content="@theurobins">
   </>
 )}
-<meta name="theme-color" content="#09090b">
-{/* the theme, before the first paint: the visitor's saved choice, else the device setting (theme.js) */}
-<script is:inline>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('urobins_theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#f5f6fa':'#09090b')})()</script>
+<meta name="theme-color" content="#ffffff">
+{/* one theme: light (owner, 3 Dec 2026). The dark tokens remain only for the product scenes, which read as screenshots */}
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/logo/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="Urobins blog" href="/rss.xml">
-<link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin>
-<link rel="preload" href={serifItalicUrl} as="font" type="font/woff2" crossorigin>
-<link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin>
+<link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin>
 {preloadImages.map((href) => <link rel="preload" href={href} as="image" fetchpriority="high">)}
 {ld && <script type="application/ld+json" set:html={ld} />}
+{/* instant page-to-page navigation (plan 1.7): Chrome prerenders a same-site page once the pointer
+   rests on its link (moderate). Never the form pages, the Markdown twins or the text files */}
+<script type="speculationrules" is:inline>{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/contact/*","/estimate/*","/*.md","/*.txt","/*.xml"]}},{"not":{"selector_matches":"[target=_blank], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>

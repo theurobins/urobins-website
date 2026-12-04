@@ -1,36 +1,73 @@
 ---
-// The inner pages' and 404's nav: the home page's floating bar. Work, Services, Process, About and
-// Blog, then WhatsApp beside the primary CTA (the contact page). On phones the menu is a sheet with
-// the ways to reach us and the social profiles under the links
-import { SITE } from '../../content/site.mjs';
+// Every page's nav: the floating bar. Services opens one panel with all five stages and every service
+// in them at once (plan 2.1: a visible menu, not nested flyouts); Work, Pricing, About and Blog sit
+// beside it. Then an ordinary labelled theme switch (beside the hanging lamp, D11), WhatsApp and the
+// main action, the free idea session. On phones the menu is a sheet: Services is a link to the hub
+// there, with the ways to reach us and the social profiles under the links.
+// `torch`: the torch-lit logo (src/scripts/torch.js, loaded by page.js on the first pointer move)
+import { SITE, STAGES } from '../../content/site.mjs';
 import { wa, tel } from '../lib/text.mjs';
 import Arrow from './Arrow.astro';
 
-interface Props { waText: string }
-const { waText } = Astro.props;
-import ThemeToggle from './ThemeToggle.astro';
-import ThemeLamp from './ThemeLamp.astro';
+interface Props { waText: string; torch?: boolean }
+const { waText, torch = true } = Astro.props;
+const LINKS = [['Work', '/portfolio/'], ['Pricing', '/pricing/'], ['About', '/about/'], ['Blog', '/blog/']];
 ---
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="nav" id="nav">
     <div class="nav__bar">
+      {torch && <i class="nav__pool" aria-hidden="true"><i></i></i>}
       <a class="nav__logo" href="/" aria-label="Urobins home">
-        <svg class="nav__torch" viewBox="0 0 91.02 21" width="91" height="21" aria-hidden="true" focusable="false">
-          <g class="nav__rest">
-            <use href="#logo-mark" width="340" height="303" transform="scale(0.069307)" />
-            <use href="#logo-word" width="881" height="211" transform="translate(32.564 3.5) scale(0.066351)" />
-          </g>
-        </svg>
+        {torch ? (
+          <svg class="nav__torch" viewBox="0 0 91.02 21" width="91" height="21" aria-hidden="true" focusable="false">
+            <defs>
+              <g id="nt-logo">
+                <use href="#logo-mark" width="340" height="303" transform="scale(0.069307)" />
+                <use href="#logo-word" width="881" height="211" transform="translate(32.564 3.5) scale(0.066351)" />
+              </g>
+              <radialGradient id="nt-far" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="90">
+                <stop offset="0" stop-color="#fff" stop-opacity="0.2" />
+                <stop offset="0.45" stop-color="#fff" stop-opacity="0.6" />
+                <stop offset="1" stop-color="#fff" stop-opacity="0.9" />
+              </radialGradient>
+              <linearGradient id="nt-band" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="16" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity="0" />
+                <stop offset="0.5" stop-color="#fff" />
+                <stop offset="1" stop-color="#fff" stop-opacity="0" />
+              </linearGradient>
+              <mask id="nt-cool" maskUnits="userSpaceOnUse" x="-12" y="-12" width="115" height="45"><rect x="-12" y="-12" width="115" height="45" fill="url(#nt-far)" /></mask>
+              <mask id="nt-glint" maskUnits="userSpaceOnUse" x="-12" y="-12" width="115" height="45"><rect x="-12" y="-12" width="115" height="45" fill="url(#nt-band)" /></mask>
+              <mask id="nt-rim" maskUnits="userSpaceOnUse" x="-12" y="-12" width="115" height="45"><rect x="-12" y="-12" width="115" height="45" fill="#fff" /><use href="#nt-logo" fill="#000" /></mask>
+              <mask id="nt-cut" maskUnits="userSpaceOnUse" x="-12" y="-12" width="115" height="45"><rect x="-12" y="-12" width="115" height="45" fill="#fff" /><use href="#nt-logo" fill="#000" /></mask>
+            </defs>
+            <g class="nav__shade" mask="url(#nt-cut)" opacity="0">
+              <use href="#nt-logo" opacity="0.6" />
+              <use href="#nt-logo" opacity="0.38" />
+              <use href="#nt-logo" opacity="0.24" />
+            </g>
+            <use class="nav__rest" href="#nt-logo" />
+            <g class="nav__lit" opacity="0">
+              <use class="nav__cool" href="#nt-logo" mask="url(#nt-cool)" />
+              <use class="nav__glint" href="#nt-logo" mask="url(#nt-rim)" />
+              <use class="nav__glint" href="#nt-logo" mask="url(#nt-glint)" />
+            </g>
+          </svg>
+        ) : (
+          <svg class="nav__torch" viewBox="0 0 91.02 21" width="91" height="21" aria-hidden="true" focusable="false">
+            <g class="nav__rest">
+              <use href="#logo-mark" width="340" height="303" transform="scale(0.069307)" />
+              <use href="#logo-word" width="881" height="211" transform="translate(32.564 3.5) scale(0.066351)" />
+            </g>
+          </svg>
+        )}
       </a>
       <nav class="nav__menu" id="nav-menu" aria-label="Primary">
-        <a href="/portfolio/">Work</a>
-        <a href="/services/">Services</a>
-        <a href="/#process">Process</a>
-        <a href="/about/">About</a>
-        <a href="/blog/">Blog</a>
+        <button class="nav__svc" type="button" id="nav-svc" aria-expanded="false" aria-controls="mega">Services <svg class="nav__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" /></svg></button>
+        <a class="nav__svc-link" href="/services/">Services</a>
+        {LINKS.map(([n, h]) => <a href={h}>{n}</a>)}
         <div class="nav__reach">
-          <p class="nav__avail"><i aria-hidden="true"></i>Taking on new projects</p>
+          <p class="nav__avail"><i aria-hidden="true"></i>A person replies {SITE.reply.inline}</p>
           <a class="nav__mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
           <div class="nav__reach-row">
             <a href={wa(waText)} target="_blank" rel="noopener" data-track="whatsapp_click"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</a>
@@ -38,7 +75,6 @@ import ThemeLamp from './ThemeLamp.astro';
                 <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" />
               </svg>Call&nbsp;us</a>
           </div>
-          <ThemeToggle variant="menu" />
           <ul class="nav__social" aria-label="Urobins on social media">
             {SITE.social.map(([n, h, ic]) => (
               <li><a href={h} target="_blank" rel="noopener me" aria-label={`Urobins on ${n}`} title={n}><svg aria-hidden="true"><use href={`#${ic}`} /></svg></a></li>
@@ -48,9 +84,29 @@ import ThemeLamp from './ThemeLamp.astro';
       </nav>
       <div class="nav__right">
         <a class="nav__wa" href={wa(waText)} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" data-track="whatsapp_click"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg></a>
-        <a class="nav__cta pill pill--brand" href="/contact/" data-track="cta_click" data-track-label="nav_start_project"><span class="nav__cta-full">Start a project</span><span class="nav__cta-quote">Get a quote</span> <Arrow /></a>
+        <a class="nav__cta pill pill--brand" href="/idea-session/" data-track="cta_click" data-track-label="nav_idea_session"><span class="nav__cta-full">Book a free idea session</span><span class="nav__cta-quote">Idea session</span> <Arrow /></a>
         <button class="nav__toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu"><span></span><span></span></button>
       </div>
     </div>
-    <ThemeLamp />
+
+    {/* the services panel: every stage and every service at once (desktop and tablet) */}
+    <div class="mega" id="mega" hidden>
+      <div class="mega__in">
+        {STAGES.map((st) => (
+          <div class="mega__col">
+            <p class="mega__stage"><span>{st.n}</span>{st.name}</p>
+            <p class="mega__title">{st.title}</p>
+            <ul>
+              {st.items.map(([n, h]) => <li><a href={h}>{n}</a></li>)}
+            </ul>
+          </div>
+        ))}
+        <div class="mega__foot">
+          <a href="/services/">All services <Arrow /></a>
+          <a href="/startups/">For startups <Arrow /></a>
+          <a href="/pricing/">How pricing works <Arrow /></a>
+          <a href="/estimate/">See your price in 2 minutes <Arrow /></a>
+        </div>
+      </div>
+    </div>
   </header>

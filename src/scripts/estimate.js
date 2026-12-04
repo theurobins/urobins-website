@@ -1,20 +1,21 @@
-// /estimate/: the five-step estimator. Steps 1-3 are plain radio and checkbox groups (all visible
-// without JavaScript); with it, one step shows at a time with Back and Next. Step 1 starts from a
-// problem the visitor recognises (filtered by industry) or their own words. Step 4 asks for a name and
-// phone number before the price shows: they are posted to Urobins Desk (data-leads, the website-leads
-// endpoint) as a CRM lead, with the Web3Forms inbox as a backup, and the estimate unlocks either way so
-// a slow or sleeping API never blocks the visitor. Step 5 shows the timeline, our price beside a typical
-// agency quote, and hands the scope to a Cal.com call, WhatsApp or the /contact/ form (through
-// sessionStorage, so nothing personal lands in a URL or in analytics).
-import { PROBLEMS, SCOPES, ADDONS, estimateFor } from '../../content/estimate.mjs';
-import { money, range, timeline } from '../lib/money.mjs';
+// /estimate/: the three-step estimator. Step 1 (what you need) and step 2 (how big) are plain radio
+// groups; step 3 shows the timeline and price straight away (plan 0.2: no form before the price). A product
+// quoted after a free look (an AI-built app, "something else") skips the size step and says so.
+//
+// "Email me this quote" opens a <dialog> with the only form on the page: an email to send it to; name,
+// phone and business optional; separate unticked boxes for a WhatsApp copy and one call (a phone is asked
+// for only then). The request, with the privacy notice's version and the time agreed, goes to our inbox
+// (Web3Forms); with a name and phone it is also filed in Urobins Desk.
+//
+// Save and resume: the picks (never contact details) are kept on the visitor's device (localStorage).
+import { PRODUCTS, SCOPES, estimateFor } from '../../content/estimate.mjs';
+import { range } from '../lib/money.mjs';
 import { track } from './analytics.js';
 
 const LEAD_KEY = 'urobins_lead';
-const UNLOCK_WAIT = 3500; // ms the unlock waits for the lead to be filed before showing the price anyway
-// the contact form's budget bands, by the range's midpoint in rupees
-const BUDGETS = ['Under ₹50k (under $600)', '₹50k–₹1L ($600–$1.2k)', '₹1L–₹2L ($1.2k–$2.5k)', '₹2L–₹5L ($2.5k–$6k)', '₹5L+ ($6k+)'];
-const band = (mid) => (mid < 50000 ? 0 : mid < 100000 ? 1 : mid < 200000 ? 2 : mid < 500000 ? 3 : 4);
+const PICKS_KEY = 'urobins_estimate';
+const SEND_WAIT = 8000; // ms to wait for Urobins Desk before trying the inbox backup
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // 98765 43210, 098765-43210, +91 98765 43210 → +919876543210; another country keeps its + and digits
 export function normalisePhone(raw) {
@@ -26,248 +27,212 @@ export function normalisePhone(raw) {
   return null;
 }
 
-const store = {
-  get() { try { return JSON.parse(sessionStorage.getItem(LEAD_KEY) || 'null'); } catch (e) { return null; } },
-  set(v) { try { sessionStorage.setItem(LEAD_KEY, JSON.stringify(v)); } catch (e) { /* storage blocked */ } },
-};
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const keep = (storage, key) => ({
+  get() { try { return JSON.parse(storage.getItem(key) || 'null'); } catch (e) { return null; } },
+  set(v) { try { storage.setItem(key, JSON.stringify(v)); } catch (e) { /* storage blocked */ } },
+});
 const li = (t) => Object.assign(document.createElement('li'), { textContent: t });
+const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), ms))]);
 
 export function initEstimator(form) {
   const steps = [...form.querySelectorAll('.est__step')];
   const marks = [...form.querySelectorAll('.est__progress li')];
   const back = form.querySelector('[data-back]');
   const next = form.querySelector('[data-next]');
-  const unlockBtn = form.querySelector('[data-unlock]');
+  const nextLabel = form.querySelector('[data-next-label]');
+  const details = form.querySelector('.est__field--details');
+  const dialog = form.querySelector('#send');
+  const sendBtn = form.querySelector('[data-send]');
   const status = form.querySelector('.est__status');
+  const notice = form.querySelector('[data-notice]');
   const out = (k) => form.querySelector(`[data-out="${k}"]`);
   const el = (n) => form.elements.namedItem(n);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const opened = Date.now();
-  const RESULT = steps.length - 1, GATE = RESULT - 1;
+  const RESULT = steps.length - 1, SIZE = 1;
+  const leadStore = keep(sessionStorage, LEAD_KEY);
+  const picksStore = keep(localStorage, PICKS_KEY);
   let at = 0, lastTracked = '', sending = false;
-  let lead = store.get();
+  let lead = leadStore.get();
 
   const val = (n) => String(new FormData(form).get(n) || '').trim();
   const pick = () => {
     const f = new FormData(form);
-    const solution = PROBLEMS.find((s) => s.id === f.get('solution')) || PROBLEMS[0];
-    const scope = SCOPES.find((s) => s.id === f.get('scope')) || SCOPES[0];
-    const addons = ADDONS.filter((a) => f.getAll('addons').includes(a.id));
-    return { solution, scope, addons, cur: f.get('cur') || 'inr', details: val('details'), extras: val('extras') };
+    const product = PRODUCTS.find((p) => p.id === f.get('product')) || PRODUCTS[0];
+    const scopeIndex = Math.max(0, SCOPES.findIndex((s) => s.id === f.get('scope')));
+    return { product, scopeIndex, scope: SCOPES[scopeIndex], details: val('details') };
   };
+  // products quoted after a look have no size step
+  const sized = () => !!pick().product.tiers;
 
-  // ---- step 1: industry filters, and "your own problem" makes the notes required ----
-  const filters = form.querySelector('.est__filters');
-  const cards = [...form.querySelectorAll('.opt--problem')];
-  if (filters) {
-    filters.hidden = false;
-    filters.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-industry]');
-      if (!b) return;
-      const id = b.dataset.industry;
-      filters.querySelectorAll('[data-industry]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      cards.forEach((c) => { c.hidden = !(id === 'all' || c.dataset.industry === id || c.dataset.industry === 'all'); });
-      // keep a visible card picked
-      const checked = form.querySelector('.opt--problem input:checked');
-      if (checked && checked.closest('.opt--problem').hidden) {
-        const first = cards.find((c) => !c.hidden);
-        if (first) { first.querySelector('input').checked = true; sync(); }
-      }
-    });
-  }
-  const hint = form.querySelector('[data-details-hint]');
-
-  // ---- step 3: add-ons the solution already includes are ticked, locked and marked "Included" ----
-  const sync = () => {
-    const { solution } = pick();
-    if (hint) hint.textContent = solution.custom ? '(required)' : '(optional)';
-    el('details').required = !!solution.custom;
-    form.querySelectorAll('[data-addon]').forEach((label) => {
-      const input = label.querySelector('input');
-      const incl = solution.includes.includes(label.dataset.addon);
-      if (incl) input.checked = true;
-      else if (input.disabled) input.checked = false;
-      input.disabled = incl;
-      label.classList.toggle('is-included', incl);
-      label.querySelector('.opt__incl').hidden = !incl;
-    });
-  };
-
-  const scopeText = (sel, est) => [
-    `Problem: ${sel.solution.custom ? sel.details || 'described on the call' : sel.solution.problem}`,
-    `We build: ${sel.solution.name}`,
-    `Size: ${sel.scope.name}`,
-    `Add-ons: ${sel.addons.length ? sel.addons.map((a) => a.name).join(', ') : 'none'}`,
-    ...(sel.extras ? [`Also needs: ${sel.extras}`] : []),
-    ...(sel.details && !sel.solution.custom ? [`Notes: ${sel.details}`] : []),
-    `Estimate: ${timeline(est.days)}, ${range(est.inr)} (${range(est.inr, 'usd')}); other agencies ${range(est.agency)}`,
+  const summary = (sel, est) => [
+    `We build: ${sel.product.name}`,
+    ...(sel.product.tiers ? [`Size: ${sel.scope.name}`] : []),
+    ...(sel.details ? [`Notes: ${sel.details}`] : []),
+    est ? `Estimate: first build in about ${est.days} days, ${range(est.inr)} + 18% GST` : 'Estimate: a free exact quote after a short look',
   ];
 
   const render = () => {
     const sel = pick();
-    const est = estimateFor(sel.solution, sel.scope, sel.addons);
-    const { cur } = sel;
-    const mid = (r) => (r[0] + r[1]) / 2;
-    const pct = `${Math.floor(est.saving * 100)}%`;
-    out('teaser-time').textContent = `~${est.days} days`;
-    out('teaser-save').textContent = pct;
-    out('time').textContent = timeline(est.days);
-    out('budget').textContent = range(est.inr, cur);
-    out('agency').textContent = range(est.agency, cur);
-    out('save-pct').textContent = pct;
-    out('save-amt').textContent = `(about ${money(mid(est.agency) - mid(est.inr), cur)} less than a typical agency quote)`;
-    out('bar-them').textContent = range(est.agency, cur);
-    out('bar-us').textContent = range(est.inr, cur);
-    out('bar-us-w').style.setProperty('--w', Math.max(0.06, mid(est.inr) / mid(est.agency)).toFixed(3));
-    const first = lead?.name ? lead.name.split(/\s+/)[0] : '';
-    out('hello').textContent = first ? `${first}, here is your estimate` : 'Your rough estimate';
-    out('scope').replaceChildren(...scopeText(sel, est).slice(0, -1).map(li));
-    const stack = [...sel.solution.stack, ...sel.addons.filter((a) => !sel.solution.includes.includes(a.id)).map((a) => a.name)];
-    out('stack').replaceChildren(...stack.filter((v, i, all) => all.indexOf(v) === i).map(li));
-    const who = lead?.name ? `I'm ${lead.name}${lead.business ? ` from ${lead.business}` : ''}. ` : '';
-    const message = `Hi Urobins, ${who}I used your estimator.\n\n${scopeText(sel, est).join('\n')}\n\nCan we lock the scope and price?`;
-    out('wa').href = `${form.dataset.wa}?text=${encodeURIComponent(message)}`;
+    const est = estimateFor(sel.product, sel.scopeIndex);
+    details.hidden = !(sel.product.custom || !sel.product.tiers);
+    out('title').textContent = `Your estimate: ${sel.product.name.toLowerCase()}`;
+    out('time').textContent = est ? `About ${est.days} days` : 'Agreed on a call';
+    out('budget').textContent = est ? range(est.inr) : 'Free quote';
+    out('tax').textContent = est ? '+ 18% GST' : 'after a free first look';
+    out('note').hidden = !sel.product.note;
+    out('note').textContent = sel.product.note || '';
+    out('scope').replaceChildren(...summary(sel, est).slice(0, -1).map(li));
+    out('stack').replaceChildren(...sel.product.stack.map(li));
+    out('send-summary').textContent = est
+      ? `${sel.product.name}, ${sel.scope.name.toLowerCase()}: ${range(est.inr)} + GST, first build in about ${est.days} days.`
+      : `${sel.product.name}: we will email you to arrange a free exact quote.`;
     return { sel, est };
   };
 
-  // ---- the unlock: name + phone, filed as a lead ----
-  const say = (msg, kind = '') => { status.textContent = msg; status.dataset.kind = kind; };
-  if (lead) {
-    el('name').value = lead.name || '';
-    el('phone').value = lead.phone || '';
-    el('business').value = lead.business || '';
-  }
-
-  const sendLead = async (payload, summary) => {
-    const body = JSON.stringify(payload);
-    if (form.dataset.leads) {
-      try {
-        const r = await fetch(form.dataset.leads, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body, keepalive: body.length < 60000, credentials: 'omit' });
-        if (r.ok) return true;
-      } catch (e) { /* fall through to the inbox */ }
-    }
-    // backup: the same lead to our inbox through Web3Forms
-    const { endpoint, key } = form.dataset;
-    if (endpoint && key) {
-      try {
-        const fd = new FormData();
-        fd.append('access_key', key);
-        fd.append('subject', `Estimator lead: ${payload.name} (${payload.phone})`);
-        fd.append('from_name', 'Urobins estimator');
-        fd.append('name', payload.name);
-        fd.append('phone', payload.phone);
-        fd.append('message', summary);
-        const r = await fetch(endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
-        return r.ok;
-      } catch (e) { /* nothing more to try */ }
-    }
-    return false;
+  // ---- save and resume: the picks only, on this device ----
+  const savePicks = () => picksStore.set({ product: val('product'), scope: val('scope'), details: val('details'), step: at, at: Date.now() });
+  const restorePicks = () => {
+    const p = picksStore.get();
+    if (!p || Date.now() - (p.at || 0) > 30 * 864e5) return 0;
+    const set = (name, v) => { const x = form.querySelector(`input[name="${name}"][value="${CSS.escape(String(v || ''))}"]`); if (x) x.checked = true; };
+    set('product', p.product);
+    set('scope', p.scope);
+    if (p.details) el('details').value = p.details;
+    return Math.max(0, Math.min(RESULT, p.step || 0));
   };
 
-  const unlock = async () => {
+  // ---- the dialog ----
+  const say = (msg, kind = '') => { status.textContent = msg; status.dataset.kind = kind; };
+  if (lead) {
+    if (lead.email) el('email').value = lead.email;
+    if (lead.name) el('name').value = lead.name;
+    if (lead.business) el('business').value = lead.business;
+  }
+  const showForm = (yes) => {
+    dialog.querySelector('.send__form').hidden = !yes;
+    dialog.querySelector('.send__done').hidden = yes;
+  };
+  form.querySelector('[data-open-send]').addEventListener('click', () => {
+    render();
+    showForm(true);
+    say('');
+    if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+    el('email').focus();
+  });
+  dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+  // a click on the backdrop closes it too
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
+  // the request reaches our inbox (Web3Forms) every time; when the visitor gave a name and phone it is also
+  // filed as a lead in Urobins Desk, whose website-leads endpoint takes exactly those fields
+  const sendLead = async (payload, text) => {
+    const tasks = [];
+    if (form.dataset.leads && payload.name && payload.phone) {
+      const desk = JSON.stringify({ name: payload.name, phone: payload.phone, business: payload.business, email: payload.email, solution: payload.solution, scope: payload.scope, addons: [], details: payload.details, estimate: payload.estimate, page: payload.page, website: payload.website, elapsed: payload.elapsed });
+      tasks.push(withTimeout(fetch(form.dataset.leads, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: desk, keepalive: true, credentials: 'omit' }).then((r) => r.ok).catch(() => false), SEND_WAIT));
+    }
+    const { endpoint, key } = form.dataset;
+    if (endpoint && key) {
+      const fd = new FormData();
+      fd.append('access_key', key);
+      fd.append('subject', `Estimate to email: ${payload.email}`);
+      fd.append('from_name', 'Urobins estimator');
+      fd.append('email', payload.email);
+      if (payload.name) fd.append('name', payload.name);
+      if (payload.phone) fd.append('phone', payload.phone);
+      fd.append('message', text);
+      tasks.push(fetch(endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } }).then((r) => r.ok).catch(() => false));
+    }
+    const results = await Promise.all(tasks);
+    return { ok: results.some(Boolean) };
+  };
+
+  const send = async () => {
     if (sending) return;
-    const name = val('name'), phoneRaw = val('phone'), business = val('business');
-    if (name.length < 2) { say('Please enter your name.', 'error'); el('name').focus(); return; }
-    const phone = normalisePhone(phoneRaw);
-    if (!phone) { say('Please enter a valid phone number (10 digits, or with a country code).', 'error'); el('phone').focus(); return; }
+    const email = val('email'), name = val('name'), business = val('business'), phoneRaw = val('phone');
+    const optWhatsapp = el('optWhatsapp').checked, optCall = el('optCall').checked;
+    const fieldError = (field, msg) => { say(msg, 'error'); el(field).setAttribute('aria-invalid', 'true'); el(field).focus(); };
+    ['email', 'phone'].forEach((n) => el(n).removeAttribute('aria-invalid'));
+    if (!EMAIL.test(email)) { fieldError('email', 'Enter the email address to send the quote to.'); return; }
+    let phone = '';
+    if (phoneRaw || optWhatsapp || optCall) {
+      phone = normalisePhone(phoneRaw) || '';
+      if (!phone) { fieldError('phone', optWhatsapp || optCall ? 'Enter your phone number for WhatsApp or a call, or untick that box.' : 'That phone number looks incomplete. Fix it or leave it empty.'); return; }
+    }
     sending = true;
-    unlockBtn.disabled = true;
-    say('Preparing your estimate…', 'info');
-    lead = { name, phone, business };
-    store.set(lead);
+    sendBtn.disabled = true;
+    say('Sending…', 'info');
+    lead = { email, name, business };
+    leadStore.set(lead);
     const { sel, est } = render();
+    const now = new Date().toISOString();
     const payload = {
-      name, phone, business,
-      problem: sel.solution.custom ? undefined : sel.solution.problem.slice(0, 300),
-      solution: sel.solution.name,
-      industry: sel.solution.industry === 'all' ? undefined : sel.solution.industry,
-      scope: sel.scope.name,
-      addons: sel.addons.map((a) => a.name),
+      email,
+      name: name || undefined,
+      phone: phone || undefined,
+      business: business || undefined,
+      optWhatsapp,
+      optCall,
+      notice: { version: notice?.dataset.notice || '', agreedAt: now },
+      solution: sel.product.name,
+      scope: sel.product.tiers ? sel.scope.name : undefined,
+      addons: [],
       details: sel.details || undefined,
-      extras: sel.extras || undefined,
-      estimate: { days: est.days, inrLow: est.inr[0], inrHigh: est.inr[1] },
+      estimate: est ? { days: est.days, inrLow: est.inr[0], inrHigh: est.inr[1] } : undefined,
       page: location.href.slice(0, 300),
       website: val('website'),
       elapsed: Date.now() - opened,
     };
-    const summary = [[`Name: ${name}`, `Phone: ${phone}`, business && `Business: ${business}`].filter(Boolean).join('\n'), scopeText(sel, est).join('\n')].join('\n\n');
-    track('estimate_unlocked', { solution: sel.solution.id, scope: sel.scope.id });
-    await Promise.race([sendLead(payload, summary), sleep(UNLOCK_WAIT)]);
+    const text = [
+      [`Email: ${email}`, name && `Name: ${name}`, phone && `Phone: ${phone}`, business && `Business: ${business}`, `WhatsApp copy: ${optWhatsapp ? 'yes' : 'no'}`, `Call once: ${optCall ? 'yes' : 'no'}`, `Notice ${payload.notice.version} agreed ${now}`].filter(Boolean).join('\n'),
+      summary(sel, est).join('\n'),
+    ].join('\n\n');
+    const result = await sendLead(payload, text);
     sending = false;
-    unlockBtn.disabled = false;
+    sendBtn.disabled = false;
+    if (!result.ok) { say(`That did not go through. Please try again, or write to ${form.dataset.mail}.`, 'error'); return; }
+    track('estimate_emailed', { product: sel.product.id, scope: sel.scope.id, call: optCall ? 'yes' : 'no' });
     say('');
-    show(RESULT);
+    out('done').textContent = `We will email your quote to ${email} within business hours.`;
+    showForm(false);
+    dialog.querySelector('.send__done [data-close]').focus();
   };
-  unlockBtn.addEventListener('click', unlock);
-
-  // hand the scope to the contact form
-  out('brief').addEventListener('click', () => {
-    const { sel, est } = render();
-    try {
-      sessionStorage.setItem('urobins_brief', JSON.stringify({
-        type: sel.solution.contact,
-        name: lead?.name,
-        company: lead?.business,
-        timeline: est.days <= 30 ? 'Within a month' : '1 to 3 months',
-        budget: BUDGETS[band((est.inr[0] + est.inr[1]) / 2)],
-        brief: `${scopeText(sel, est).join('\n')}\n\nAbout the project: `,
-      }));
-    } catch (e) { /* storage blocked: the form opens empty */ }
-  });
+  sendBtn.addEventListener('click', send);
+  dialog.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input:not([type=checkbox])')) { e.preventDefault(); send(); } });
 
   // ---- moving between steps ----
-  const valid = (i) => {
-    if (i === 0 && pick().solution.custom && val('details').length < 10) {
-      el('details').focus();
-      el('details').setAttribute('aria-invalid', 'true');
-      el('details').placeholder = 'A sentence or two about the problem, so we can price it…';
-      return false;
-    }
-    el('details').removeAttribute('aria-invalid');
-    return true;
-  };
-
   const show = (i, focus = true) => {
     at = Math.max(0, Math.min(RESULT, i));
     steps.forEach((s, k) => { s.hidden = k !== at; });
     marks.forEach((m, k) => { m.classList.toggle('is-on', k <= at); m.classList.toggle('is-now', k === at); });
     back.hidden = at === 0;
-    next.hidden = at >= GATE;
-    if (at === GATE) render();
+    next.hidden = at >= RESULT;
+    nextLabel.textContent = at === SIZE || (at === 0 && !sized()) ? 'See my estimate' : 'Next';
     if (at === RESULT) {
       const { sel } = render();
-      const key = `${sel.solution.id}|${sel.scope.id}|${sel.addons.map((a) => a.id).join(',')}`;
-      if (key !== lastTracked) {
-        lastTracked = key;
-        track('estimate_completed', { project_type: sel.solution.id, scope: sel.scope.id, addons: sel.addons.map((a) => a.id).join(',') || 'none' });
-      }
+      const key = `${sel.product.id}|${sel.scope.id}`;
+      if (key !== lastTracked) { lastTracked = key; track('estimate_completed', { project_type: sel.product.id, scope: sel.scope.id }); }
     }
+    savePicks();
     if (focus) {
       steps[at].querySelector('.est__legend')?.focus({ preventScroll: true });
       const top = form.getBoundingClientRect().top + window.scrollY - 110;
       if (window.scrollY > top) window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
     }
   };
-  const forward = () => {
-    if (!valid(at)) return;
-    // a visitor who already unlocked this visit goes straight to the price
-    show(at + 1 === GATE && lead ? RESULT : at + 1);
-  };
+  const forward = () => show(at === 0 && !sized() ? RESULT : at + 1);
+  const backward = () => show(at === RESULT && !sized() ? 0 : at - 1);
 
-  back.addEventListener('click', () => show(at === RESULT && lead ? GATE - 1 : at - 1));
+  back.addEventListener('click', backward);
   next.addEventListener('click', forward);
   form.addEventListener('change', (e) => {
-    if (e.target.name === 'solution') {
-      sync();
-      if (pick().solution.custom) el('details').focus();
-    }
-    render();
+    if (e.target.name === 'product' || e.target.name === 'scope') { render(); savePicks(); show(at, false); }
   });
-  form.addEventListener('input', (e) => { if (e.target.name === 'details' || e.target.name === 'extras') render(); });
-  form.addEventListener('submit', (e) => { e.preventDefault(); if (at === GATE) unlock(); else if (at < GATE) forward(); });
+  form.addEventListener('input', (e) => { if (e.target.name === 'details') { render(); savePicks(); } });
+  form.addEventListener('submit', (e) => { e.preventDefault(); if (at < RESULT) forward(); });
   form.classList.add('is-wizard');
-  sync();
+  const resumeAt = restorePicks();
   render();
-  show(0, false);
+  show(resumeAt, false);
 }

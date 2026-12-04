@@ -44,9 +44,9 @@ const head = {
 
     <section class="sp-sec legal" aria-label={name}>
       <div class="prose prose--article legal__body">
-        {L.sections.map(([t, paras]: [string, string[]]) => (
+        {L.sections.map(([t, paras, id]: [string, string[], string?]) => (
           <Fragment>
-            <h2>{t}</h2>
+            <h2 id={id}>{t}</h2>
             {paras.map((p) => <p>{p}</p>)}
           </Fragment>
         ))}
