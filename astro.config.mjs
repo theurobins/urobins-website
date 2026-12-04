@@ -4,6 +4,8 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { siteFacts } from './src/lib/text.mjs';
+import { astroI18n } from './src/i18n/locales.mjs';
+import { suggestData } from './src/i18n/suggest.mjs';
 
 // The home and service scripts share a small chunk (breakpoints, the guard, the WebMCP tools), which the
 // browser would only find after downloading and parsing the page's script. A modulepreload in the head
@@ -43,6 +45,17 @@ function siteFactsModule() {
   };
 }
 
+// `import DATA from 'virtual:lang-suggest'` (lang-suggest.js): what the language/location pill may offer,
+// built from src/i18n/suggest.mjs and content/locations.mjs (a few hundred bytes, not the whole list)
+function langSuggestModule() {
+  const id = 'virtual:lang-suggest';
+  return {
+    name: 'urobins-lang-suggest',
+    resolveId: (source) => (source === id ? `\0${id}` : undefined),
+    load: (resolved) => (resolved === `\0${id}` ? suggestData() : undefined),
+  };
+}
+
 export default defineConfig({
   site: 'https://urobins.com',
   // every page is a folder with an index.html, so its URL ends in a slash (/web-development/)
@@ -57,12 +70,15 @@ export default defineConfig({
   // elements, which glues words to links that start a new source line ("development,custom CRM")
   compressHTML: false,
   devToolbar: { enabled: false },
+  // English at the root (/), the other languages under their own folder (/hinglish/, /bn/, /pa/).
+  // Static routing only: nothing redirects by language or location (src/i18n/locales.mjs)
+  i18n: astroI18n,
   integrations: [modulePreloads()],
   // the site is light-only, and .prose pre paints a light panel (--code), so code is highlighted with the
   // light theme (the default github-dark tokens were pale grey and pastel on that panel: ~1.1–2:1)
   markdown: { shikiConfig: { theme: 'github-light' } },
   vite: {
-    plugins: [siteFactsModule()],
+    plugins: [siteFactsModule(), langSuggestModule()],
     build: {
       // fonts, images and video always get their own hashed file (cached for a year), never a data: URI
       assetsInlineLimit: 0,

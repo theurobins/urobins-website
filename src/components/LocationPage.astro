@@ -1,0 +1,234 @@
+---
+// One regional landing page (/lucknow/, /kolkata/, /punjab/, /dubai/ …) from content/locations.mjs, in
+// English or in the entry's accent language (/hinglish/lucknow/, /bn/kolkata/, /pa/punjab/). Every
+// claim is true for that place: the nearest real office and how far it is, the businesses the place is
+// known for, our published prices, the rules and payments we build for there. No invented address,
+// client or review (see the rules at the top of content/locations.mjs).
+import { SITE } from '../../content/site.mjs';
+import { PRODUCTS, baseRange } from '../../content/estimate.mjs';
+import { WORK } from '../../content/work.mjs';
+import { LOCATIONS, locationPath, locationBySlug, inName as inNameOf } from '../../content/locations.mjs';
+import { regionOf, withUplift, REGIONAL_NOTE, REGIONS } from '../../content/regional-pricing.mjs';
+import PageShell from './PageShell.astro';
+import Glass from './Glass.astro';
+import Arrow from './Arrow.astro';
+import WorkCard from './WorkCard.astro';
+import { lines, pad, officeLine, booking, wa, abs, ORG } from '../lib/text.mjs';
+import { priced, range } from '../lib/money.mjs';
+import { pageLd, faqNode } from '../lib/schema.mjs';
+import { lastmodOf } from '../lib/pages.mjs';
+import { t, prefixed, localHref, variantsOf, teamHoursIn, LOCALES, type Locale } from '../i18n/ui';
+
+interface Props { l: any; locale?: Locale }
+const { l, locale = 'en' } = Astro.props;
+const T = t(locale).location;
+const U = t(locale).ui;
+// this language's copy for the entry (Bengali and Punjabi also carry the place's own name)
+const own: any = locale === 'en' ? {} : l[locale] || {};
+const nameOf = (x: any) => (locale === 'en' ? x.name : x[locale]?.name || x.name);
+const name = nameOf(l);
+const inName = own.name ? `in ${own.name}` : inNameOf(l);
+const intro = own.intro || l.intro;
+const travel = locale === 'en' ? l.travel : own.travel;
+const industries = l.industries.map(([n, x, svc]: string[], i: number) => [own.industries?.[i]?.[0] || n, own.industries?.[i]?.[1] || x, svc]);
+const intl = l.country !== 'IN';
+const enPath = locationPath(l);
+const path = prefixed(locale, enPath);
+const office = SITE.offices.find((o: any) => o.kind === l.office);
+const officeName = T.offices[l.office as 'regional' | 'head'];
+const hours = intl ? teamHoursIn(l.tz, locale) : null;
+// where those hours are told: "the UK", "Dubai", or the time zone's city for a country that spans several
+const clockPlace = l.tzName || inName.replace(/^in /, '');
+const cur = intl ? 'usd' : 'inr';
+// clients abroad pay a regional adjustment (content/regional-pricing.mjs); Indian places are on base prices
+const region = regionOf(l);
+const price = (id: string) => withUplift(baseRange(id), region);
+const R = (id: string) => range(price(id), cur);
+const products = (intl ? ['website', 'mvp', 'app', 'crm', 'store'] : ['website', 'store', 'app', 'crm', 'software'])
+  .map((id) => PRODUCTS.find((p: any) => p.id === id)).filter(Boolean);
+const productCopy = (p: any) => (locale === 'en' ? [p.name, p.text] : (t(locale) as any).pages.pricing.products[p.id] || [p.name, p.text]);
+const rulesName = intl ? (own.name || (l.inName ? l.inName.replace(/^in /, '') : l.name)) : T.india;
+// the region's other pages: a state or country lists its cities; a city lists its state and its neighbours
+const children = LOCATIONS.filter((x: any) => x.parent === l.slug);
+const parent = l.parent ? locationBySlug(l.parent) : null;
+const near = children.length ? [] : [parent, ...LOCATIONS.filter((x: any) => x !== l && l.parent && x.parent === l.parent)].filter(Boolean).slice(0, 6);
+const work = WORK.filter((w: any) => w.slug !== 'urobins').slice(0, 4);
+// the other languages this page is in, its main one first: "Read this page in …" in each language
+const others = variantsOf(enPath).filter((c) => c !== locale)
+  .sort((a, b) => Number(b === 'en') - Number(a === 'en') || Number(b === l.accent) - Number(a === l.accent))
+  .map((c) => ({ code: c, href: prefixed(c, enPath), text: t(c).ui.readIn, lang: LOCALES[c].htmlLang, dir: LOCALES[c].dir }));
+
+const faqs = [
+  [T.faq.officeQ(name), l.local ? T.faq.officeLocalA(officeName, officeLine(office)) : T.faq.officeRemoteA(name, officeName, travel || '')],
+  [T.faq.costQ(name), intl ? T.faq.costIntlA(R('website'), R('app'), R('mvp')) : T.faq.costInA(R('website'), R('store'), R('app'))],
+  intl ? [T.faq.currencyQ(own.currency || l.currency), T.faq.currencyA] : [T.faq.mapsQ(inName), T.faq.mapsA],
+  ...(hours ? [[T.faq.hoursQ, T.faq.hoursA(hours.ist, hours.local, clockPlace)]] : []),
+  [T.faq.ownQ, T.faq.ownA],
+  ...((locale === 'en' ? l.faqs : own.faqs) || []),
+];
+
+const title = intl ? T.titleIntl(inName) : T.titleIn(name);
+const description = intl ? T.descriptionIntl(inName) : T.descriptionIn(inName);
+const og = '/assets/og/web-development.jpg';
+const crumbs = [[T.hub, '/locations/'], ...(parent ? [[nameOf(parent), localHref(locale, locationPath(parent))]] : []), [name, path]];
+const areaType = l.kind === 'country' ? 'Country' : l.kind === 'state' ? 'State' : 'City';
+const head = {
+  title,
+  description,
+  path,
+  ogImage: og,
+  ogAlt: `Urobins: ${T.h1Html(inName).join(' ').replace(/<[^>]+>/g, '')}`,
+  jsonld: pageLd({
+    path, title, description, crumbs, date: await lastmodOf(path), og, lang: LOCALES[locale].htmlLang,
+    extra: [
+      (url: string) => ({
+        '@type': 'Service',
+        '@id': `${url}#service`,
+        name: T.h1Html(inName).join(' ').replace(/<[^>]+>/g, ''),
+        serviceType: ['Website design', 'Web development', 'Mobile app development', 'SEO', 'Digital marketing'],
+        provider: { '@id': ORG },
+        areaServed: { '@type': areaType, name: l.name, ...(l.region && l.kind !== 'country' ? { containedInPlace: { '@type': l.kind === 'city' && l.country === 'IN' ? 'State' : 'Country', name: l.region } } : {}) },
+        availableLanguage: locale === 'en' ? ['en'] : ['en', LOCALES[locale].htmlLang],
+        url,
+      }),
+      faqNode(faqs),
+    ],
+  }),
+};
+const waText = T.waText(name);
+// the country a client here is billed in, for the regional note ("the UK", "Deutschland")
+const country = l.kind === 'city' && parent ? parent : l;
+const billedIn = locale === 'en' ? inNameOf(country).replace(/^in /, '') : (country[locale]?.name || own.name || country.name);
+const regionalNote = region !== 'base' && REGIONAL_NOTE[locale] ? REGIONAL_NOTE[locale](Math.round(REGIONS[region].uplift * 100), billedIn) : '';
+const link = (x: any) => localHref(locale, locationPath(x));
+---
+<PageShell head={head} bodyClass="page page--location" waText={waText} locale={locale} footer={{ ctaHtml: T.cta, waText, current: '/locations/' }}>
+
+    <section class="page-hero" aria-labelledby="page-title">
+      <Glass />
+      <div class="page-hero__in">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href={prefixed(locale, '/')}>{U.crumbHome}</a></li>
+            <li><a href="/locations/">{T.hub}</a></li>
+            {parent && <li><a href={link(parent)}>{nameOf(parent)}</a></li>}
+            <li aria-current="page">{name}</li>
+          </ol>
+        </nav>
+        <p class="eyebrow page-hero__eyebrow">{T.eyebrow(name)}</p>
+        <h1 class="page-hero__title" id="page-title" set:html={lines(T.h1Html(inName))} />
+        <div class="page-hero__foot">
+          <p class="page-hero__lede">{intro}{!l.local && ` ${T.remote(name, officeName)}`}</p>
+          <div class="page-hero__actions">
+            <a class="pill pill--brand pill--lg" href={booking()} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label={`location_${l.slug}_book`}>{T.bookCta} <Arrow /></a>
+            <a class="pill pill--glass pill--lg" href={wa(waText)} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-label={`location_${l.slug}_whatsapp`}>{T.waCta}</a>
+          </div>
+          {others.length > 0 && <ul class="loc-lang">{others.map((o) => <li><a href={o.href} lang={o.lang} dir={o.dir} hreflang={o.lang} data-lang-link={o.code}>{o.text} <Arrow /></a></li>)}</ul>}
+        </div>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="work-with-title">
+      <div class="facts" data-rv>
+        <div class="facts__head">
+          <p class="eyebrow">{T.facts.eyebrow}</p>
+          <h2 class="facts__title" id="work-with-title" set:html={T.facts.titleHtml(name)} />
+          <p class="facts__lede">{T.facts.lede}</p>
+        </div>
+        <dl class="glance__list co">
+          <div><dt>{T.facts.office}</dt><dd>{officeLine(office)}{travel && <Fragment> ({travel})</Fragment>}</dd></div>
+          <div><dt>{T.facts.meet}</dt><dd>{l.local ? T.facts.meetLocal : T.facts.meetRemote(officeName)}</dd></div>
+          {hours && <div><dt>{T.facts.hours}</dt><dd>{T.facts.hoursIntl(hours.ist, hours.local, clockPlace)}</dd></div>}
+          <div><dt>{T.facts.replies}</dt><dd>{T.facts.repliesText}</dd></div>
+          <div><dt>{T.facts.prices}</dt><dd>{intl ? T.facts.pricesIntl : T.facts.pricesIn}</dd></div>
+          <div><dt>{T.facts.language}</dt><dd>{intl ? T.facts.languageIntl : l.accent === 'hinglish' ? T.facts.languageHi : T.facts.languageIn}</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="industries-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">{T.industries.eyebrow}</p>
+        <h2 class="section__title" id="industries-title" set:html={T.industries.titleHtml(name)} />
+      </div>
+      <ul class="rel">
+        {industries.map(([n, x, svc]: string[], i: number) => (
+          <li data-rv>
+            <a class="rel__item" href={`/${svc}/`}>
+              <span class="rel__num" aria-hidden="true">{pad(i + 1)}</span>
+              <span class="rel__name">{n}</span>
+              <span class="rel__blurb">{x}</span>
+              <Arrow />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="prices-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">{T.pricesSec.eyebrow}</p>
+        <h2 class="section__title" id="prices-title" set:html={T.pricesSec.titleHtml} />
+        <p class="section__lede">{intl ? T.pricesSec.ledeIntl : T.pricesSec.ledeIn} <a href="/estimate/">{T.pricesSec.seeScope}</a>.</p>
+        {regionalNote && <p class="section__lede loc-regional">{regionalNote}</p>}
+      </div>
+      <ul class="rel">
+        {products.map((p: any, i: number) => {
+          const [n, x] = productCopy(p);
+          return (
+            <li data-rv>
+              <a class="rel__item" href={`/${p.service}/`}>
+                <span class="rel__num" aria-hidden="true">{pad(i + 1)}</span>
+                <span class="rel__name">{n}</span>
+                <span class="rel__blurb">{x} <b class="loc-price">{intl && locale === 'en' ? priced(price(p.id), 'usd') : `${range(price(p.id), cur)} ${U.plusGst}`}</b></span>
+                <Arrow />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="rules-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">{T.rules.eyebrow}</p>
+        <h2 class="section__title" id="rules-title" set:html={T.rules.titleHtml(rulesName)} />
+        <p class="section__lede">{T.rules.text(intl ? own.rules || l.rules : T.rulesIndia)}</p>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="cases-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">{T.work.eyebrow}</p>
+        <h2 class="section__title" id="cases-title" set:html={T.work.titleHtml} />
+        {T.work.note && <p class="section__lede">{T.work.note}</p>}
+      </div>
+      <ul class="work-grid" lang={locale === 'en' ? undefined : 'en'}>
+        {work.map((w: any, i: number) => <WorkCard w={w} i={i} level={3} />)}
+      </ul>
+    </section>
+
+    {(children.length > 0 || near.length > 0) && (
+      <section class="sp-sec" aria-labelledby="near-title">
+        <div class="section__head" data-rv>
+          <p class="eyebrow">{T.hub}</p>
+          <h2 class="section__title" id="near-title">{children.length ? T.near.children(name) : T.near.nearby}</h2>
+        </div>
+        <ul class="loc-links" data-rv>
+          {(children.length ? children : near).map((x: any) => <li><a href={link(x)}>{nameOf(x)} <Arrow /></a></li>)}
+          <li><a href="/locations/">{T.near.all} <Arrow /></a></li>
+        </ul>
+      </section>
+    )}
+
+    <section class="sp-sec qa" id="faq" aria-labelledby="faq-title">
+      <div class="qa__head" data-rv>
+        <p class="eyebrow">{T.faq.eyebrow}</p>
+        <h2 class="section__title" id="faq-title" set:html={T.faq.titleHtml} />
+      </div>
+      <div class="faq qa__list" data-rv>
+        {faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </section>
+
+</PageShell>

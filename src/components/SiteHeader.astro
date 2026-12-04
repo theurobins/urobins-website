@@ -8,17 +8,24 @@
 import { SITE, STAGES } from '../../content/site.mjs';
 import { wa, tel } from '../lib/text.mjs';
 import Arrow from './Arrow.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { t, localHref, LOCALES, type Locale, type SwitchLink } from '../i18n/ui';
 
-interface Props { waText: string; torch?: boolean }
-const { waText, torch = true } = Astro.props;
-const LINKS = [['Work', '/portfolio/'], ['Pricing', '/pricing/'], ['About', '/about/'], ['Blog', '/blog/']];
+// locale: the page's language; every label comes from src/i18n/dict/<locale>.ts, and a link goes to the
+// same page in that language where one exists (localHref). langLinks: the switcher's links (PageShell)
+interface Props { waText: string; torch?: boolean; locale?: Locale; langLinks: SwitchLink[] }
+const { waText, torch = true, locale = 'en', langLinks } = Astro.props;
+const T = t(locale).ui;
+const L = (href: string) => localHref(locale, href);
+const LINKS = [[T.nav.work, '/portfolio/'], [T.nav.pricing, '/pricing/'], [T.nav.about, '/about/'], [T.nav.blog, '/blog/']];
+const langCurrent = T.lang.current(LOCALES[locale].name);
 ---
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main">{T.skip}</a>
 
   <header class="nav" id="nav">
     <div class="nav__bar">
       {torch && <i class="nav__pool" aria-hidden="true"><i></i></i>}
-      <a class="nav__logo" href="/" aria-label="Urobins home">
+      <a class="nav__logo" href={L('/')} aria-label={T.homeAria}>
         {torch ? (
           <svg class="nav__torch" viewBox="0 0 91.02 21" width="91" height="21" aria-hidden="true" focusable="false">
             <defs>
@@ -62,30 +69,32 @@ const LINKS = [['Work', '/portfolio/'], ['Pricing', '/pricing/'], ['About', '/ab
           </svg>
         )}
       </a>
-      <nav class="nav__menu" id="nav-menu" aria-label="Primary">
-        <button class="nav__svc" type="button" id="nav-svc" aria-expanded="false" aria-controls="mega">Services <svg class="nav__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" /></svg></button>
-        <a class="nav__svc-link" href="/services/">Services</a>
-        {LINKS.map(([n, h]) => <a href={h}>{n}</a>)}
+      <nav class="nav__menu" id="nav-menu" aria-label={T.primaryNav}>
+        <button class="nav__svc" type="button" id="nav-svc" aria-expanded="false" aria-controls="mega">{T.services} <svg class="nav__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" /></svg></button>
+        <a class="nav__svc-link" href="/services/">{T.services}</a>
+        {LINKS.map(([n, h]) => <a href={L(h)}>{n}</a>)}
         <div class="nav__reach">
-          <p class="nav__avail"><i aria-hidden="true"></i>A person replies {SITE.reply.inline}</p>
+          <p class="nav__avail"><i aria-hidden="true"></i>{T.replies}</p>
           <a class="nav__mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
           <div class="nav__reach-row">
-            <a href={wa(waText)} target="_blank" rel="noopener" data-track="whatsapp_click"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</a>
+            <a href={wa(waText)} target="_blank" rel="noopener" data-track="whatsapp_click"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg>{T.whatsapp}</a>
             <a href={tel}><svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" />
-              </svg>Call&nbsp;us</a>
+              </svg>{T.callUs}</a>
           </div>
-          <ul class="nav__social" aria-label="Urobins on social media">
+          <LanguageSwitcher links={langLinks} label={T.lang.label} currentLabel={langCurrent} />
+          <ul class="nav__social" aria-label={T.social}>
             {SITE.social.map(([n, h, ic]) => (
-              <li><a href={h} target="_blank" rel="noopener me" aria-label={`Urobins on ${n}`} title={n}><svg aria-hidden="true"><use href={`#${ic}`} /></svg></a></li>
+              <li><a href={h} target="_blank" rel="noopener me" aria-label={T.socialOn(n)} title={n}><svg aria-hidden="true"><use href={`#${ic}`} /></svg></a></li>
             ))}
           </ul>
         </div>
       </nav>
       <div class="nav__right">
-        <a class="nav__wa" href={wa(waText)} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" data-track="whatsapp_click"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg></a>
-        <a class="nav__cta pill pill--brand" href="/idea-session/" data-track="cta_click" data-track-label="nav_idea_session"><span class="nav__cta-full">Book a free idea session</span><span class="nav__cta-quote">Idea session</span> <Arrow /></a>
-        <button class="nav__toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu"><span></span><span></span></button>
+        <LanguageSwitcher variant="menu" links={langLinks} label={T.lang.label} currentLabel={langCurrent} />
+        <a class="nav__wa" href={wa(waText)} target="_blank" rel="noopener" aria-label={T.whatsappAria} data-track="whatsapp_click"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg></a>
+        <a class="nav__cta pill pill--brand" href="/idea-session/" data-track="cta_click" data-track-label="nav_idea_session"><span class="nav__cta-full">{T.ctaFull}</span><span class="nav__cta-quote">{T.ctaShort}</span> <Arrow /></a>
+        <button class="nav__toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label={T.menu}><span></span><span></span></button>
       </div>
     </div>
 
@@ -95,17 +104,17 @@ const LINKS = [['Work', '/portfolio/'], ['Pricing', '/pricing/'], ['About', '/ab
         {STAGES.map((st) => (
           <div class="mega__col">
             <p class="mega__stage"><span>{st.n}</span>{st.name}</p>
-            <p class="mega__title">{st.title}</p>
+            <p class="mega__title">{locale === 'en' ? st.title : T.stages[st.id]}</p>
             <ul>
               {st.items.map(([n, h]) => <li><a href={h}>{n}</a></li>)}
             </ul>
           </div>
         ))}
         <div class="mega__foot">
-          <a href="/services/">All services <Arrow /></a>
-          <a href="/startups/">For startups <Arrow /></a>
-          <a href="/pricing/">How pricing works <Arrow /></a>
-          <a href="/estimate/">See your price in 2 minutes <Arrow /></a>
+          <a href="/services/">{T.mega.all} <Arrow /></a>
+          <a href="/startups/">{T.mega.startups} <Arrow /></a>
+          <a href={L('/pricing/')}>{T.mega.pricing} <Arrow /></a>
+          <a href="/estimate/">{T.mega.estimate} <Arrow /></a>
         </div>
       </div>
     </div>

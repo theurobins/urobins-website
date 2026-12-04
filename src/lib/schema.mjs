@@ -467,16 +467,18 @@ export function legalLd(kind, date) {
 
 // ---------- the pages added in the Dec 2026 overhaul ----------
 // a plain page node with its breadcrumb, plus any extra nodes (an offer catalogue, an FAQ, an app)
-export function pageLd({ path, title, description, crumb, date, og = '/assets/og/home.jpg', type = 'WebPage', extra = [] }) {
+// lang: the page's language (hi-Latn, bn, pa for the localized pages); crumbs: [[name, path], ...] after
+// Home, when the page sits deeper than one level (a city under its state)
+export function pageLd({ path, title, description, crumb, crumbs, date, og = '/assets/og/home.jpg', type = 'WebPage', extra = [], lang = 'en' }) {
   const url = abs(path);
   return {
     '@context': 'https://schema.org',
     '@graph': [
       orgRef,
       websiteRef,
-      webPage(type, url, title, description, date, og, { about: { '@id': ORG } }),
+      webPage(type, url, title, description, date, og, { about: { '@id': ORG }, inLanguage: lang }),
       ...extra.map((x) => (typeof x === 'function' ? x(url) : x)),
-      breadcrumb(url, [[crumb, path]]),
+      breadcrumb(url, crumbs || [[crumb, path]]),
     ],
   };
 }

@@ -3,3 +3,4 @@ node_modules/
 firebase-debug.log
 dist/
 .astro/
+.impeccable/hook.cache.json

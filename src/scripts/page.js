@@ -90,6 +90,32 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 nav.addEventListener('focusin', () => nav.classList.remove('is-hidden'));
 
+// ---------- languages ----------
+// A language picked anywhere (the switcher, a "read this page in …" link, the suggestion pill) is
+// remembered, so the pill never asks again. It is never used to redirect: English stays at /.
+document.addEventListener('click', (e) => {
+  const a = e.target instanceof Element && e.target.closest('[data-lang-link]');
+  if (!a) return;
+  try { localStorage.setItem('urobins_lang', a.dataset.langLink); } catch (err) { /* storage blocked */ }
+}, { capture: true });
+// the nav's language menu (a <details>): a click outside or Escape closes it
+const langsw = document.querySelector('[data-langsw]');
+if (langsw) {
+  document.addEventListener('click', (e) => { if (langsw.open && !langsw.contains(e.target)) langsw.open = false; });
+  langsw.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !langsw.open) return;
+    langsw.open = false;
+    langsw.querySelector('summary').focus();
+  });
+  // the bar hides while scrolling down: the menu goes with it
+  window.addEventListener('scroll', () => { if (langsw.open && nav.classList.contains('is-hidden')) langsw.open = false; }, { passive: true });
+}
+// the suggestion pill (lang-suggest.js): fetched once the page has loaded and gone idle
+window.addEventListener('load', () => {
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+  idle(() => import('./lang-suggest.js').then((m) => m.initSuggest()), { timeout: 4000 });
+}, { once: true });
+
 // ---------- floating call button ----------
 // shows once most of the hero is behind the visitor and leaves for good once the footer's own CTA
 // comes up (as on the home page), so it never sits on the footer

@@ -1,0 +1,10 @@
+---
+// /bn/<location>/: the location pages with Bengali copy (the `bn` field in content/locations.mjs),
+// from the same template as the English ones (src/components/LocationPage.astro)
+import LocationPage from '../../../components/LocationPage.astro';
+import { localizedLocationPaths } from '../../../i18n/ui';
+
+export const getStaticPaths = () => localizedLocationPaths('bn');
+const { l } = Astro.props;
+---
+<LocationPage l={l} locale="bn" />

@@ -334,7 +334,7 @@ export const LEGAL = {
     title: 'Privacy Policy | Urobins',
     description: 'What Urobins collects on urobins.com, why, who processes it, how long we keep it and how to reach us about your data. Plain English, no spam.',
     h1Html: ['Privacy', '<em>policy</em>'],
-    updated: '2026-12-03',
+    updated: '2026-12-04',
     lede: 'This policy explains what we collect when you use urobins.com or contact us, why we collect it and what you can ask us to do with it. The short version: we collect only what we need to reply to you and to understand how the site is used, and we never sell it or add you to a mailing list.',
     sections: [
       ['Who we are', [`${SITE.name} is a digital agency ${SITE.where}. We are responsible for the personal data described here. You can reach us at ${SITE.email} or at either office listed at the end of this page.`]],
@@ -343,7 +343,8 @@ export const LEGAL = {
         'The project estimator shows its price without asking who you are. Only if you ask us to email you the estimate do we receive your email address, plus your name, phone number and business name if you add them (see "Estimates you ask us to email" below).',
         'Usage data: on urobins.com we use Google Analytics 4 to count visits and see which pages and buttons are used (for example, how many people open the estimator or book a call). It uses cookies and collects pseudonymous data such as pages viewed, approximate location, device and browser. We do not use it to identify you.',
         'Spam protection: the contact form uses hCaptcha, which processes information about your device and browser to tell people from bots.',
-        'Your browser also remembers whether you chose the light or dark theme (in local storage), so the site opens the way you left it. It never leaves your device.',
+        'Your browser also remembers whether you chose the light or dark theme, and which language you picked or whether you closed our language suggestion (in local storage), so the site opens the way you left it. It never leaves your device.',
+        'Language suggestion: English is always the default and we never redirect you. To offer a page in Hinglish, Bengali or Punjabi, the site reads your browser’s language setting and time zone. Only if your device is on India’s time zone and your browser names no Indian language, it asks GeoJS (get.geojs.io) once per visit for your approximate state, which GeoJS works out from your IP address. No cookie is set, the answer stays in your browser for that visit only, and we do not store or log it. If you reject analytics cookies, this lookup is skipped too.',
         'Technical logs: our hosting providers keep standard server logs (such as IP address, time and requested page) for security and reliability.',
       ]],
       ['Cookies and your choice', [
@@ -357,7 +358,7 @@ export const LEGAL = {
         'We do not sell, rent or trade your data, we do not send newsletters you did not ask for, and we do not use your details for advertising lists.',
       ]],
       ['Who processes it for us', [
-        'Web3Forms delivers contact form submissions to our inbox. hCaptcha protects the form from spam. Google (Google Analytics and Firebase Hosting) measures visits and serves the site, and Cloudflare protects and speeds up delivery. Cal.com handles bookings when you choose a call slot, and WhatsApp (Meta) carries messages you send us there. Each acts under its own privacy policy, and some may store data outside India.',
+        'Web3Forms delivers contact form submissions to our inbox. hCaptcha protects the form from spam. Google (Google Analytics and Firebase Hosting) measures visits and serves the site, and Cloudflare protects and speeds up delivery. GeoJS answers the one-off state lookup described above, Cal.com handles bookings when you choose a call slot, and WhatsApp (Meta) carries messages you send us there. Each acts under its own privacy policy, and some may store data outside India.',
       ]],
       ['Estimates you ask us to email', [
         'When you ask the estimator to email you an estimate, we use your email address to send it and to reply about it. We use your phone number only for what you tick: a copy on WhatsApp, or one call to talk it through. Each is a separate choice, unticked until you tick it, and you can withdraw it at any time by writing to us.',

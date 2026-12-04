@@ -3842,3 +3842,93 @@ details.est__why[open] summary {
     animation: none;
   }
 }
+
+/* ---------- Location pages and the localized pages ---------- */
+/* "Read this page in Hinglish / English", under the hero's actions */
+.loc-lang {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loc-lang a,
+.loc-more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 500 15px/1.3 var(--sans);
+  color: var(--brand-text);
+  text-decoration: underline;
+  text-decoration-color: rgb(27 23 255 / 0.35);
+  text-underline-offset: 4px;
+}
+
+.loc-lang a:hover,
+.loc-more a:hover {
+  text-decoration-color: currentColor;
+}
+
+.loc-more {
+  margin-top: 28px;
+}
+
+/* a price under a row's description */
+.loc-price {
+  display: block;
+  margin-top: 6px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+/* nearby places, a state's cities, and the hub's lists */
+.loc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loc-links li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.loc-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(var(--fg-rgb) / 0.14);
+  font: 500 15px/1 var(--sans);
+  color: var(--fg);
+  transition: box-shadow 0.2s, color 0.2s;
+}
+
+.loc-links a:hover {
+  box-shadow: inset 0 0 0 1.5px var(--brand-2);
+  color: var(--brand-text);
+}
+
+.loc-links a.loc-links__alt {
+  padding: 0 14px;
+  background: var(--brand-soft);
+  box-shadow: none;
+  font-size: 14px;
+  color: var(--brand-text);
+}
+
+@media (min-width: 1100px) {
+  .start__grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

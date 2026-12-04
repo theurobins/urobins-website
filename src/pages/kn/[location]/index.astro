@@ -1,0 +1,10 @@
+---
+// /kn/<location>/: the location pages with Kannada copy (the `kn` field in content/locations.mjs),
+// from the same template as the English ones (src/components/LocationPage.astro)
+import LocationPage from '../../../components/LocationPage.astro';
+import { localizedLocationPaths } from '../../../i18n/ui';
+
+export const getStaticPaths = () => localizedLocationPaths('kn');
+const { l } = Astro.props;
+---
+<LocationPage l={l} locale="kn" />

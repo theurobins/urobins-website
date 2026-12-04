@@ -6,6 +6,7 @@
 import { PACKAGES, priceLabel } from './pricing.mjs';
 import { baseRange } from './estimate.mjs';
 import { range } from '../src/lib/money.mjs';
+import { WEST_PCT, GULF_PCT } from './regional-pricing.mjs';
 
 const PK = (slug, i = 0) => priceLabel(PACKAGES[slug][i]);
 const P = (id) => range(baseRange(id));
@@ -23,6 +24,7 @@ export const PRICING_PAGE = {
     ['How much does a website or app cost in India?', `With us, a production-ready business website is ${P('website')}, an online store ${P('store')}, a Flutter app for iOS and Android ${P('app')}, a custom sales CRM ${P('crm')} and a launch-ready MVP ${P('mvp')}, all plus 18% GST. Single-page websites cost much less; ask for a free exact quote.`],
     ['How much does digital marketing cost in India?', `Performance and digital marketing is ${PK('digital-marketing')} (or 15% of that platform’s ad spend, whichever is higher). SEO is ${PK('seo-services')} and social media management starts with Social core at ${PK('social-media-management')}. Each has a three-month minimum, and ad spend is paid to the platforms directly.`],
     ['Are prices plus GST?', 'Yes. Every price on this site is before 18% GST, which is added to the invoice. Clients outside India are billed without Indian GST where the law allows.'],
+    ['Are prices different for clients outside India?', `Yes, for clients billed abroad; every client in India pays the published prices. Clients billed in the USA, Canada, the UK, the EU, Australia, New Zealand or Singapore pay ${WEST_PCT}% more, and clients in the Gulf ${GULF_PCT}% more. That covers what serving clients abroad adds: international payment and currency fees, local privacy and accessibility rules, and calls outside our hours. Ad spend, cloud and other pass-through costs stay at cost, and each location page shows its prices with the adjustment included.`],
     ['What is not included?', 'Cloud, domain, app store and third-party software fees, which are paid to the provider at cost and in your name, and ad spend and WhatsApp message fees, which you pay to Meta and Google directly.'],
     ['How do payments work?', 'Builds are paid in three milestones: 30% to start, 40% when the second release is on a staging link you can click through, and 30% at launch. Monthly work is billed at the start of each month. Short fixed pieces (an audit, a sprint, a deck) are paid up front.'],
     ['What is the smallest project you take on?', `We take on work from ₹25,000 plus GST. We do not sell template websites; every build is production-grade, with security, QA, monitoring and backups from the first release.`],

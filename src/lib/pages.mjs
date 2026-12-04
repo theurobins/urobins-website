@@ -13,6 +13,13 @@ import { PRICING_PAGE, TRUST_PAGE, EDITORIAL_PAGE, LOCAL_PAGE, CALC_PAGE } from 
 import { PACKAGES, MODULES, EXAMPLE_BUNDLE } from '../../content/pricing.mjs';
 import { TERMS, SERVICE_LEVELS, PAYMENT_SAFETY } from '../../content/terms.mjs';
 import { CALC_FIELDS } from './calc.mjs';
+import { LOCATIONS, TEMPLATE_LOCATIONS, locationPath } from '../../content/locations.mjs';
+import { PRICING as PRICES } from './pricing-inputs.mjs';
+import { REGIONS, STATUS as REGIONAL_STATUS } from '../../content/regional-pricing.mjs';
+import { t, prefixed, isIndexable, OTHER_LOCALES } from '../i18n/ui';
+
+// a dictionary's strings, its template functions included, as a lastmod input (JSON drops functions)
+const dict = (x) => JSON.parse(JSON.stringify(x, (k, v) => (typeof v === 'function' ? v.toString() : v)));
 
 // newest first
 export async function getPosts() {
@@ -54,8 +61,23 @@ export async function pages() {
     ['/lead-calculator/', [CALC_PAGE, CALC_FIELDS]],
     ['/privacy-policy/', [LEGAL.privacy]],
     ['/terms/', [LEGAL.terms]],
+    // the location pages (content/locations.mjs) and their hub
+    ['/locations/', [LOCATIONS.map((l) => [l.slug, l.name, l.kind, l.accent])]],
+    ...TEMPLATE_LOCATIONS.map((l) => [locationPath(l), [l, dict(t('en').location), PRODUCTS, SITE.offices, cards(WORK), REGIONS, REGIONAL_STATUS]]),
   ];
-  return list.map(([path, inputs]) => ({ path, lastmod: lastmod(path, inputs) }));
+  // the localized pages: the core pages in every language, and each location page in every language
+  // it has copy for. A language still awaiting native review is built but kept out of the sitemap (noindex)
+  const localized = OTHER_LOCALES.flatMap((code) => [
+    [prefixed(code, '/'), [dict(t(code)), STAGES, cards(WORK)], code],
+    [prefixed(code, '/pricing/'), [dict(t(code).pages.pricing), PRICES, REGIONS, REGIONAL_STATUS], code],
+    [prefixed(code, '/contact/'), [dict(t(code).pages.contact), SITE.offices, SITE.booking], code],
+    ...LOCATIONS.filter((l) => l[code])
+      .map((l) => [prefixed(code, locationPath(l)), [l, dict(t(code).location), PRODUCTS, SITE.offices, cards(WORK), REGIONS, REGIONAL_STATUS], code]),
+  ]);
+  return [
+    ...list.map(([path, inputs]) => ({ path, lastmod: lastmod(path, inputs) })),
+    ...localized.map(([path, inputs, code]) => ({ path, lastmod: lastmod(path, inputs), noindex: !isIndexable(code) })),
+  ];
 }
 
 export async function lastmodOf(path) {
@@ -64,5 +86,5 @@ export async function lastmodOf(path) {
 
 // the newest date across the site (llms-full.txt's "Last updated")
 export async function siteUpdated() {
-  return (await pages()).map((p) => p.lastmod).sort().at(-1);
+  return (await pages()).filter((p) => !p.noindex).map((p) => p.lastmod).sort().at(-1);
 }

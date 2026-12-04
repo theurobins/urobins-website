@@ -1,0 +1,151 @@
+---
+// The home page in Hinglish, Bengali or Punjabi (/hinglish/, /bn/, /pa/). The same markup, styles and
+// scripts as the English home (src/pages/index.astro), so the hero glass, the stage scenes and the
+// reveals behave the same; the copy comes from src/i18n/dict/<locale>.ts. Service names, case studies
+// and guides stay in English (they are product and tech terms, and those pages are English only).
+import { SITE, STAGES } from '../../../content/site.mjs';
+import { CLIENTS } from '../../../content/clients.mjs';
+import PageShell from '../PageShell.astro';
+import Arrow from '../Arrow.astro';
+import { lines } from '../../lib/text.mjs';
+import { pageLd, faqNode } from '../../lib/schema.mjs';
+import { lastmodOf } from '../../lib/pages.mjs';
+import { t, pagesOf, prefixed, LOCALES, type Locale } from '../../i18n/ui';
+import '../../styles/home.css';
+
+interface Props { locale: Exclude<Locale, 'en'> }
+const { locale } = Astro.props;
+const H = pagesOf(locale).home;
+const path = prefixed(locale, '/');
+const logos = import.meta.glob('../../assets/clients/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const STAGE_ICONS: Record<string, string> = {
+  validate: '<path d="M7 3.5h7l4 4v13H7z" /><path d="M14 3.5v4h4M10 12l1.6 1.6L15 10M10 17h5" />',
+  build: '<path d="M8 8 4 12l4 4M16 8l4 4-4 4M13.5 5l-3 14" />',
+  launch: '<path d="M12 15c-2.6-2.6-2.6-7.6 0-11.2 2.6 3.6 2.6 8.6 0 11.2z" /><path d="M9.6 12.4 7 14l1 3 2.2-1.6M14.4 12.4 17 14l-1 3-2.2-1.6M12 15v4.5" />',
+  grow: '<path d="M4 17l5-6 4 3 7-8" /><path d="M15 6h5v5" />',
+  convert: '<circle cx="5" cy="12" r="2.5" /><circle cx="19" cy="6" r="2.5" /><circle cx="19" cy="18" r="2.5" /><path d="M7.3 11 16.7 7M7.3 13l9.4 4" />',
+};
+const U = t(locale).ui;
+const head = {
+  title: H.title,
+  description: H.description,
+  path,
+  ogImage: '/assets/og/home.jpg',
+  ogAlt: H.ogAlt,
+  jsonld: pageLd({ path, title: H.title, description: H.description, crumb: LOCALES[locale].name, date: await lastmodOf(path), lang: LOCALES[locale].htmlLang, extra: [faqNode(H.faq.items)] }),
+};
+---
+<PageShell head={head} bodyClass="page home" waText={H.waText} torch locale={locale} footer={{ ctaHtml: H.cta, waText: H.waText, current: '/' }}>
+
+    <section class="home-hero" id="top" aria-labelledby="home-title">
+      <div class="home-hero__glass" aria-hidden="true"><svg class="home-hero__mark" viewBox="0 0 340 303"><use href="#logo-mark" /></svg></div>
+      <canvas class="home-hero__gl" aria-hidden="true"></canvas>
+      <div class="home-hero__in">
+        <p class="home-hero__eyebrow" data-enter style="--d:0s">{H.eyebrow}</p>
+        <h1 class="home-hero__title" id="home-title" set:html={lines(H.h1Html)} />
+        <p class="home-hero__sub" data-enter style="--d:.25s">{H.sub}</p>
+        <div class="home-hero__actions" data-enter style="--d:.35s">
+          <a class="pill pill--onblue pill--lg" href="/idea-session/" data-track="cta_click" data-track-label={`hero_idea_session_${locale}`}>{U.ctaFull} <Arrow /></a>
+          <a class="pill pill--ghost pill--lg" href="/estimate/" data-track="cta_click" data-track-label={`hero_estimate_${locale}`}>{U.estimate}</a>
+        </div>
+        <ul class="home-hero__facts" data-enter style="--d:.45s">
+          {H.facts.map(([k, v]) => <li><b>{k}</b> {v}</li>)}
+        </ul>
+      </div>
+      <div class="proof" data-enter style="--d:.6s">
+        <p class="proof__k">{H.proof}</p>
+        <ul class="proof__logos">
+          {CLIENTS.filter((c) => logos[`../../assets/clients/${c.logo}.png`]).map((c) => (
+            <li><a href={c.href} style={`--h:${c.h}px`} {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}><img src={logos[`../../assets/clients/${c.logo}.png`]} alt={c.name} width={c.w} height={c.hPx} loading="eager" decoding="async"></a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="stages caps" id="stages" aria-labelledby="stages-title">
+      <div class="section__head">
+        <p class="eyebrow">{H.stagesEyebrow}</p>
+        <h2 class="section__title" id="stages-title" set:html={lines(H.stagesTitleHtml)} />
+        <p class="section__lede">{H.stagesLede}</p>
+      </div>
+      <ol class="rail" aria-label={H.stagesRail}>
+        {STAGES.map((st) => <li><a href={`#stage-${st.id}`}><span>{st.n}</span>{st.name}</a></li>)}
+      </ol>
+      <div class="caps__grid stages__grid">
+        {STAGES.map((st) => (
+          <article class={`cap cap--${st.id}`} data-cap={st.cap} id={`stage-${st.id}`}>
+            <div class="cap__body">
+              <p class="tag"><i class="tag__ic"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={STAGE_ICONS[st.id]} /></i>{st.n} · {st.name}</p>
+              <h3 class="cap__title">{U.stages[st.id as keyof typeof U.stages]}</h3>
+              <p class="cap__text">{H.stageText[st.id as keyof typeof H.stageText]}</p>
+              <ul class="cap__more" lang="en">
+                {st.items.map(([n, h]) => <li><a href={h}>{n} <Arrow /></a></li>)}
+              </ul>
+            </div>
+            <div class="cap__visual" aria-hidden="true"></div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="rescue" id="rescue" aria-labelledby="rescue-title">
+      <div class="rescue__in">
+        <div class="rescue__copy">
+          <p class="eyebrow">{H.rescue.eyebrow}</p>
+          <h2 class="rescue__title" id="rescue-title" set:html={lines(H.rescue.titleHtml)} />
+          <p class="rescue__text">{H.rescue.text}</p>
+          <div class="rescue__actions">
+            <a class="pill pill--white pill--lg" href="/ai-app-rescue/" data-track="cta_click" data-track-label={`home_rescue_${locale}`}>{H.rescue.cta} <Arrow /></a>
+            <p class="rescue__price">{H.rescue.note}</p>
+          </div>
+        </div>
+        <ol class="rescue__list">
+          {H.rescue.points.map((p, i) => <li><span>{String(i + 1).padStart(2, '0')}</span>{p}</li>)}
+        </ol>
+      </div>
+    </section>
+
+    <section class="terms" id="terms" aria-labelledby="terms-title">
+      <div class="section__head">
+        <p class="eyebrow">{H.terms.eyebrow}</p>
+        <h2 class="section__title" id="terms-title" set:html={lines(H.terms.titleHtml)} />
+        <p class="section__lede">{H.terms.lede}</p>
+      </div>
+      <ul class="terms__grid">
+        {H.terms.items.map(([k, v]) => <li><h3>{k}</h3><p>{v}</p></li>)}
+        <li class="terms__ai"><h3>{H.terms.aiTitle}</h3><p>{H.terms.ai}</p></li>
+      </ul>
+      <a class="terms__all" href="/trust/">{H.terms.all} <Arrow /></a>
+    </section>
+
+    <section class="team about-home" id="about" aria-labelledby="about-title">
+      <div class="section__head">
+        <p class="eyebrow">{H.about.eyebrow}</p>
+        <h2 class="section__title" id="about-title" set:html={lines(H.about.titleHtml)} />
+        <div class="about-home__copy">
+          {H.about.paras.map((p) => <p>{p}</p>)}
+          <p class="about-home__where" lang="en">{SITE.locationLine}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-faq" id="faq" aria-labelledby="faq-title">
+      <div class="home-faq__head">
+        <p class="eyebrow">{H.faq.eyebrow}</p>
+        <h2 class="section__title" id="faq-title" set:html={lines(H.faq.titleHtml)} />
+      </div>
+      <div class="faq">
+        {H.faq.items.map(([q, a]) => (
+          <details>
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <script>
+      import '../../scripts/home.js';
+    </script>
+
+</PageShell>

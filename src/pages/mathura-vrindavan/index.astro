@@ -15,6 +15,7 @@ import { lines, pad, officeLine, booking, wa } from '../../lib/text.mjs';
 import { priced } from '../../lib/money.mjs';
 import { pageLd, faqNode, studioRef } from '../../lib/schema.mjs';
 import { lastmodOf } from '../../lib/pages.mjs';
+import { t } from '../../i18n/ui';
 
 const L = LOCAL_PAGE;
 const studio = SITE.offices.find((o) => o.kind === 'regional');
@@ -52,6 +53,8 @@ const head = {
             <a class="pill pill--brand pill--lg" href={booking()} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label="local_hero_book">Book a visit or call <Arrow /></a>
             <a class="pill pill--glass pill--lg" href={wa(waText)} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-label="local_hero_whatsapp">WhatsApp the studio</a>
           </div>
+          {/* the same page in Hinglish (content/locations.mjs, built by src/components/LocationPage.astro) */}
+          <p class="loc-lang"><a href="/hinglish/mathura-vrindavan/" lang="hi-Latn" hreflang="hi-Latn" data-lang-link="hinglish">{t('hinglish').ui.readIn} <Arrow /></a></p>
         </div>
       </div>
     </section>

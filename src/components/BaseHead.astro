@@ -5,6 +5,7 @@
 import { SITE } from '../../content/site.mjs';
 import { abs } from '../lib/text.mjs';
 import fontUrl from '../assets/fonts/onest-latin.woff2?url';
+import { LOCALES } from '../i18n/locales.mjs';
 
 interface Props {
   title: string;
@@ -16,8 +17,17 @@ interface Props {
   jsonld?: object;
   /** images to fetch before the CSS asks for them (the LCP element's background) */
   preloadImages?: string[];
+  /** the page's language (src/i18n/locales.mjs) */
+  locale?: string;
+  /** hreflang alternates (src/i18n/ui.ts alternates()): empty when the page exists in one language */
+  alternates?: { hreflang: string; href: string }[];
+  /** false when the page has no Markdown twin (the localized pages) */
+  markdown?: boolean;
 }
-const { title, description, path, ogImage, ogAlt, noindex = false, jsonld, preloadImages = [] } = Astro.props;
+const { title, description, path, ogImage, ogAlt, noindex = false, jsonld, preloadImages = [], locale = 'en', alternates = [], markdown = true } = Astro.props;
+const ogLocale = LOCALES[locale].ogLocale;
+// the other languages this page exists in, for og:locale:alternate
+const ogAlternates = alternates.map((a) => Object.values(LOCALES).find((l: any) => l.hreflang === a.hreflang)?.ogLocale).filter((l) => l && l !== ogLocale);
 const url = abs(path);
 // keep "</script>" and friends out of the inline JSON
 const ld = jsonld && JSON.stringify(jsonld, null, 2).replace(/</g, '\\u003c');
@@ -33,11 +43,14 @@ const ld = jsonld && JSON.stringify(jsonld, null, 2).replace(/</g, '\\u003c');
 ) : (
   <>
     <link rel="canonical" href={url}>
-    <link rel="alternate" type="text/markdown" href={`${path}index.md`} title="This page as Markdown">
+    {/* the same page in each reviewed language, and x-default (English) for everyone else */}
+    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={abs(a.href)}>)}
+    {markdown && <link rel="alternate" type="text/markdown" href={`${path}index.md`} title="This page as Markdown">}
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content={SITE.name}>
-    <meta property="og:locale" content="en_IN">
+    <meta property="og:locale" content={ogLocale}>
+    {ogAlternates.map((l) => <meta property="og:locale:alternate" content={l}>)}
     <meta property="og:url" content={url}>
     <meta property="og:title" content={title}>
     <meta property="og:description" content={description}>

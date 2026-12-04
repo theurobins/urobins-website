@@ -29,7 +29,7 @@ export const booking = (kind = 'discuss') => (SITE.booking[kind] || SITE.booking
 // plain-text readers. Parts may hold <em>, so the result is HTML (render it with set:html)
 export const lines = (parts) => parts.map((p) => `<span class="line"><span class="line__in">${p}</span></span>`).join(' ');
 // the footers' Company links (home page and every inner page), then the legal links
-export const COMPANY_LINKS = [['About', '/about/'], ['Services', '/services/'], ['For startups', '/startups/'], ['Pricing', '/pricing/'], ['Terms & guarantees', '/trust/'], ['Solutions', '/solutions/'], ['Portfolio', '/portfolio/'], ['Blog', '/blog/'], ['Estimate a project', '/estimate/'], ['Lead calculator', '/lead-calculator/'], ['Studio in Vrindavan', '/mathura-vrindavan/'], ['Editorial standards', '/editorial-standards/'], ['Contact', '/contact/']];
+export const COMPANY_LINKS = [['About', '/about/'], ['Services', '/services/'], ['For startups', '/startups/'], ['Pricing', '/pricing/'], ['Terms & guarantees', '/trust/'], ['Solutions', '/solutions/'], ['Portfolio', '/portfolio/'], ['Blog', '/blog/'], ['Estimate a project', '/estimate/'], ['Lead calculator', '/lead-calculator/'], ['Studio in Vrindavan', '/mathura-vrindavan/'], ['Locations we serve', '/locations/'], ['Editorial standards', '/editorial-standards/'], ['Contact', '/contact/']];
 export const LEGAL_LINKS = [['Privacy policy', '/privacy-policy/'], ['Terms of use', '/terms/']];
 export const located = `${SITE.where}, working with clients across India and worldwide`;
 // an office as one line, as the user wrote it: "475, 80 Feet Rd, …, Bengaluru, Karnataka 560095, India"
@@ -122,6 +122,8 @@ ${SOLUTIONS.map((s) => `- [${s.name}](${solutionUrl(s)}): ${s.description}`).joi
 - [Terms and guarantees](${abs('/trust/')}): ownership, milestone payments, a 30-day exit, late-delivery credits, service levels and how we use AI
 - [Lead-to-revenue calculator](${abs('/lead-calculator/')}): ad spend to customers and revenue, and what faster follow-up is worth
 - [Studio in Vrindavan, Mathura](${abs('/mathura-vrindavan/')}): the team's studio, by appointment
+- [Locations we serve](${abs('/locations/')}): pages for Indian cities and states and for businesses in the UAE, Saudi Arabia, the UK, the EU, Singapore, the USA, Canada and Australia
+- In Hinglish: [home](${abs('/hinglish/')}), [pricing](${abs('/hinglish/pricing/')}), [contact](${abs('/hinglish/contact/')})
 - [Editorial standards](${abs('/editorial-standards/')}): how our guides are written, sourced and corrected
 - Team: one in-house team in ${TEAM.pods.length} pods (${TEAM.pods.map((p) => p.name).join(', ')}); nothing is outsourced
 - Location: ${located}
@@ -153,14 +155,14 @@ ${SITE.social.map(([n, h]) => `- [${n}](${h})`).join('\n')}
 // Agents that ask for Markdown (Accept: text/markdown) get these instead of the HTML: a Cloudflare URL
 // rewrite maps /<page>/ to /<page>/index.md for them (see DEVELOPMENT.md). Each page's <head> also
 // links its twin with rel="alternate".
-const frontmatter = (title, description, url) => `---
+export const frontmatter = (title, description, url) => `---
 title: ${JSON.stringify(title)}
 description: ${JSON.stringify(description)}
 url: ${url}
 ---
 
 `;
-const contactMd = () => `## Contact
+export const contactMd = () => `## Contact
 
 - Book a free ${SITE.booking.discuss.minutes}-minute call: [${SITE.booking.discuss.label}](${SITE.booking.discuss.url}) or [${SITE.booking.scaling.label}](${SITE.booking.scaling.url})
 - New projects: ${SITE.email}
@@ -711,7 +713,7 @@ import { MODULES, EXAMPLE_BUNDLE, priceLabel } from '../../content/pricing.mjs';
 import { priceList } from '../../content/price-list.mjs';
 import { CALC_FIELDS } from './calc.mjs';
 
-const faqMd = (faqs) => faqs.map(([q, a]) => `**${q}**\n${a}`).join('\n\n');
+export const faqMd = (faqs) => faqs.map(([q, a]) => `**${q}**\n${a}`).join('\n\n');
 
 export function pricingBody(h = '##') {
   return `${PRICING_PAGE.lede}

@@ -7,9 +7,49 @@
     "date": "2026-12-04",
     "hash": "420e7e3ffdac071f"
   },
+  "/agra/": {
+    "date": "2026-12-04",
+    "hash": "9a492f4b226d3520"
+  },
+  "/ahmedabad/": {
+    "date": "2026-12-04",
+    "hash": "ace7d828b398fc71"
+  },
   "/ai-app-rescue/": {
     "date": "2026-12-03",
     "hash": "a896ed8676827b67"
+  },
+  "/amritsar/": {
+    "date": "2026-12-04",
+    "hash": "dd3277817e1e4713"
+  },
+  "/andhra-pradesh/": {
+    "date": "2026-12-04",
+    "hash": "44d51ea8151d69f3"
+  },
+  "/assam/": {
+    "date": "2026-12-04",
+    "hash": "e0df36c63370ab0c"
+  },
+  "/australia/": {
+    "date": "2026-12-04",
+    "hash": "7f419dd35943d4f4"
+  },
+  "/bengaluru/": {
+    "date": "2026-12-04",
+    "hash": "4857509b341de57e"
+  },
+  "/bhopal/": {
+    "date": "2026-12-04",
+    "hash": "6bde03a8b77fef86"
+  },
+  "/bhubaneswar/": {
+    "date": "2026-12-04",
+    "hash": "6809dec5c03bd4a7"
+  },
+  "/bihar/": {
+    "date": "2026-12-04",
+    "hash": "75cbd9309346e21f"
   },
   "/blog/": {
     "date": "2026-12-04",
@@ -79,9 +119,41 @@
     "date": "2026-12-01",
     "hash": "d61956b25cfb1829"
   },
+  "/bn/": {
+    "date": "2026-12-04",
+    "hash": "30d42808753429f4"
+  },
+  "/bn/contact/": {
+    "date": "2026-12-04",
+    "hash": "55762aa3ab7f4fd9"
+  },
+  "/bn/kolkata/": {
+    "date": "2026-12-04",
+    "hash": "214eb6291c19b276"
+  },
+  "/bn/pricing/": {
+    "date": "2026-12-04",
+    "hash": "6c833fb0f524009a"
+  },
+  "/bn/west-bengal/": {
+    "date": "2026-12-04",
+    "hash": "312ec2c4d6654d3b"
+  },
   "/business-automation/": {
     "date": "2026-12-04",
     "hash": "eb08bf11600a82c9"
+  },
+  "/canada/": {
+    "date": "2026-12-04",
+    "hash": "4e891fcbf24ee681"
+  },
+  "/chandigarh/": {
+    "date": "2026-12-04",
+    "hash": "429af7a1851d2d22"
+  },
+  "/chennai/": {
+    "date": "2026-12-04",
+    "hash": "926c632fca3f321e"
   },
   "/cloud-devops/": {
     "date": "2026-12-04",
@@ -99,21 +171,325 @@
     "date": "2026-12-04",
     "hash": "db8d5519df1225c6"
   },
+  "/de/": {
+    "date": "2026-12-04",
+    "hash": "cb77528ce8615ff2"
+  },
+  "/de/contact/": {
+    "date": "2026-12-04",
+    "hash": "c2f3e48da84cb9ff"
+  },
+  "/de/germany/": {
+    "date": "2026-12-04",
+    "hash": "f6b0556592d82199"
+  },
+  "/de/pricing/": {
+    "date": "2026-12-04",
+    "hash": "4ad7e4b5374e0673"
+  },
+  "/dehradun/": {
+    "date": "2026-12-04",
+    "hash": "9702dfa6d241942c"
+  },
+  "/delhi/": {
+    "date": "2026-12-04",
+    "hash": "0b54a6c44ae048a5"
+  },
   "/digital-marketing/": {
     "date": "2026-12-04",
     "hash": "0c406c7ea3c34def"
+  },
+  "/dubai/": {
+    "date": "2026-12-04",
+    "hash": "ab18083ff40420c5"
   },
   "/editorial-standards/": {
     "date": "2026-12-03",
     "hash": "08d9598e27ac718c"
   },
+  "/es/": {
+    "date": "2026-12-04",
+    "hash": "2637a20173187376"
+  },
+  "/es/contact/": {
+    "date": "2026-12-04",
+    "hash": "0a725ce588885958"
+  },
+  "/es/pricing/": {
+    "date": "2026-12-04",
+    "hash": "2e0ca9e1107598db"
+  },
+  "/es/usa/": {
+    "date": "2026-12-04",
+    "hash": "a467a065262d31f4"
+  },
   "/estimate/": {
     "date": "2026-12-04",
     "hash": "cdcc07b675ed038b"
   },
+  "/fr/": {
+    "date": "2026-12-04",
+    "hash": "7771d036f90eed20"
+  },
+  "/fr/canada/": {
+    "date": "2026-12-04",
+    "hash": "1623e10189fe9cb1"
+  },
+  "/fr/contact/": {
+    "date": "2026-12-04",
+    "hash": "ade385550a3f1298"
+  },
+  "/fr/pricing/": {
+    "date": "2026-12-04",
+    "hash": "9e209fa621ffef7f"
+  },
+  "/germany/": {
+    "date": "2026-12-04",
+    "hash": "780c3557a50ed5e1"
+  },
+  "/goa/": {
+    "date": "2026-12-04",
+    "hash": "e203e581ceaa0d8a"
+  },
+  "/gu/": {
+    "date": "2026-12-04",
+    "hash": "9bcab193c7f1976d"
+  },
+  "/gu/ahmedabad/": {
+    "date": "2026-12-04",
+    "hash": "eca265b2e3b5052f"
+  },
+  "/gu/contact/": {
+    "date": "2026-12-04",
+    "hash": "ebdabe05c210259f"
+  },
+  "/gu/gujarat/": {
+    "date": "2026-12-04",
+    "hash": "42271c9c4a899496"
+  },
+  "/gu/pricing/": {
+    "date": "2026-12-04",
+    "hash": "492c5601c061e589"
+  },
+  "/gu/surat/": {
+    "date": "2026-12-04",
+    "hash": "66bf35d0d54e486c"
+  },
+  "/gujarat/": {
+    "date": "2026-12-04",
+    "hash": "3cea13b7d09d191a"
+  },
+  "/gurugram/": {
+    "date": "2026-12-04",
+    "hash": "883403110e2a2d85"
+  },
+  "/guwahati/": {
+    "date": "2026-12-04",
+    "hash": "8d46dd0dfb9c0a04"
+  },
+  "/haryana/": {
+    "date": "2026-12-04",
+    "hash": "09eefd9cf4fc8602"
+  },
+  "/hi/": {
+    "date": "2026-12-04",
+    "hash": "3c9f2256fbe6cc29"
+  },
+  "/hi/bihar/": {
+    "date": "2026-12-04",
+    "hash": "7e23553431a46722"
+  },
+  "/hi/contact/": {
+    "date": "2026-12-04",
+    "hash": "6b1959f7420b785a"
+  },
+  "/hi/delhi/": {
+    "date": "2026-12-04",
+    "hash": "81dc9ffb95336d65"
+  },
+  "/hi/haryana/": {
+    "date": "2026-12-04",
+    "hash": "4e7120db17bdd72c"
+  },
+  "/hi/jharkhand/": {
+    "date": "2026-12-04",
+    "hash": "ca69ed81219ea8f8"
+  },
+  "/hi/madhya-pradesh/": {
+    "date": "2026-12-04",
+    "hash": "bdd8026ab94c22dc"
+  },
+  "/hi/pricing/": {
+    "date": "2026-12-04",
+    "hash": "ea5f9972d6b3f5fc"
+  },
+  "/hi/rajasthan/": {
+    "date": "2026-12-04",
+    "hash": "ab39375d7595b75b"
+  },
+  "/hi/uttar-pradesh/": {
+    "date": "2026-12-04",
+    "hash": "e9466a2a35502b99"
+  },
+  "/hi/uttarakhand/": {
+    "date": "2026-12-04",
+    "hash": "7175c180894bc2f8"
+  },
+  "/hinglish/": {
+    "date": "2026-12-04",
+    "hash": "8b2070f13094a5cc"
+  },
+  "/hinglish/agra/": {
+    "date": "2026-12-04",
+    "hash": "2d0670664b3489ed"
+  },
+  "/hinglish/bhopal/": {
+    "date": "2026-12-04",
+    "hash": "cb255ae5fd6e6417"
+  },
+  "/hinglish/bihar/": {
+    "date": "2026-12-04",
+    "hash": "c63fd88e02bcc6a7"
+  },
+  "/hinglish/contact/": {
+    "date": "2026-12-04",
+    "hash": "2f8a647675d628e3"
+  },
+  "/hinglish/dehradun/": {
+    "date": "2026-12-04",
+    "hash": "7ecea7e962015351"
+  },
+  "/hinglish/delhi/": {
+    "date": "2026-12-04",
+    "hash": "20e430772af7d961"
+  },
+  "/hinglish/gurugram/": {
+    "date": "2026-12-04",
+    "hash": "228ed63ae7e751fe"
+  },
+  "/hinglish/haryana/": {
+    "date": "2026-12-04",
+    "hash": "e92af0c0d0863c91"
+  },
+  "/hinglish/indore/": {
+    "date": "2026-12-04",
+    "hash": "1ed1006a9001161c"
+  },
+  "/hinglish/jaipur/": {
+    "date": "2026-12-04",
+    "hash": "dc36fbc99b9a503e"
+  },
+  "/hinglish/kanpur/": {
+    "date": "2026-12-04",
+    "hash": "b5bb456da2c063dd"
+  },
+  "/hinglish/lucknow/": {
+    "date": "2026-12-04",
+    "hash": "f1ef342414c70cd7"
+  },
+  "/hinglish/madhya-pradesh/": {
+    "date": "2026-12-04",
+    "hash": "ed654563ed988f19"
+  },
+  "/hinglish/mathura-vrindavan/": {
+    "date": "2026-12-04",
+    "hash": "53f1f6a05fa356b1"
+  },
+  "/hinglish/noida/": {
+    "date": "2026-12-04",
+    "hash": "926aebec4e3843c5"
+  },
+  "/hinglish/patna/": {
+    "date": "2026-12-04",
+    "hash": "f514b5c7807eaca0"
+  },
+  "/hinglish/pricing/": {
+    "date": "2026-12-04",
+    "hash": "cd899917296e44b6"
+  },
+  "/hinglish/rajasthan/": {
+    "date": "2026-12-04",
+    "hash": "094739e0d7db069b"
+  },
+  "/hinglish/uttar-pradesh/": {
+    "date": "2026-12-04",
+    "hash": "35eafd7659784153"
+  },
+  "/hinglish/uttarakhand/": {
+    "date": "2026-12-04",
+    "hash": "6a13f4c58f79272d"
+  },
+  "/hinglish/varanasi/": {
+    "date": "2026-12-04",
+    "hash": "7d58bf86ef8adde0"
+  },
+  "/hyderabad/": {
+    "date": "2026-12-04",
+    "hash": "2fa559dd535206fc"
+  },
   "/idea-session/": {
     "date": "2026-12-04",
     "hash": "1512393ac5e9a072"
+  },
+  "/indore/": {
+    "date": "2026-12-04",
+    "hash": "5a73e21dba59b3ca"
+  },
+  "/ireland/": {
+    "date": "2026-12-04",
+    "hash": "ffac307b8eb105af"
+  },
+  "/jaipur/": {
+    "date": "2026-12-04",
+    "hash": "61d2d779a9d1c101"
+  },
+  "/jalandhar/": {
+    "date": "2026-12-04",
+    "hash": "40b75f55b8fe9369"
+  },
+  "/jharkhand/": {
+    "date": "2026-12-04",
+    "hash": "b3b0d9f287ec0beb"
+  },
+  "/kanpur/": {
+    "date": "2026-12-04",
+    "hash": "88c8b741ff6525c5"
+  },
+  "/karnataka/": {
+    "date": "2026-12-04",
+    "hash": "089dba30cde8efb1"
+  },
+  "/kerala/": {
+    "date": "2026-12-04",
+    "hash": "954271b6928d8cc7"
+  },
+  "/kn/": {
+    "date": "2026-12-04",
+    "hash": "8720eb36d7ce664c"
+  },
+  "/kn/bengaluru/": {
+    "date": "2026-12-04",
+    "hash": "4e9b241f357aa42a"
+  },
+  "/kn/contact/": {
+    "date": "2026-12-04",
+    "hash": "c0946d2dce047394"
+  },
+  "/kn/karnataka/": {
+    "date": "2026-12-04",
+    "hash": "232edd1563343aa9"
+  },
+  "/kn/pricing/": {
+    "date": "2026-12-04",
+    "hash": "c1fb4bd8c766d580"
+  },
+  "/kochi/": {
+    "date": "2026-12-04",
+    "hash": "259577308419ae81"
+  },
+  "/kolkata/": {
+    "date": "2026-12-04",
+    "hash": "56a9319f6bf794f5"
   },
   "/lead-calculator/": {
     "date": "2026-12-03",
@@ -123,6 +499,30 @@
     "date": "2026-12-04",
     "hash": "8a49e787b76289b0"
   },
+  "/locations/": {
+    "date": "2026-12-04",
+    "hash": "eb6d0becc4cb8da5"
+  },
+  "/london/": {
+    "date": "2026-12-04",
+    "hash": "045e64ec9e5b4962"
+  },
+  "/lucknow/": {
+    "date": "2026-12-04",
+    "hash": "787d824363151764"
+  },
+  "/ludhiana/": {
+    "date": "2026-12-04",
+    "hash": "067a61f113812dc4"
+  },
+  "/madhya-pradesh/": {
+    "date": "2026-12-04",
+    "hash": "2a9f558894e729fc"
+  },
+  "/maharashtra/": {
+    "date": "2026-12-04",
+    "hash": "cd2232fb2947accc"
+  },
   "/mathura-vrindavan/": {
     "date": "2026-12-04",
     "hash": "860383cf6c8d11e4"
@@ -131,9 +531,85 @@
     "date": "2026-12-04",
     "hash": "01e9da748caf5673"
   },
+  "/mr/": {
+    "date": "2026-12-04",
+    "hash": "4ce063933e63c8f9"
+  },
+  "/mr/contact/": {
+    "date": "2026-12-04",
+    "hash": "8b362c212d37ccfd"
+  },
+  "/mr/maharashtra/": {
+    "date": "2026-12-04",
+    "hash": "74e10b57c6d2a9b7"
+  },
+  "/mr/mumbai/": {
+    "date": "2026-12-04",
+    "hash": "ef5316fa089fc0a2"
+  },
+  "/mr/pricing/": {
+    "date": "2026-12-04",
+    "hash": "9cbafbee5b13d047"
+  },
+  "/mr/pune/": {
+    "date": "2026-12-04",
+    "hash": "46e9ac6eec891863"
+  },
+  "/mumbai/": {
+    "date": "2026-12-04",
+    "hash": "c2f0d3a3c6d26314"
+  },
   "/mvp-development/": {
     "date": "2026-12-04",
     "hash": "59c200d34beff23e"
+  },
+  "/netherlands/": {
+    "date": "2026-12-04",
+    "hash": "9f9291c0948dd55a"
+  },
+  "/noida/": {
+    "date": "2026-12-04",
+    "hash": "5a1a258fec8bdcc6"
+  },
+  "/odisha/": {
+    "date": "2026-12-04",
+    "hash": "6649c1056f7703ed"
+  },
+  "/pa/": {
+    "date": "2026-12-04",
+    "hash": "a375194460afc340"
+  },
+  "/pa/amritsar/": {
+    "date": "2026-12-04",
+    "hash": "e53da6c82a94ca4f"
+  },
+  "/pa/chandigarh/": {
+    "date": "2026-12-04",
+    "hash": "a6effb266fe7efea"
+  },
+  "/pa/contact/": {
+    "date": "2026-12-04",
+    "hash": "0c16ff2fb1450959"
+  },
+  "/pa/jalandhar/": {
+    "date": "2026-12-04",
+    "hash": "fb38cb85ea2d9400"
+  },
+  "/pa/ludhiana/": {
+    "date": "2026-12-04",
+    "hash": "c09cd6159e0a222d"
+  },
+  "/pa/pricing/": {
+    "date": "2026-12-04",
+    "hash": "1c783e965ba4c9e8"
+  },
+  "/pa/punjab/": {
+    "date": "2026-12-04",
+    "hash": "cf252cbbafc3db83"
+  },
+  "/patna/": {
+    "date": "2026-12-04",
+    "hash": "1527abbeeaf68c86"
   },
   "/performance-marketing/": {
     "date": "2026-12-04",
@@ -169,11 +645,39 @@
   },
   "/pricing/": {
     "date": "2026-12-04",
-    "hash": "1d01b5732147944d"
+    "hash": "649f2bcd04abf631"
   },
   "/privacy-policy/": {
-    "date": "2026-12-03",
-    "hash": "fe458c0830e372d6"
+    "date": "2026-12-04",
+    "hash": "63a63f0807eb47c3"
+  },
+  "/pt/": {
+    "date": "2026-12-04",
+    "hash": "48994443b155ffb6"
+  },
+  "/pt/contact/": {
+    "date": "2026-12-04",
+    "hash": "2f55ae1d4c0cb4f9"
+  },
+  "/pt/pricing/": {
+    "date": "2026-12-04",
+    "hash": "329d6bb5b38f73af"
+  },
+  "/pune/": {
+    "date": "2026-12-04",
+    "hash": "8b6342de049712cd"
+  },
+  "/punjab/": {
+    "date": "2026-12-04",
+    "hash": "caa440c75315607d"
+  },
+  "/rajasthan/": {
+    "date": "2026-12-04",
+    "hash": "21846e88753f12e5"
+  },
+  "/saudi-arabia/": {
+    "date": "2026-12-04",
+    "hash": "3331a26bf14daad8"
   },
   "/seo-services/": {
     "date": "2026-12-04",
@@ -182,6 +686,10 @@
   "/services/": {
     "date": "2026-12-04",
     "hash": "15e24eafc66530c7"
+  },
+  "/singapore/": {
+    "date": "2026-12-04",
+    "hash": "6fc58bffb467a72c"
   },
   "/social-media-management/": {
     "date": "2026-12-04",
@@ -235,6 +743,62 @@
     "date": "2026-12-04",
     "hash": "a4bd2e7776b69942"
   },
+  "/surat/": {
+    "date": "2026-12-04",
+    "hash": "dc50d767a215e711"
+  },
+  "/ta/": {
+    "date": "2026-12-04",
+    "hash": "7a12b69ed5c0716b"
+  },
+  "/ta/chennai/": {
+    "date": "2026-12-04",
+    "hash": "e966ad9903d69748"
+  },
+  "/ta/contact/": {
+    "date": "2026-12-04",
+    "hash": "3daa6b90528ebc2c"
+  },
+  "/ta/pricing/": {
+    "date": "2026-12-04",
+    "hash": "210e1dc61696c420"
+  },
+  "/ta/tamil-nadu/": {
+    "date": "2026-12-04",
+    "hash": "00c1e64999a4c322"
+  },
+  "/tamil-nadu/": {
+    "date": "2026-12-04",
+    "hash": "d5f8a163c99e6596"
+  },
+  "/te/": {
+    "date": "2026-12-04",
+    "hash": "b8dd7968406b20f2"
+  },
+  "/te/andhra-pradesh/": {
+    "date": "2026-12-04",
+    "hash": "b0d59f0a08f46e74"
+  },
+  "/te/contact/": {
+    "date": "2026-12-04",
+    "hash": "e4021f288b6d7391"
+  },
+  "/te/hyderabad/": {
+    "date": "2026-12-04",
+    "hash": "5c20399ba4f1aa6b"
+  },
+  "/te/pricing/": {
+    "date": "2026-12-04",
+    "hash": "b31a06c30ac1a6c1"
+  },
+  "/te/telangana/": {
+    "date": "2026-12-04",
+    "hash": "89273885f1c00758"
+  },
+  "/telangana/": {
+    "date": "2026-12-04",
+    "hash": "33bb531246df5ff0"
+  },
   "/terms/": {
     "date": "2026-12-03",
     "hash": "18162d953e7d19b4"
@@ -243,12 +807,40 @@
     "date": "2026-12-03",
     "hash": "7e58f566d511e6af"
   },
+  "/uae/": {
+    "date": "2026-12-04",
+    "hash": "3f54e13f8eb7ed29"
+  },
   "/ui-ux-branding/": {
     "date": "2026-12-04",
     "hash": "6b81143a6cf77329"
   },
+  "/uk/": {
+    "date": "2026-12-04",
+    "hash": "8c08fa64f4f33234"
+  },
+  "/usa/": {
+    "date": "2026-12-04",
+    "hash": "659c666d4a395f3b"
+  },
+  "/uttar-pradesh/": {
+    "date": "2026-12-04",
+    "hash": "cfa3643f8166f708"
+  },
+  "/uttarakhand/": {
+    "date": "2026-12-04",
+    "hash": "e7ebca9c9a2905d8"
+  },
+  "/varanasi/": {
+    "date": "2026-12-04",
+    "hash": "a8eb4ddb36a59b82"
+  },
   "/web-development/": {
     "date": "2026-12-04",
     "hash": "9782d59522d4c705"
+  },
+  "/west-bengal/": {
+    "date": "2026-12-04",
+    "hash": "8f513cc2fb5db1bf"
   }
 }

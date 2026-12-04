@@ -231,6 +231,57 @@ round button with a chat glyph.
   Caching > Browser Cache TTL should be "Respect Existing Headers", or Cloudflare raises the pages' and
   text files' lifetimes to its own.
 
+## Languages and location pages
+
+**Suggest, don't force.** English is the default at `/` and nothing ever redirects by language or
+location. Every other language is a static Astro i18n route under its own folder
+(`prefixDefaultLocale: false`), 14 in all:
+- India: Hinglish (`/hinglish/`, `hi-Latn`), Hindi `/hi/`, Bengali `/bn/`, Marathi `/mr/`, Telugu `/te/`,
+  Tamil `/ta/`, Gujarati `/gu/`, Kannada `/kn/`, Punjabi `/pa/`: the languages of the markets we sell into.
+  Priced in rupees plus GST.
+- Global: Spanish `/es/`, French `/fr/`, German `/de/`, Portuguese `/pt/` (pt-BR). `market: 'global'` in
+  `src/i18n/locales.mjs` prices them in approximate dollars before taxes, and Germany, Canada and the USA
+  have location pages in German, French and Spanish.
+- Left out on purpose (owner, 4 Dec 2026): languages under ~1% of customers, languages whose copy we cannot
+  stand behind, and anything that risks the layout: right-to-left (Urdu, Arabic) and rare scripts. Arabic
+  is the obvious next one for the UAE and Saudi pages, but needs a right-to-left audit of the whole site
+  first.
+`src/i18n/locales.mjs` holds each language's tag, script and market; fonts are the system's own per script
+(`html[data-script]` in style.css), and headings hyphenate and wrap on non-English pages so long words
+(German compounds, Tamil and Telugu) never overflow a phone. **Adding a language:** add it to `LOCALES`,
+add `src/i18n/dict/<code>.ts` (the build fails on any missing key), its offer line in
+`src/i18n/suggest.mjs`, its folder in `src/pages/<code>/` (copy any locale's four route files), and a
+`Content-Language` header in `firebase.json`; then check it on a 390px phone.
+- **Strings:** `src/i18n/dict/<locale>.ts`, typed by `src/i18n/types.ts`. `src/i18n/ui.ts` fails the build
+  if any language is missing a key. Keep tech terms (SEO, MVP, CRM, Pricing, UPI) in English.
+- **Which pages exist where** is decided only in `src/i18n/ui.ts`: the core pages (`/`, `/pricing/`,
+  `/contact/`) exist in every language; a location page exists in English and in its `accent` language;
+  everything else is English only, and the switcher sends that language's readers to its home page.
+- **Review gate:** a locale with `review: 'pending'` in `src/i18n/locales.mjs` builds and works but is
+  `noindex`, left out of `sitemap.xml` and of every hreflang cluster. Every language except English and
+  Hinglish is pending (drafts marked `TODO(native-review)`); flip one to `'done'` after a native
+  copywriter signs it off.
+- **SEO:** `PageShell` sets `<html lang>`, and `BaseHead` prints self-referencing hreflang plus
+  `x-default` (English) and `og:locale:alternate`. `npm run check` verifies `<html lang>` per folder, that
+  every cluster is reciprocal, and that no noindex page is in the sitemap or a cluster.
+- **Switcher:** `LanguageSwitcher.astro`, a `<details>` in the nav (desktop/tablet), an inline list in the
+  phone menu sheet and the footer. Plain links: works without JavaScript.
+- **Suggestion pill:** `src/scripts/lang-suggest.js`, loaded by `page.js` once the page is idle and drawn
+  `position: fixed` (no layout shift). Order: a remembered choice (`localStorage` `urobins_lang`) or
+  dismissal (`urobins_suggest`) stops it; then the browser language (bn, pa, hi); then a time zone abroad
+  (offers that country's page, in English); then, only on India's time zone, one GeoJS lookup for the
+  state (cached for the session, skipped if analytics was rejected; `PUBLIC_GEO_URL=''` turns it off).
+  Offers and the state/time-zone tables live in `src/i18n/suggest.mjs`, served as `virtual:lang-suggest`.
+  Test with `?suggest=hinglish|bn|pa|uae` (forces an offer) and `?suggest=reset`.
+- **Location pages:** one template (`src/components/LocationPage.astro`) fed by `content/locations.mjs`
+  (58 English pages, a `/locations/` hub, and a page in every language an entry has copy for: its
+  `hinglish`, `hi`, `ta`, `de` … fields; international entries may also carry `currency` and `rules`). Read the rules at the top of
+  that file: never claim an office we don't have, every entry needs its own intro and industries, no
+  invented local clients. Mathura keeps its own page (`/mathura-vrindavan/`; `/mathura/` 301s there).
+  Adding a location: add the entry, add its slug to the location Markdown `noindex` regex in
+  `firebase.json` (`npm run check` fails until you do), and for an international one map its time zones
+  in `src/i18n/suggest.mjs` if the pill should offer it.
+
 ## Accessibility and motion
 
 - Headings split into whole-word lines (`.line > .line__in`) need no label: their text reads in order.

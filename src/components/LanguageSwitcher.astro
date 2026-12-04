@@ -1,0 +1,34 @@
+---
+// The language switcher: EN | Hinglish | বাংলা | ਪੰਜਾਬੀ. Every link is an ordinary link to the same page
+// in that language (or that language's home page, when this page is English only), so it works without
+// JavaScript and crawlers can follow it. page.js remembers the choice (localStorage urobins_lang), which
+// stops the suggestion pill from asking again; nothing ever redirects on it.
+// variant 'menu': a compact disclosure in the nav bar (desktop and tablet)
+// variant 'list': the inline row in the footer and the phone menu sheet
+import type { SwitchLink } from '../i18n/ui';
+
+interface Props { links: SwitchLink[]; label: string; currentLabel: string; variant?: 'menu' | 'list' }
+const { links, label, currentLabel, variant = 'list' } = Astro.props;
+const current = links.find((l) => l.current) || links[0];
+const globe = '<circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5Z" />';
+---
+{variant === 'menu' ? (
+  <details class="langsw" data-langsw>
+    <summary class="langsw__btn" aria-label={currentLabel} title={label}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" set:html={globe} /><span lang={current.lang}>{current.label}</span>
+    </summary>
+    <ul class="langsw__menu">
+      {links.map((l) => (
+        <li><a href={l.href} hreflang={l.lang} lang={l.lang} data-lang-link={l.code} aria-current={l.current ? 'true' : undefined}>{l.label}{l.label !== l.name && l.code !== 'en' && <span class="langsw__name">{l.name}</span>}</a></li>
+      ))}
+    </ul>
+  </details>
+) : (
+  <nav class="langbar" aria-label={label}>
+    <ul>
+      {links.map((l) => (
+        <li><a href={l.href} hreflang={l.lang} lang={l.lang} data-lang-link={l.code} aria-current={l.current ? 'true' : undefined}>{l.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+)}
