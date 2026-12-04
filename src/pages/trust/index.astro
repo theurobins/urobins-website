@@ -1,0 +1,115 @@
+---
+// /trust/ (plan 1.5 and 3.4): the one page every other page's terms draw from. The terms, service
+// levels and payment-safety notice come from content/terms.mjs, the AI-use statement and company facts
+// from content/site.mjs, so no two pages can disagree. Copy: TRUST_PAGE
+import { SITE, HOME } from '../../../content/site.mjs';
+import { TRUST_PAGE } from '../../../content/pages-more.mjs';
+import { TERMS, SERVICE_LEVELS, PAYMENT_SAFETY, TERMS_VERSION } from '../../../content/terms.mjs';
+import PageShell from '../../components/PageShell.astro';
+import Glass from '../../components/Glass.astro';
+import Arrow from '../../components/Arrow.astro';
+import { lines, pad, officeLine, longDate } from '../../lib/text.mjs';
+import { pageLd } from '../../lib/schema.mjs';
+import { lastmodOf } from '../../lib/pages.mjs';
+
+const T = TRUST_PAGE;
+const waText = "Hi Urobins, I have a question about your terms.";
+const head = {
+  title: T.title,
+  description: T.description,
+  path: '/trust/',
+  ogAlt: 'Urobins: terms you can hold us to',
+  jsonld: pageLd({ path: '/trust/', title: T.title, description: T.description, crumb: 'Terms and guarantees', date: await lastmodOf('/trust/') }),
+};
+---
+<PageShell head={head} bodyClass="page" waText={waText} footer={{ ctaHtml: ['Questions about', '<em>our terms?</em>'], waText, current: '/trust/' }}>
+
+    <section class="page-hero page-hero--short" aria-labelledby="page-title">
+      <Glass />
+      <div class="page-hero__in">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li aria-current="page">Terms and guarantees</li>
+          </ol>
+        </nav>
+        <p class="eyebrow page-hero__eyebrow">{T.eyebrow} · version of <time datetime={TERMS_VERSION}>{longDate(TERMS_VERSION)}</time></p>
+        <h1 class="page-hero__title" id="page-title" set:html={lines(T.h1Html)} />
+        <div class="page-hero__foot">
+          <p class="page-hero__lede">{T.lede}</p>
+          <div class="page-hero__actions">
+            <a class="pill pill--brand pill--lg" href="/idea-session/" data-track="cta_click" data-track-label="trust_hero_idea">Book a free idea session <Arrow /></a>
+            <a class="pill pill--glass pill--lg" href="/pricing/">See our prices</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="terms-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">Our terms</p>
+        <h2 class="section__title" id="terms-title" set:html={lines(['What we', '<em>commit to</em>'])} />
+        <p class="section__lede">Each term, what it means in practice, and what it does not cover.</p>
+      </div>
+      <ol class="tlist">
+        {TERMS.map(([t, d, x], i) => (
+          <li data-rv>
+            <span class="tlist__num" aria-hidden="true">{pad(i + 1)}</span>
+            <div>
+              <h3>{t}</h3>
+              <p>{d}</p>
+              {x && <p class="tlist__not"><b>Does not cover:</b> {x}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="sla-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">Service levels</p>
+        <h2 class="section__title" id="sla-title" set:html={lines(['How fast', '<em>things happen</em>'])} />
+      </div>
+      <div class="ptable" data-rv>
+        <table>
+          <thead><tr><th scope="col">What</th><th scope="col">How fast</th></tr></thead>
+          <tbody>{SERVICE_LEVELS.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="ai-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">AI use</p>
+        <h2 class="section__title" id="ai-title" set:html={lines([T.aiTitle, '<em>on your project</em>'])} />
+        <p class="section__lede">{HOME.aiUse}</p>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="pay-title">
+      <div class="facts" data-rv>
+        <div class="facts__head">
+          <p class="eyebrow">Payment safety</p>
+          <h2 class="facts__title" id="pay-title">How to pay us, <em>and how not to</em></h2>
+        </div>
+        <ul class="tsafe">{PAYMENT_SAFETY.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="co-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">The company</p>
+        <h2 class="section__title" id="co-title" set:html={lines(['Who you are', '<em>dealing with</em>'])} />
+      </div>
+      <dl class="glance__list co" data-rv>
+        <div><dt>Name</dt><dd>{SITE.legal.legalName}</dd></div>
+        {SITE.legal.gstin && <div><dt>GSTIN</dt><dd>{SITE.legal.gstin}</dd></div>}
+        {SITE.legal.cin && <div><dt>CIN</dt><dd>{SITE.legal.cin}</dd></div>}
+        {SITE.offices.map((o) => <div><dt>{o.label}</dt><dd>{officeLine(o)}</dd></div>)}
+        <div><dt>Email</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a> · support: <a href={`mailto:${SITE.support}`}>{SITE.support}</a></dd></div>
+        <div><dt>Phone and WhatsApp</dt><dd><a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a></dd></div>
+      </dl>
+      <p class="price__note">These terms describe our standard proposal. Your signed proposal is the binding version; where the two differ, the proposal wins. See also our <a href="/terms/">website terms of use</a>, <a href="/privacy-policy/">privacy policy</a> and <a href="/editorial-standards/">editorial standards</a>.</p>
+    </section>
+
+</PageShell>

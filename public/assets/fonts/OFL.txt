@@ -1,15 +1,9 @@
-Instrument Serif (instrument-serif-*.woff2):
-Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
+Onest (onest-*.woff2):
+Copyright 2021 The Onest Project Authors (https://github.com/simpletype-com/onest)
 
-Inter Tight (inter-tight-*.woff2):
-Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
+Geist Mono (geist-mono-*.woff2):
+Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
 
-Both fonts are licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-https://openfontlicense.org
-
-
------------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------
 

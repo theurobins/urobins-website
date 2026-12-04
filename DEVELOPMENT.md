@@ -1,10 +1,11 @@
 # Development
 
-An [Astro](https://astro.build) static site: a scroll-driven home page built with GSAP + ScrollTrigger and
-Lenis smooth scrolling, plus seven service pages, ten solution pages, a services hub, an estimator, a
-contact page with a working form, legal pages, a portfolio and a blog, all for search. Astro writes plain HTML for every page at build
-time and ships no client framework: each page carries only its own script (the home page's scroll story,
-or the service pages' small `page.js`), and its CSS is inlined into the HTML. Fonts, images and video are
+An [Astro](https://astro.build) static site: a home page organised in five stages (Validate, Build, Launch,
+Grow, Convert), fourteen service pages, ten solution pages, a services hub, pricing and terms pages, an
+estimator and a lead-to-revenue calculator, a studio page for Mathura and Vrindavan, a contact page with a
+working form, legal pages, a portfolio and a blog, all for search. Astro writes plain HTML for every page at
+build time and ships no client framework: every page runs the small `page.js`, the home page adds lazily
+loaded extras (`home.js`), and the CSS is one cached stylesheet per page type. Fonts, images and video are
 self-hosted under content-hashed names, so the site has no runtime CDN dependencies.
 
 ## Run it
@@ -18,6 +19,7 @@ npm run build      # writes the deployable site to dist/: every page, its Markdo
 npm run preview    # http://localhost:4321, exactly what deploys (run the build first)
 npm run og         # draws any missing share image in public/assets/og/ (add -- --force to redraw all)
 npm run indexnow   # after a deploy: submits every URL in dist/sitemap.xml to IndexNow (see below)
+npm run check      # after a build: fails on a broken internal link or a sitemap URL missing from dist/ (CI runs it)
 ```
 
 Public settings live in `.env` (Astro hands `PUBLIC_*` values to the browser, so nothing secret belongs
@@ -28,10 +30,15 @@ there): `PUBLIC_WEB3FORMS_KEY` and `PUBLIC_FORM_ENDPOINT` for the contact form, 
 
 | Path | What it is |
 | --- | --- |
-| `src/pages/index.astro` | The home page's markup and copy. Its FAQ, About text, contact details, social links, team pods, shipped work (`content/work.mjs`), solution links (`content/solutions.mjs`) and three featured guides (`HOME_GUIDES` in `src/lib/pages.mjs`) come from the content files; the rest is written here. Comments are `{/* */}`, so they never ship |
+| `src/pages/index.astro` | The home page (on `PageShell`, like every page): the hero (H1, two actions, three facts, the shipped clients' logos), the five stage cards, the AI-built app rescue band, shipped work, the terms summary, About with the pods and at-a-glance facts, three guides and the FAQ. Its copy comes from `HOME`, `STAGES`, `TEAM` and `GLANCE` in `content/site.mjs`, the logos from `content/clients.mjs`, the terms from `content/terms.mjs`. Styles in `src/styles/home.css`; script `src/scripts/home.js`. Comments are `{/* */}`, so they never ship |
 | `src/pages/services/`, `solutions/`, `estimate/`, `privacy-policy/`, `terms/`, `rss.xml.js` | The services hub, the solutions index and one page per entry in `content/solutions.mjs` (`solutions/[slug]/`), the project estimator, the two legal pages (`LegalPage.astro`) and the blog's RSS feed, each page with its Markdown twin |
 | `content/solutions.mjs` | The ten product types on the home page's Process wall, each a substantive page: the problem, what matters in India, core modules, a 45-day MVP plan, the stack, FAQ, related services and (only where one is real) a related case study |
-| `content/estimate.mjs` | The estimator's numbers: per project type and scope a timeline and an INR range, the add-ons, and the USD rate. Illustrative planning ranges, labelled as such on the page; the founder confirms them before they go live |
+| `content/estimate.mjs` | The estimator's numbers, and the one source of every build price on the site: per product (`PRODUCTS`) three tiers of [low ₹, high ₹, first-build days] before GST, or `null` for products quoted after a free look; the exclusions, the reasons behind the price and the free-quote note. The FAQs and the pricing page quote whole ranges through `baseRange()`. Owner's prices of 3 Dec 2026; first builds in 21–45 days |
+| `content/pricing.mjs`, `content/price-list.mjs` | Every package price outside the estimator (`PACKAGES` per service slug: price, period, what one unit buys, timeline, inclusions), the pricing modules, an example bundle and `priceLabel()` ("₹75,000 + GST"). `price-list.mjs` joins them with the estimator by stage for /pricing/ and the text files. Prices are PROPOSED until the owner confirms them |
+| `content/terms.mjs` | The terms a client can hold Urobins to (the home summary and /trust/), the service-level table and the payment-safety notice. Commercial commitments: the owner and counsel confirm them before deploy |
+| `content/services-more.mjs` | The services added in Dec 2026 (free idea session, AI-built app rescue, UI/UX & branding, content studio, social media management, WhatsApp & AI automation, pitch deck support), in the `SERVICES` shape plus `compliance` ("Rules we follow") |
+| `content/pages-more.mjs` | Copy for /pricing/, /trust/, /editorial-standards/, /mathura-vrindavan/ and /lead-calculator/ |
+| `content/clients.mjs` | The home page's proof band: the brands whose products we shipped, their logo files and display heights |
 | `src/pages/[slug]/index.astro` | One service page per entry in `SERVICES` (folder + `index.html`, so URLs end in a slash) |
 | `src/pages/about/`, `contact/`, `portfolio/`, `blog/` | The About and Contact pages, the Portfolio index and one case study per entry in `content/work.mjs` (`portfolio/[slug]/`), the Blog index and one page per post in `content/blog/` (`blog/[slug]/`), each with its Markdown twin |
 | `content/work.mjs` | The portfolio: one entry per real, live project (brief, what was built, stack, related services, screenshot name). Screenshots are `src/assets/work/<shot>.webp` (1440x900) and `<shot>-sm.webp` (760 wide); share images `public/assets/og/work-<shot>.jpg` (1200x630). Optional `outcome` (one line per result) and `quote` (`{ text, author, role }`) show as Results and a testimonial, only with numbers and words the client has confirmed in writing |
@@ -44,160 +51,88 @@ there): `PUBLIC_WEB3FORMS_KEY` and `PUBLIC_FORM_ENDPOINT` for the contact form, 
 | `src/lib/text.mjs` | Link helpers (`wa`, `mailto`, `tel`, `booking`, `lines`), the cross-link helpers (`workFor`, `postsFor`), the blog category share images (`postOg`) and the contents of the text files (sitemap, llms files, RSS, Markdown twins, agent skill, WebMCP facts), built from the content files |
 | `src/lib/money.mjs` | Rupee and dollar formatting and the timeline wording for the estimator, shared by the build and the browser |
 | `src/lib/schema.mjs` | Every page's structured data (Organization, WebSite, WebPage, Person, Service, BreadcrumbList, FAQPage), built from the content file |
-| `content/site.mjs` | Copy and facts: the brand and its alternate names, the cities, contact details, social profiles, the Cal.com booking links, the home page's FAQ and About text, the team (`TEAM`: four in-house pods, no named people), the company's facts at a glance (`GLANCE`: a question, its answer and short fact pairs shown on the home page and /about/ and repeated in the Markdown twins and llms.txt), the engagement models and guarantees (`ENGAGEMENT`), the contact form's options, the copy of the hub, solutions, estimator and legal pages, the seven services (title, meta description, hero, offer cards, reasons, steps, an optional day-by-day `sprint`, tools, FAQ, related services, which call to `booking`) and the five commitments |
-| `src/styles/style.css` | Design tokens, layout, responsive rules. One palette: near-black `--ink`, white type, the logo's blue (`--brand`, lifted to `--brand-2` on dark), `--card` gradient for every card |
+| `content/site.mjs` | Copy and facts: the brand and its alternate names, the offices (founder's office in Bengaluru, studio in Vrindavan), `locationLine`, company identifiers (`legal`: GSTIN, founding date), the Business Profile link (`maps`), the reply promise (`reply`: 45 minutes in business hours, said the same way everywhere), contact details, social profiles, the Cal.com booking links (`discuss`, `scaling`, `idea`), the five stages (`STAGES`: the home cards, the nav's services panel, the footer, the hub and the text files), the home page's copy (`HOME`: hero, stages lede, rescue band, About, AI-use statement, FAQ), the team (`TEAM`: four pods, no named people), `GLANCE`, `ENGAGEMENT`, the contact form's options, the copy of the hub, solutions, estimator (`ESTIMATE_PAGE`, `ESTIMATE_NOTICE`) and legal pages, and the seven core services; the services added in Dec 2026 come from `content/services-more.mjs` and are appended (`SERVICES`) |
+| `src/styles/style.css` | Design tokens, layout, responsive rules. The brand palette only (Urobins brand guide: #1B17FF, black, white, #4B48FF sparingly on dark; no violet, magenta or lavender): near-black `--ink`, white type, `--brand-2` (#1B17FF) for buttons and fills, `--brand-em` for a heading's accent (upright, never italic), `--brand-text` for small accent text (white on dark, #1B17FF on light). Type: Onest (OFL) for headings and reading text (`--serif` names the display style, `--sans` the text) and Geist Mono (OFL) for small labels only (`--mono`: eyebrows, stage numbers, table heads). Codec Pro is the trademarked wordmark's face and is never used for site text. The nav bar keeps the dark tokens on every page (the floating dark glass bar the torch logo is drawn for); `.pill--onblue` and `.pill--ghost` are the buttons on the blue hero |
 | `src/styles/page.css` | Service pages and 404 only, loaded after `style.css` (whose tokens, nav, pills, section heads, FAQ and footer they reuse): the CSS ribbed-glass hero, offer cards, reasons, steps, commitments, tools, FAQ, related index and the reveal states |
-| `src/scripts/main.js` | Lenis + ScrollTrigger setup, hero stage, nav, floating call button, magnetic buttons, anchors, the hero's entrance (no loader: the glass fades in from the page colour while its ribs focus, the headline lines rise out of their masks, the copy and buttons follow; skipped for reduced motion or a link to a section; `html.hero-intro`, set in the head, hides the copy until it starts), render loop |
-| `src/scripts/torch.js` | The nav logo: solid white at rest; a cursor on or near it (full within 70px of its box, none past 240px) or a tap beside it on touch lights it like a torch: the side away from the light cools to silver, the edges facing it catch a white rim, a glint runs square to the light and a shadow falls on the glass away from it, and a faint pool of light (`.nav__pool`, its own layer, moved by transform) shows on the bar. Drawn with SVG masks and `<use>` copies (never a CSS filter); its ticker only runs while the light is moving |
+| `src/scripts/torch.js` | The nav logo: solid white at rest; a cursor on or near it (full within 70px of its box, none past 240px) or a tap beside it on touch lights it like a torch: the side away from the light cools to silver, the edges facing it catch a white rim, a glint runs square to the light and a shadow falls on the glass away from it, and a faint pool of light (`.nav__pool`, its own layer, moved by transform) shows on the bar. Drawn with SVG masks and `<use>` copies (never a CSS filter); its ticker only runs while the light is moving. On every page; `page.js` loads it (with GSAP) on the first mouse move and re-measures it on resize |
 | `src/scripts/breakpoints.js` | The phone media query (`PHONE`: up to 760px wide, or a touch screen at most 500px tall, so a phone in landscape stays a phone) and its complements (`NOT_PHONE`, `TABLET`, `DESKTOP`, `PHONE_LAND`); every script imports these and the CSS phone blocks repeat the same condition lists |
-| `src/scripts/latch.js` | A scroll threshold with hysteresis: fires forward once the scroll passes a line and only undoes once it is a dead band back above it (used for the About text beats) |
 | `src/scripts/reveal.js` | Entrance reveals: headings marked up as `.line > .line__in` slide out of line masks, paragraphs rise line by line, blocks rise in sequence |
-| `src/scripts/viewport.js` | Cached CSS viewport size (what `100vh` resolves to), so phone toolbars can't shift the scroll maths |
-| `src/scripts/hero-gl.js` | WebGL ribbed-glass gradient (electric blue to violet) that also paints the stepped funnel bars of transition 1 |
-| `src/scripts/funnel.js` | Stepped-bar geometry for transition 1 (the hero funnel) |
-| `src/scripts/story.js` | About stage: 3D letter assembly, line draw, video pill, text beats, then the pill becomes a portal that grows to full screen with the Impact header inside it |
-| `src/scripts/path-sample.js` | Points along SVG paths without per-call `getPointAtLength` walks: `samplePath` (the About line, sampled once per command) and `pathLookup` (a table in plain maths for loops that move something along a path every frame) |
-| `src/scripts/ease.js` | A cubic-bezier ease (the portal's grow curve), in place of the CustomEase plugin |
-| `src/scripts/metrics.js` | Impact bento: card reveal, count-ups, the uptime card's striped chart; the tag icons loop in CSS while the section is on screen |
-| `src/scripts/process.js` | "How we work": a pinned stage whose column of four stages scrolls up (each resting centred while the others dim) beside a tilted, parallaxing wall of product screens, one per solution page, built by `mockups.js` (sample brands and data, HTML/CSS sized in em so each screen scales with its tile) |
-| `src/scripts/capabilities.js` | "What we build": four cards, each with a scene a business owner recognises: an online store taking a UPI order (cart, checkout, order placed, sales ticking up); a pull request deploying and a sale-day traffic spike absorbed by auto-scaling; an Instagram lead answered on WhatsApp and moved across a sales board to Won; a business climbing to #1 for a "near me" search with calls and leads counting up (badged "Sample view"). Placeholder brands only. Loops only run while on screen. Phones get a numbered index instead (see below) |
+| `src/scripts/home.js` | The home page's extras, each loaded only when wanted: the hero's WebGL glass (`home-glass.js`) once the page is idle after load, and the stage scenes (`capabilities.js`) as their section comes near. Nothing pinned |
+| `src/scripts/home-glass.js`, `hero-gl.js` | The hero's ribbed glass in the brand blue (`new HeroGL(canvas, { blue: true })`): it fades in over the CSS glass as the ribs come into focus, then the light drifts; it renders only while on screen and the tab is visible, at 30 fps once settled. `gpu.js` keeps it off software renderers (headless Chrome, PageSpeed), where the CSS glass stays; `funnel.js` only supplies `BAR_COUNT`. Never with reduced motion |
+| `src/scripts/calculator.js`, `src/lib/calc.mjs` | The /lead-calculator/ page: fields and maths shared by the build (the example's results print without JavaScript) and the browser; numbers kept on the visitor's device only |
+| `src/scripts/capabilities.js` | The home page's five stage cards, each with a scene a founder recognises: a one-page plan checked off and stamped (Validate); an online store taking a UPI order (Build); a pull request deploying and a sale-day spike absorbed by auto-scaling (Launch); a business climbing to #1 for a "near me" search (Grow, badged "Sample view"); an Instagram lead answered on WhatsApp and won (Convert). Placeholder brands only. Loops only run while on screen. Phones get a numbered accordion instead |
 | `src/scripts/analytics.js` | GA4 and the Meta Pixel (`PUBLIC_GA_ID`, `PUBLIC_META_PIXEL_ID`), only on urobins.com, loaded after the first interaction or a few idle seconds so they never touch the first paint. Click events by delegation: `data-track="<event>"` on any link or button, plus every WhatsApp (`whatsapp_click`) and Cal.com (`discovery_call_click`) link; `track()` sends `estimate_completed` and `contact_form_submit` |
-| `src/scripts/theme.js`, `src/scripts/lamp.js`, `src/components/ThemeLamp.astro`, `src/components/ThemeToggle.astro` | Light and dark themes. An inline script in `BaseHead.astro` sets `html[data-theme]` before the first paint: the visitor's saved choice (`localStorage.urobins_theme`) or else their device setting, which is followed live until they choose. The switch is a pendant lamp hanging from the top right (inside the nav, so it rises away with it): pull its cord, click or tap it, or press it from the keyboard. It is a damped pendulum stepped only while moving (`lamp.js`), lit in the light theme. Switching on spreads the light theme out in a circle from the bulb (a view transition whose new snapshot's `clip-path` grows to the farthest corner); switching off is instant, and every switch lands in one frame (`html.theme-snap` turns transitions off for it). The phone menu also has a labelled row. Colours are tokens in `style.css`: text and hairlines are `rgb(var(--fg-rgb) / alpha)`, so `:root[data-theme="light"]` flips them all, and text on the brand blue is `--on-brand` (white in both). The heroes have light versions of their own: the WebGL glass switches to a pearl palette (`LIGHT` in `hero-gl.js`, read each frame), and the CSS glass of the inner heroes, the hero fallback and the blog covers have pastel equivalents. Only the capability scenes and the wall mockups re-declare the dark tokens, since they read as screenshots |
+| Theme | One theme: light (owner, 3 Dec 2026). `PageShell.astro` sets `data-theme="light"` on `<html>`; the dark tokens in `style.css` remain only for the product scenes and mockups, which read as screenshots. The lamp and the theme switch were removed |
 | `src/scripts/inquiry.js` | The /contact/ form: posts to Web3Forms with `fetch` and shows the result inline, with hCaptcha loaded only once the visitor starts on the form; "Send via WhatsApp instead" and "Open in email" draft the same brief without a captcha. Fills in a brief handed over by the estimator |
-| `src/scripts/estimate.js` | The /estimate/ wizard: one step at a time, then a timeline, an illustrative INR/USD range and a stack, handed to Cal.com, WhatsApp or the contact form (through sessionStorage, never the URL) |
+| `src/scripts/estimate.js` | The /estimate/ wizard, kept short: what you need, how big, then the timeline and price straight away (no form before the price, plan 0.2). One "Email me this quote" button opens a `<dialog>`: email to send it to, name/phone/business optional, separate unticked boxes for a WhatsApp copy and one call; the lead goes to Urobins Desk with the notice version and the time agreed, the Web3Forms inbox as a backup. An AI-built app or "something else" skips the size step and gets a free quote. Picks resume on return (localStorage, never contact details) |
 | `src/scripts/lines.js` | Splits a paragraph into rendered lines for line-by-line reveals |
-| `src/scripts/gpu.js` | Whether the page is drawn without a GPU (a software WebGL renderer such as SwiftShader): the hero then shows the CSS glass (see Keeping it smooth) |
-| `src/scripts/page.js` | Every inner page's script: the phone menu sheet (same behaviour as the home page), nav hide on scroll, the floating call button, reveals, the marquee pause, the contact form (`inquiry.js`) and analytics. No GSAP or Lenis |
+| `src/scripts/page.js` | Every page's script, the home page's included: the desktop services panel (a disclosure: click, or rest the mouse on Services; Escape, a click outside or focus leaving closes it), the phone menu sheet, nav hide on scroll, the floating call button, reveals, the marquee pause, the contact form (`inquiry.js`), analytics, the torch logo loader and the magnetic buttons: on a mouse or trackpad, `.pill`, `.book`, `.nav__wa` and `[data-magnet]` lean a quarter of the way toward the pointer (`transform`, 0.6s ease-out) and spring back on leave (`.is-release`: GSAP's `elastic.out(1, 0.45)` as a CSS `linear()` easing). The hover lift uses `translate` and the press `scale`, so the three never fight. No GSAP or Lenis here (the torch brings GSAP on the first mouse move) |
 | `src/scripts/agent-tools.js` | WebMCP: four tools an AI agent in the visitor's browser can call (list the services, get the contact options, open a page or section, draft an inquiry as email/WhatsApp links the visitor sends themselves). Registered on load by both page scripts when `document.modelContext` (or the older `navigator.modelContext`) exists; nothing happens elsewhere. its facts come from the `virtual:site-facts` module (`astro.config.mjs`), built from the content file at build time |
-| `src/assets/` | Files the build fingerprints (`/_astro/<name>.<hash>.<ext>`, cached for a year): the fonts (Instrument Serif and Inter Tight, latin and latin-ext woff2 from Google Fonts, under the OFL in `public/assets/fonts/OFL.txt`; the `@font-face` rules open `style.css`), the About video loop (MP4 + WebM), its poster and the About smoke texture. Import them (`?url`) or name them in the CSS, never by a fixed path |
-| `scripts/` | `og.mjs` draws share images in the house style from the content files (text set as outlines from the site's own fonts, rendered by sharp); `indexnow.mjs` submits the sitemap to IndexNow |
+| `src/assets/` | Files the build fingerprints (`/_astro/<name>.<hash>.<ext>`, cached for a year): the fonts (`fonts/`: Onest, variable 400–700, Latin and Latin Extended, and Geist Mono, both OFL; the `@font-face` rules open `style.css`, and `BaseHead` preloads `onest-latin.woff2`), the work screenshots and the clients' logos (`clients/<logo>.png`: one-colour black silhouettes that CSS turns white on the dark theme). Import them (`?url`) or name them in the CSS, never by a fixed path |
+| `scripts/` | `og.mjs` draws share images in the house style from the content files (text set as outlines from the site's own fonts, rendered by sharp); `indexnow.mjs` submits the sitemap to IndexNow; `icons.mjs` writes the favicons and app icons (the white mark on the brand blue: `favicon.svg`, a 16/32/48 `favicon.ico`, `apple-touch-icon.png`, `icon-192/512.png`); `og.mjs` uses static Onest cuts in `scripts/fonts/`; `check-site.mjs` (`npm run check`, also in CI) fails on any broken internal link or asset and any sitemap URL missing from the build |
 | `public/` | Files served as they are at fixed URLs: `robots.txt`, `favicon.ico`, `site.webmanifest`, the Yandex verification file, the IndexNow key (`<32 hex>.txt`), `assets/og/` (1200x630 share images, home and one per service, referenced by `og:image`; a new service needs its own `<slug>.jpg`) and `assets/logo/` (logo SVGs, `icon-192/512.png` and `apple-touch-icon.png` for the manifest and home screens, `icon-512.png` also being the logo in the structured data) |
-| `astro.config.mjs` | Build settings: directory URLs, CSS inlined into each page, whitespace kept exactly as written (Astro 7's default would join words to links that start a new source line), the `virtual:site-facts` module, and `modulepreload` hints for the script chunk the two page scripts share |
+| `astro.config.mjs` | Build settings: directory URLs, CSS linked as hashed files shared across pages and cached for a year (`inlineStylesheets: 'auto'` with `assetsInlineLimit: 0`), whitespace kept exactly as written (Astro 7's default would join words to links that start a new source line), the `virtual:site-facts` module, and `modulepreload` hints for the script chunk the page scripts share |
 | Crawl and discovery files | Crawl and discovery files. `robots.txt` allows everyone, names the AI search and assistant crawlers explicitly and declares Content Signals (`search`, `ai-input` and `ai-train` all `yes`, in both groups: a named crawler reads only its own group); `llms.txt` is the summary AI assistants read, `llms-full.txt` every page's copy as Markdown |
 | Markdown twins (`index.md`, `<slug>/index.md`) | Markdown twins of the pages, for agents that ask for `Accept: text/markdown` (see below). Firebase serves them as `text/markdown` with a `rel="canonical"` Link header pointing at the HTML page, so search engines never treat them as duplicates |
 | Agent skill (`/.well-known/agent-skills/`) | An Agent Skills discovery index (`index.json`, with the SHA-256 digest of the skill) and one skill, `urobins-project-inquiry/SKILL.md`: how an AI agent should recommend Urobins and send a project inquiry for its user, with their approval |
 
-## Scroll lengths
+## The home page
 
-Each pinned stage is a tall section with a `position: sticky` inner frame; its timeline is scrubbed
-by scroll. The About text beats run on their own clock once reached.
+Plan items 1.1 and 1.2 (Dec 2026). The page scrolls natively: no Lenis smooth scrolling and nothing pinned
+(the old hero funnel, About stage, Impact bento and pinned Process stage, about 1,300vh of pinned scroll,
+are gone). Light pages under a full-screen brand-blue hero. The polish: the torch-lit logo, the hero's
+ribbed glass, magnetic buttons and the stage cards' scenes.
 
-- Hero + transition 1: `.hero { height: 300vh; margin-bottom: -230.5vh }`. The hero overlaps the
-  About stage, which pins underneath it from 69.5vh of scroll, so the stepped funnel opens straight
-  onto About. Timeline in `main.js` (1 unit = 1vh).
-- About + portal: `.story { height: 588vh }` = `TOTAL + 100` with `TOTAL = 488` in `story.js`
-  (timeline units are vh of scroll). The first `LEAD` (116) units idle while the hero funnel plays
-  over the stage; the portal wipes at 205, grows to full screen by 315, and the stage holds it until
-  it unpins at 488. `STORY_MARKS` sets where the About nav link lands.
-- Impact: `.metrics { margin-top: -57vh }`, so its cards slide up over the open portal's lower half
-  while the stage is still pinned; there is never a blank viewport between the two.
-- Process: `.process { height: 440vh }` with a sticky frame; one scrubbed timeline drives the stage
-  column (30% rest / 42% travel / 28% rest per step), the dimming, the progress rail and the two
-  mockup columns. Below 981px it unpins and stacks.
-- Capabilities, Team, Contact: normal flow; their reveals play once, when they scroll into view.
+- **Hero (round 4, 3 Dec 2026):** one full screen of brand-blue ribbed glass (the research-backed first
+  version, refined): the CSS glass paints first (gradients, flutes, the blurred mark) and the WebGL glass
+  fades in over it once the page is idle. Centred, white type only: the eyebrow, a real `<h1>` ("From idea
+  to paying customers. One team builds, launches and sells it."), one short line, two actions (white
+  "Book a free idea session", outline "See your price in 2 minutes"), a quiet line of three facts, and
+  the clients' logos in white along the foot, all on the first screen. It enters once on load in CSS
+  (`data-enter`); the headline only settles, never fades, so it is the first paint (LCP 1.2 s).
+- **Five stages:** a static five-stop rail (links to the cards) and five cards from `STAGES`, each with its
+  services and a scene (`capabilities.js`, loaded as the section comes near). On phones the cards become a
+  numbered accordion with the same scenes scaled to the row.
+- **Then:** the AI-built app rescue band, shipped work, the terms summary (`content/terms.mjs`), About with the
+  pods and the at-a-glance facts, three guides and the FAQ (the same questions as the FAQPage structured data).
+- **No scroll reveals on this page:** everything is visible as it scrolls in, so screenshots, crawlers and
+  slow phones see the same page.
 
 ## Phones (`PHONE` in breakpoints.js, either way up)
 
-Phones get their own composition, not the desktop squeezed. A phone is up to 760px wide, or a touch
-screen at most 500px tall, so a phone turned to landscape (844x390, 932x430) stays a phone and a
-rotation never crosses the breakpoint; a laptop or desktop with a mouse never matches it. The scripts
-mostly decide once at start-up (`isPhone()`); the About line, the Process wall and the Services index
-also follow a window resized across it. Turning a phone over keeps the reader's place: `main.js`
-scrolls back to the same share of the section they were in, since landscape pages are far shorter. The CSS lives in the phone blocks at the end of `style.css`,
-plus a landscape block (`PHONE_LAND`) that lays the stages out side by side: the About title left
-with the copy right and its own line (`LANDSCAPE_LINE`), Impact as a two-column ledger, each Process
-step's title beside its copy, the team in one row of four, the FAQ beside the resources, and a menu
-sheet with its links in two columns. Tablets (761-980px, taller than 500px) keep the desktop layout,
-unpinned.
-
-- **Nav:** the menu opens as a full-screen ink sheet with large serif links (01-05) that rise in one
-  after another, low in thumb reach; the page behind it is inert and held still, and widening past the phone layout closes
-  it. The bar clears the notch's safe-area insets in landscape. The logo flashes its torch on a tap
-  beside it.
-- **Hero:** a larger serif title; the two CTAs side by side as 52px buttons.
-- **About:** title in the upper third, then the blue line on its own portrait path (`PORTRAIT_LINE`
-  in a 390x250 viewBox, fitted by CSS to the gap between the title and the copy), then one paragraph
-  and the studio chip (the brand mark), clear of the call button. The copy reveals in one beat once the block has
-  glided into place. Scroll lengths and the portal hand-off are the desktop ones, except that the
-  title fades as the portal grows (its first letter would otherwise trail beside the header), the
-  header lines fade up as they rise, and the eyebrow and lede hold hidden until their own rise.
-- **Impact:** no cards: the five commitments as a ledger (icon, label, 01-05 index, the counting
-  number, one line of copy) on a sheet that slides up over the open portal; each row's hairline
-  draws in as it arrives, the uptime row keeps a small sparkline, and one full-width CTA closes it.
-- **How we work:** no mockup wall (never built); a vertical timeline whose rail fills with a reading
-  line at 60% of the screen. A step lights when the line reaches its node and only dims 48px back
-  above it.
-- **What we build:** a numbered index (01-04), one row open at a time (an accordion:
-  `h3 > button[aria-expanded]`), each showing the copy, the card's animated desktop scene (drawn at
-  500x360 and scaled to the row) and chips. No carousel.
-- **Team:** a 2x2 portrait grid, the second column set 48px lower.
-- **Contact:** hairline rows with 46px+ tap targets, a full-width CTA, larger FAQ toggles, and the
-  footer logo across most of the width.
-- **Book a call:** a 48px round button with a chat glyph (44px in landscape; the label stays for
-  screen readers), clear of the home indicator. It steps aside while Impact's CTA or the Services
-  rows (whose +/- toggles share its column) are on screen.
+A phone is up to 760px wide, or a touch screen at most 500px tall, so a phone turned to landscape stays a
+phone. The menu opens as a full-screen ink sheet with large serif links that rise in one after another, low
+in thumb reach; Services there is a plain link to the hub (the desktop panel is hidden below 981px). The
+hero stacks its buttons full width and lays the three facts in a row. The stage cards become an accordion
+(`h3 > button[aria-expanded]`), one row open at a time. The floating "Book a free call" button is a 48px
+round button with a chat glyph.
 
 ## Replacing placeholder content
 
-- **Team:** the site names and pictures no individual people (owner's instruction, 2026-12-01). The
-  team shows as its four in-house pods (`TEAM` in `content/site.mjs`, on the home page and /about/), each
-  with a drawn mark, followed by "Urobins at a glance" (`GLANCE`). The structured data has no `Person`
-  or `founder`; blog posts are authored by the Organization. `src/assets/team/` is no longer used.
-- **About video:** replace `src/assets/video/about-loop.mp4` / `.webm` and `about-poster.webp`. The loop
-  is turned to the site's blue with a CSS `hue-rotate` on `.about__video video`; remove that filter if
-  the replacement is already on-palette.
-- **Contact details:** `SITE` in `content/site.mjs`. Every page, the structured data, the Markdown twins,
-  the llms files and the agent skill read them from there.
-- **Impact:** in `src/pages/index.astro`, each `.card`'s number is a `.count` with `data-count`, `data-decimals`, `data-prefix`,
-  `data-suffix` (add `data-static` to show a small number without counting). The copy is written as
-  commitments (targets and cadences), not past results: keep it that way until there are real case
-  numbers to cite. The numbers in the HTML are the real figures and stay there until the section scrolls
-  into view: only then does a counter drop to 0 (while its card is still invisible) and climb back, so
-  crawlers, link previews and anyone who never scrolls there read the real commitments.
-- **Process mockups:** each `.mock` has a `data-kind` (`dash`, `phone`, `site`, `table`, `shop`,
-  `crm`), an accent `--acc` and a label. They are CSS wireframes standing in for real case studies:
-  to show real work, put an `<img>` inside the `.mock` (it fills the card) and drop the `data-kind`.
-- **Capabilities:** copy lives in each `.cap`; the scene is built by `capabilities.js` from
-  `data-cap` (`apps`, `dev`, `crm`, `seo`). The tech badges are the `TECH` list, the keyword rows the
-  `RANKS` list in that file; the rankings card is badged "Sample view" because it is illustrative.
-- **Process wall:** the ten mockups are the solution pages (`content/solutions.mjs` `short`, `kind`,
-  `acc`) and link to them for mouse users; the "Products we build" list under Process is the accessible
-  set of the same links.
+- **Team:** the site names and pictures no individual people (owner's decision D2, 2026-12-01 and confirmed
+  2026-12-03). The team shows as its four in-house pods (`TEAM`); /editorial-standards/ says how the site is
+  written instead of naming authors. The structured data has no `Person` or `founder`.
+- **Client logos:** `content/clients.mjs` and `src/assets/clients/<logo>.png`. Replace the made-from-website
+  silhouettes with official files when you have them; a logo without a file does not render.
+- **Client quotes and results:** `quote`, `outcome` and `differently` on a `content/work.mjs` entry, only with
+  words and numbers the client confirmed in writing. A group or sister company's quote needs `related: true`
+  (it then shows "Group company of Urobins"). Never write a quote for a client.
+- **Prices and terms:** `content/estimate.mjs`, `content/pricing.mjs`, `content/terms.mjs`. Change a number
+  there and every page, FAQ, Markdown twin and llms file follows.
+- **Capabilities scenes:** copy lives in `STAGES`; the scenes are built by `capabilities.js` from `data-cap`
+  (`plan`, `apps`, `dev`, `seo`, `crm`).
 
 ## Keeping it smooth
 
-- Only `transform`, `opacity` and `clip-path` change while scrolling; nothing reads layout per frame
-  (sizes are measured on refresh/resize and cached).
-- Lenis drives the scroll (`lerp: 0.085`) from GSAP's ticker; every ScrollTrigger scrubs with
-  `scrub: true`, so there is one smoothing stage, not two.
-- Moments that run on their own clock once reached (the About text beats) go through `latch.js`:
-  they fire once the scroll passes their line and only undo once it is 12vh back above it, so a slow
-  scroll resting near a line never plays them back and forth. Everything else is scrubbed.
-- The hero WebGL canvas only renders while it can be seen and drops to 30 fps at rest.
-- Without a GPU (`gpu.js`: WebGL on a software renderer such as SwiftShader, as in PageSpeed Insights'
-  and Googlebot's headless Chrome, some VMs and blocklisted drivers) the hero shows the CSS glass
-  (`.hero__gl.is-fallback`, cut off at the funnel's edge as it opens). Drawn on the CPU, the shader
-  blocked the main thread for seconds (PageSpeed desktop measured 21 s of Total Blocking Time). Visitors with a GPU see no
-  difference. To test it, start Chrome with `--disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader`.
-- Loops (tag icons, the four capability scenes, footer marquee) are paused
-  whenever their section is off screen, CSS ones included: the deploy pulse, the scroll hint (once it
-  has faded out) and the About smoke (only once the stage has pinned; until then it sits under the
-  hero glass) stop with them.
-- Prefer compositor-only loops: the tech orbit and Impact's tag icons are CSS animations of whole
-  elements (an `<svg>` itself, not shapes inside it: those re-lay the svg out every frame in
-  Chromium). Things that must move along a path read a `pathLookup` table, and text written by a loop
-  is only touched when it changes.
-- Never sample a long SVG path with `getPointAtLength` in a loop: each call walks the path from its
-  start. The About line is sampled once per command (`samplePath`) and cached across refreshes; it
-  used to cost ~200ms per pass, four passes during the loader.
-- The pinned Process stage gives each step its own layer (`will-change: opacity`, desktop only), so
-  dimming them never repaints the serif column, and skips style writes whose value hasn't changed.
-- Load: each page's CSS is inlined (no render-blocking stylesheet request), the fonts are preloaded
-  from `src/assets/fonts/`, the About smoke texture (the largest paint on phones, named only in the CSS)
-  is preloaded with the HTML, the script chunk both page scripts share gets a `modulepreload`, the About
-  video is `preload="none"` until a few seconds after load (or the stage is reached).
-- Counters are locked to their final width (the serif's digits are proportional), so the text
-  beside them never shifts.
+- Lighthouse mobile on the home page, local build (3 Dec 2026, round 4): 99–100 / 100 / 100 / 100, LCP
+  1.2 s, Total Blocking Time 60–90 ms, layout shift 0 (it was 73 and 1,130 ms with the pinned scroll story).
+- Nothing heavy runs before the first paint: the glass, the scenes (GSAP) and the torch load later and only
+  where they are seen. Loops pause off screen.
+- CSS is one hashed stylesheet per page type, cached for a year and shared across page views (each page's HTML
+  is 60–80 KB, down from ~200 KB with the CSS inlined). Speculation rules (`BaseHead.astro`) prerender a page
+  when the pointer rests on its link, never the form pages.
+- The estimator hides steps 2-4 before its script runs (an inline `est-js` class), so starting the wizard
+  shifts nothing.
 
 ## Service pages, SEO and AI discovery
 
@@ -229,7 +164,10 @@ unpinned.
 - **Cross-links.** Service pages list their case studies (`WORK` entries whose `related` names the
   service) and their guides (posts whose `related` names it); solution pages list guides for their
   services. Both are counted in that page's `lastmod` inputs.
-- **Adding a service.** Add an entry to `SERVICES` (copy an existing one), run `npm run og` for its
+- **Adding a service.** Add an entry to `CORE_SERVICES` in `content/site.mjs` or `MORE_SERVICES` in
+  `content/services-more.mjs` (copy an existing one), add it to a stage in `STAGES` (or it will not appear in
+  the menu or the footer), its packages to `PACKAGES` in `content/pricing.mjs` if it has fixed prices, and
+  any rules it must follow as `compliance`. Then run `npm run og` for its
   share image `public/assets/og/<slug>.jpg`, link it from the home page's capability cards in
   `src/pages/index.astro` if it fits one, and add a canonical `Link` header for its `index.md` in
   `firebase.json`. The services hub, every footer and the breadcrumbs follow on their own. Its
@@ -237,13 +175,13 @@ unpinned.
   and related lists follow from the content file.
 - **Structured data** comes from `src/lib/schema.mjs`. The home page's visible FAQ is rendered from the
   same `HOME.faqs`, so the two always match word for word, as Google requires.
-- **Offices.** `SITE.offices` has two offices. Bengaluru is the registered head office, with its full
-  street address; it is the Organization's `address`. Mathura is the regional office where the team
-  works; it is a `ProfessionalService` department in the schema and is the verified Google Business
-  Profile. Both cities are in `areaServed` and the copy. Write Mathura's street and postal code exactly
-  as on the Business Profile. Never put the Bengaluru address on a Business Profile: nobody works there
-  day to day, so Google would suspend it. A made-up or mismatched address gets a profile suspended and
-  the structured data distrusted.
+- **Offices.** `SITE.offices` has two (owner's decision D3): the founder's office in Koramangala, Bengaluru,
+  which is also the registered office and the Organization's `address`; and the studio in Vrindavan,
+  Mathura, where the team works, which is the verified Google Business Profile, a `ProfessionalService`
+  department in the schema and the subject of /mathura-vrindavan/. Write the studio's street and postal code
+  exactly as on the Business Profile, and put the profile's share link in `SITE.maps` (it becomes `hasMap`
+  and joins `sameAs`). Never put the Bengaluru address on a Business Profile unless people work there day to
+  day. The GSTIN is printed in every footer, on /trust/ and as `taxID`.
 - **After deploying:** run `npm run indexnow` (Bing, Yandex and the other IndexNow engines get every URL
   in the sitemap; the key file is `public/<32 hex>.txt`, which must stay deployed), submit
   `https://urobins.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools, and request
@@ -251,16 +189,18 @@ unpinned.
 - **Contact form.** Web3Forms relays submissions to the inbox behind `PUBLIC_WEB3FORMS_KEY`. Turn on
   hCaptcha for the form in the Web3Forms dashboard; the page renders Web3Forms' free-plan sitekey
   (`PUBLIC_HCAPTCHA_SITEKEY` overrides it). Every form also offers WhatsApp and email.
-- **Analytics.** GA4 events: `cta_click`, `whatsapp_click`, `discovery_call_click`, `estimate_completed`,
-  `contact_form_submit`. Mark any new CTA with `data-track` (and `data-track-label`) to have it counted. `www.urobins.com` should redirect to
+- **Analytics and consent.** Google Consent Mode v2 is set before GA4 loads: ads storage denied everywhere,
+  analytics denied by default in the EU, EEA, UK and Switzerland. Visitors on a European time zone get a
+  banner with "Accept analytics" and "Reject" given equal weight; "Cookie settings" in every footer reopens
+  it. The Meta Pixel (empty today) would load only after an explicit Accept. GA4 events: `cta_click`,
+  `whatsapp_click`, `discovery_call_click`, `estimate_completed`, `estimate_emailed`, `contact_form_submit`. Mark any new CTA with `data-track` (and `data-track-label`) to have it counted. `www.urobins.com` should redirect to
   `urobins.com` (Firebase custom domain redirect or a Cloudflare redirect rule); it does not serve the
   site on its own.
 - **The brand name.** Google autocorrects a brand it does not know yet ("urobins" to "robins"). The
   structured data lists the real aliases as `alternateName` (`SITE.alternateNames` for the company,
   `SITE.siteAlternateNames` for the website), the home FAQ says how to pronounce the name and names the
-  misspellings people search for, and the home page's `<h1>` (the hero kicker above the big serif line)
-  names the brand and its main services (one row on desktop and tablets, two balanced rows on phones,
-  which is why `placeMark` in `main.js` shows the phone brand mark from 126px of glass). Keep it to that: no hidden text and no pages per misspelling,
+  misspellings people search for, and the hero's eyebrow line above the `<h1>` names the brand and its
+  category (the `<h1>` itself states the promise, plan 1.1). Keep it to that: no hidden text and no pages per misspelling,
   which Google treats as spam.
 - **Firebase's default domains.** `theurobins.web.app` and `theurobins.firebaseapp.com` serve the same
   files as `urobins.com`. A one-line script at the top of every page's `<head>` (`BaseHead.astro`)
@@ -281,7 +221,7 @@ unpinned.
   if the agency ever ships one (an AI quote assistant, a client portal).
 - **Deploy contents.** `firebase.json` (one folder up) deploys `dist/`, which `npm run build` writes from
   scratch; its `predeploy` hook runs the build, so a deploy can never ship stale pages. Astro minifies
-  the CSS and JS, inlines the CSS into each page and names every script, font, image and video in
+  the CSS and JS, links the CSS as hashed files and names every script, font, image and video in
   `dist/_astro/` by its content hash, so `firebase.json` caches that folder for a year (`immutable`);
   `public/assets/` (share images, logos) keeps fixed URLs and a week. Pages revalidate on every visit
   (Firebase's CDN keeps them until the next deploy). Edit the sources, never `dist/`. A new service page
@@ -290,6 +230,57 @@ unpinned.
   need no `firebase.json` change. In Cloudflare,
   Caching > Browser Cache TTL should be "Respect Existing Headers", or Cloudflare raises the pages' and
   text files' lifetimes to its own.
+
+## Languages and location pages
+
+**Suggest, don't force.** English is the default at `/` and nothing ever redirects by language or
+location. Every other language is a static Astro i18n route under its own folder
+(`prefixDefaultLocale: false`), 14 in all:
+- India: Hinglish (`/hinglish/`, `hi-Latn`), Hindi `/hi/`, Bengali `/bn/`, Marathi `/mr/`, Telugu `/te/`,
+  Tamil `/ta/`, Gujarati `/gu/`, Kannada `/kn/`, Punjabi `/pa/`: the languages of the markets we sell into.
+  Priced in rupees plus GST.
+- Global: Spanish `/es/`, French `/fr/`, German `/de/`, Portuguese `/pt/` (pt-BR). `market: 'global'` in
+  `src/i18n/locales.mjs` prices them in approximate dollars before taxes, and Germany, Canada and the USA
+  have location pages in German, French and Spanish.
+- Left out on purpose (owner, 4 Dec 2026): languages under ~1% of customers, languages whose copy we cannot
+  stand behind, and anything that risks the layout: right-to-left (Urdu, Arabic) and rare scripts. Arabic
+  is the obvious next one for the UAE and Saudi pages, but needs a right-to-left audit of the whole site
+  first.
+`src/i18n/locales.mjs` holds each language's tag, script and market; fonts are the system's own per script
+(`html[data-script]` in style.css), and headings hyphenate and wrap on non-English pages so long words
+(German compounds, Tamil and Telugu) never overflow a phone. **Adding a language:** add it to `LOCALES`,
+add `src/i18n/dict/<code>.ts` (the build fails on any missing key), its offer line in
+`src/i18n/suggest.mjs`, its folder in `src/pages/<code>/` (copy any locale's four route files), and a
+`Content-Language` header in `firebase.json`; then check it on a 390px phone.
+- **Strings:** `src/i18n/dict/<locale>.ts`, typed by `src/i18n/types.ts`. `src/i18n/ui.ts` fails the build
+  if any language is missing a key. Keep tech terms (SEO, MVP, CRM, Pricing, UPI) in English.
+- **Which pages exist where** is decided only in `src/i18n/ui.ts`: the core pages (`/`, `/pricing/`,
+  `/contact/`) exist in every language; a location page exists in English and in its `accent` language;
+  everything else is English only, and the switcher sends that language's readers to its home page.
+- **Review gate:** a locale with `review: 'pending'` in `src/i18n/locales.mjs` builds and works but is
+  `noindex`, left out of `sitemap.xml` and of every hreflang cluster. Every language except English and
+  Hinglish is pending (drafts marked `TODO(native-review)`); flip one to `'done'` after a native
+  copywriter signs it off.
+- **SEO:** `PageShell` sets `<html lang>`, and `BaseHead` prints self-referencing hreflang plus
+  `x-default` (English) and `og:locale:alternate`. `npm run check` verifies `<html lang>` per folder, that
+  every cluster is reciprocal, and that no noindex page is in the sitemap or a cluster.
+- **Switcher:** `LanguageSwitcher.astro`, a `<details>` in the nav (desktop/tablet), an inline list in the
+  phone menu sheet and the footer. Plain links: works without JavaScript.
+- **Suggestion pill:** `src/scripts/lang-suggest.js`, loaded by `page.js` once the page is idle and drawn
+  `position: fixed` (no layout shift). Order: a remembered choice (`localStorage` `urobins_lang`) or
+  dismissal (`urobins_suggest`) stops it; then the browser language (bn, pa, hi); then a time zone abroad
+  (offers that country's page, in English); then, only on India's time zone, one GeoJS lookup for the
+  state (cached for the session, skipped if analytics was rejected; `PUBLIC_GEO_URL=''` turns it off).
+  Offers and the state/time-zone tables live in `src/i18n/suggest.mjs`, served as `virtual:lang-suggest`.
+  Test with `?suggest=hinglish|bn|pa|uae` (forces an offer) and `?suggest=reset`.
+- **Location pages:** one template (`src/components/LocationPage.astro`) fed by `content/locations.mjs`
+  (58 English pages, a `/locations/` hub, and a page in every language an entry has copy for: its
+  `hinglish`, `hi`, `ta`, `de` … fields; international entries may also carry `currency` and `rules`). Read the rules at the top of
+  that file: never claim an office we don't have, every entry needs its own intro and industries, no
+  invented local clients. Mathura keeps its own page (`/mathura-vrindavan/`; `/mathura/` 301s there).
+  Adding a location: add the entry, add its slug to the location Markdown `noindex` regex in
+  `firebase.json` (`npm run check` fails until you do), and for an international one map its time zones
+  in `src/i18n/suggest.mjs` if the pill should offer it.
 
 ## Accessibility and motion
 
@@ -302,7 +293,7 @@ unpinned.
   card labels and the team names are `h3`s.
 - Small type on ink stays above 4.5:1 (the phone team roles use the lifted `#8f8dff`, not `--brand-2`).
   The pages pass axe-core (WCAG 2.2 AA + best practices) on desktop and phone.
-- With `prefers-reduced-motion`, Lenis is disabled, and the counters,
-  reveals and loops render in their final state.
-- There is no loader: the home page is interactive from the first frame while the hero's entrance plays (about 1.3s), and a 4-second safety timeout in the head unhides the hero copy if the script never runs.
+- With `prefers-reduced-motion`, the hero does not animate, the WebGL glass, the torch and the magnets never start, and the
+  scenes, reveals and loops render in their final state.
+- There is no loader: the home page is interactive from the first frame; its entrance is CSS only.
 - Nothing blocks the context menu, shortcuts, text selection or saving images.

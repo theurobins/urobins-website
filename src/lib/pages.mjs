@@ -4,11 +4,22 @@
 import { getCollection } from 'astro:content';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SITE, HOME, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG, TEAM, GLANCE, ENGAGEMENT, SERVICES_PAGE, SOLUTIONS_PAGE, ESTIMATE_PAGE, LEGAL } from '../../content/site.mjs';
+import { SITE, HOME, STAGES, SERVICES, ABOUT, CONTACT, PORTFOLIO, BLOG, TEAM, GLANCE, ENGAGEMENT, SERVICES_PAGE, SOLUTIONS_PAGE, ESTIMATE_PAGE, ESTIMATE_NOTICE, LEGAL } from '../../content/site.mjs';
 import { WORK } from '../../content/work.mjs';
 import { SOLUTIONS } from '../../content/solutions.mjs';
-import { PROBLEMS, SCOPES, ADDONS, USD_RATE, AGENCY_TIME, MAX_DAYS } from '../../content/estimate.mjs';
+import { PRODUCTS, SCOPES, MIN_DAYS, MAX_DAYS, EXCLUSIONS, PRICE_REASONS, QUOTE_NOTE } from '../../content/estimate.mjs';
 import { lastmod } from './lastmod.mjs';
+import { PRICING_PAGE, TRUST_PAGE, EDITORIAL_PAGE, LOCAL_PAGE, CALC_PAGE } from '../../content/pages-more.mjs';
+import { PACKAGES, MODULES, EXAMPLE_BUNDLE } from '../../content/pricing.mjs';
+import { TERMS, SERVICE_LEVELS, PAYMENT_SAFETY } from '../../content/terms.mjs';
+import { CALC_FIELDS } from './calc.mjs';
+import { LOCATIONS, TEMPLATE_LOCATIONS, locationPath } from '../../content/locations.mjs';
+import { PRICING as PRICES } from './pricing-inputs.mjs';
+import { REGIONS, STATUS as REGIONAL_STATUS } from '../../content/regional-pricing.mjs';
+import { t, prefixed, isIndexable, OTHER_LOCALES } from '../i18n/ui';
+
+// a dictionary's strings, its template functions included, as a lastmod input (JSON drops functions)
+const dict = (x) => JSON.parse(JSON.stringify(x, (k, v) => (typeof v === 'function' ? v.toString() : v)));
 
 // newest first
 export async function getPosts() {
@@ -31,22 +42,42 @@ export async function pages() {
   const cards = (list) => list.map((x) => (x.data ? [x.id, x.data.heading] : [x.slug, x.name]));
   const related = (slugs) => [...WORK.filter((w) => w.related.some((r) => slugs.includes(r))), ...posts.filter((p) => p.data.related.some((r) => slugs.includes(r)))];
   const list = [
-    ['/', [SITE, HOME, TEAM, GLANCE, homeSource(), cards(WORK), cards(homeGuides(posts)), SOLUTIONS.map((s) => [s.slug, s.short])]],
-    ['/services/', [SERVICES_PAGE, ENGAGEMENT, SERVICES.map((s) => [s.slug, s.name, s.blurb]), SOLUTIONS.map((s) => [s.slug, s.name])]],
+    ['/', [SITE, HOME, STAGES, TEAM, GLANCE, homeSource(), cards(WORK), cards(homeGuides(posts)), SOLUTIONS.map((s) => [s.slug, s.short])]],
+    ['/services/', [SERVICES_PAGE, ENGAGEMENT, STAGES, SERVICES.map((s) => [s.slug, s.name, s.blurb]), SOLUTIONS.map((s) => [s.slug, s.name])]],
     ...SERVICES.map((s) => [`/${s.slug}/`, [s, SITE.booking, cards(related([s.slug]))]]),
     ['/solutions/', [SOLUTIONS_PAGE, SOLUTIONS.map((s) => [s.slug, s.name, s.description])]],
     ...SOLUTIONS.map((s) => [`/solutions/${s.slug}/`, [s, cards(related(s.services))]]),
-    ['/estimate/', [ESTIMATE_PAGE, PROBLEMS, SCOPES, ADDONS, USD_RATE, AGENCY_TIME, MAX_DAYS, SITE.booking]],
-    ['/about/', [ABOUT, TEAM, GLANCE, SITE.offices, SITE.commitments, HOME.process, SITE.social]],
+    ['/estimate/', [ESTIMATE_PAGE, ESTIMATE_NOTICE, PRODUCTS, SCOPES, MIN_DAYS, MAX_DAYS, EXCLUSIONS, PRICE_REASONS, QUOTE_NOTE, SITE.booking]],
+    ['/about/', [ABOUT, TEAM, GLANCE, SITE.offices, SITE.commitments, STAGES, SITE.social]],
     ['/portfolio/', [PORTFOLIO, WORK.map((w) => [w.slug, w.name, w.kind, w.industry, w.summary])]],
     ...WORK.map((w) => [`/portfolio/${w.slug}/`, [w]]),
     ['/blog/', [BLOG, posts.map((p) => [p.id, p.data.heading, p.data.description, p.data.published])]],
     ...posts.map((p) => [`/blog/${p.id}/`, [p.data, p.body]]),
     ['/contact/', [CONTACT, ENGAGEMENT, SITE.email, SITE.support, SITE.phone, SITE.offices, SITE.social, SITE.booking]],
+    ['/pricing/', [PRICING_PAGE, PACKAGES, MODULES, EXAMPLE_BUNDLE, PRODUCTS, SCOPES, EXCLUSIONS, PRICE_REASONS, STAGES]],
+    ['/trust/', [TRUST_PAGE, TERMS, SERVICE_LEVELS, PAYMENT_SAFETY, HOME.aiUse, SITE.legal, SITE.offices]],
+    ['/editorial-standards/', [EDITORIAL_PAGE]],
+    ['/mathura-vrindavan/', [LOCAL_PAGE, SITE.offices, SITE.reply, SITE.maps, PRODUCTS, cards(WORK)]],
+    ['/lead-calculator/', [CALC_PAGE, CALC_FIELDS]],
     ['/privacy-policy/', [LEGAL.privacy]],
     ['/terms/', [LEGAL.terms]],
+    // the location pages (content/locations.mjs) and their hub
+    ['/locations/', [LOCATIONS.map((l) => [l.slug, l.name, l.kind, l.accent])]],
+    ...TEMPLATE_LOCATIONS.map((l) => [locationPath(l), [l, dict(t('en').location), PRODUCTS, SITE.offices, cards(WORK), REGIONS, REGIONAL_STATUS]]),
   ];
-  return list.map(([path, inputs]) => ({ path, lastmod: lastmod(path, inputs) }));
+  // the localized pages: the core pages in every language, and each location page in every language
+  // it has copy for. A language still awaiting native review is built but kept out of the sitemap (noindex)
+  const localized = OTHER_LOCALES.flatMap((code) => [
+    [prefixed(code, '/'), [dict(t(code)), STAGES, cards(WORK)], code],
+    [prefixed(code, '/pricing/'), [dict(t(code).pages.pricing), PRICES, REGIONS, REGIONAL_STATUS], code],
+    [prefixed(code, '/contact/'), [dict(t(code).pages.contact), SITE.offices, SITE.booking], code],
+    ...LOCATIONS.filter((l) => l[code])
+      .map((l) => [prefixed(code, locationPath(l)), [l, dict(t(code).location), PRODUCTS, SITE.offices, cards(WORK), REGIONS, REGIONAL_STATUS], code]),
+  ]);
+  return [
+    ...list.map(([path, inputs]) => ({ path, lastmod: lastmod(path, inputs) })),
+    ...localized.map(([path, inputs, code]) => ({ path, lastmod: lastmod(path, inputs), noindex: !isIndexable(code) })),
+  ];
 }
 
 export async function lastmodOf(path) {
@@ -55,5 +86,5 @@ export async function lastmodOf(path) {
 
 // the newest date across the site (llms-full.txt's "Last updated")
 export async function siteUpdated() {
-  return (await pages()).map((p) => p.lastmod).sort().at(-1);
+  return (await pages()).filter((p) => !p.noindex).map((p) => p.lastmod).sort().at(-1);
 }

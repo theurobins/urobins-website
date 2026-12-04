@@ -24,10 +24,19 @@ const postal = (o) => ({
 });
 const head = SITE.offices.find((o) => o.kind === 'head');
 const regional = SITE.offices.filter((o) => o.kind === 'regional');
-// the Organization's address is the registered head office (Bengaluru)
+// the Organization's address is the founder's office, which is also the registered office (Bengaluru)
 const address = postal(head);
-// the regional office as a local business of its own: this is the one the Google Business Profile
-// describes, so its name (the plain brand name, as on the profile), address and phone must match it
+// the profiles that are the company (social, and the studio's Business Profile once its link is in)
+const sameAs = [...SITE.social.map(([, h]) => h), ...(SITE.maps ? [SITE.maps] : [])];
+// company identifiers (plan 0.5): only the ones the owner has confirmed are printed
+const ids = {
+  ...(SITE.legal.legalName && { legalName: SITE.legal.legalName }),
+  ...(SITE.legal.gstin && { taxID: SITE.legal.gstin }),
+  ...(SITE.legal.foundingDate && { foundingDate: SITE.legal.foundingDate }),
+  ...(SITE.legal.cin && { identifier: { '@type': 'PropertyValue', propertyID: 'CIN', value: SITE.legal.cin } }),
+};
+// the studio as a local business of its own: this is the one the Google Business Profile describes,
+// so its name (the plain brand name, as on the profile), address and phone must match it
 const departments = regional.map((o) => ({
   '@type': 'ProfessionalService',
   '@id': `${SITE.origin}/#office-${o.city.toLowerCase()}`,
@@ -38,6 +47,7 @@ const departments = regional.map((o) => ({
   telephone: SITE.phone.replace(' ', '-'),
   email: SITE.email,
   address: postal(o),
+  ...(SITE.maps && { hasMap: SITE.maps }),
   parentOrganization: { '@id': `${SITE.origin}/#organization` },
 }));
 const areaServed = [
@@ -55,6 +65,7 @@ const organization = {
   '@type': 'Organization',
   '@id': ORG,
   name: SITE.name,
+  ...ids,
   alternateName: SITE.alternateNames,
   url: `${SITE.origin}/`,
   logo,
@@ -83,7 +94,7 @@ const organization = {
       availableLanguage: ['English'],
     },
   ],
-  sameAs: SITE.social.map(([, h]) => h),
+  sameAs,
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Urobins services',
@@ -105,7 +116,7 @@ const orgRef = {
   email: SITE.email,
   telephone: phoneLd,
   address,
-  sameAs: SITE.social.map(([, h]) => h),
+  sameAs,
 };
 
 const websiteRef = { '@type': 'WebSite', '@id': WEBSITE, url: `${SITE.origin}/`, name: SITE.name, publisher: { '@id': ORG } };
@@ -453,3 +464,33 @@ export function legalLd(kind, date) {
     ],
   };
 }
+
+// ---------- the pages added in the Dec 2026 overhaul ----------
+// a plain page node with its breadcrumb, plus any extra nodes (an offer catalogue, an FAQ, an app)
+// lang: the page's language (hi-Latn, bn, pa for the localized pages); crumbs: [[name, path], ...] after
+// Home, when the page sits deeper than one level (a city under its state)
+export function pageLd({ path, title, description, crumb, crumbs, date, og = '/assets/og/home.jpg', type = 'WebPage', extra = [], lang = 'en' }) {
+  const url = abs(path);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      orgRef,
+      websiteRef,
+      webPage(type, url, title, description, date, og, { about: { '@id': ORG }, inLanguage: lang }),
+      ...extra.map((x) => (typeof x === 'function' ? x(url) : x)),
+      breadcrumb(url, crumbs || [[crumb, path]]),
+    ],
+  };
+}
+// the FAQ node for a page (questions as [q, a])
+export const faqNode = (faqs) => (url) => faqLd(url, faqs);
+// an offer for a priced package: INR, before GST (valueAddedTaxIncluded false)
+export const offerNode = (name, price, url, unitText) => {
+  const spec = Array.isArray(price)
+    ? { '@type': 'PriceSpecification', minPrice: price[0], maxPrice: price[1], priceCurrency: 'INR', valueAddedTaxIncluded: false }
+    : { '@type': 'PriceSpecification', price, priceCurrency: 'INR', valueAddedTaxIncluded: false };
+  return { '@type': 'Offer', name, url, priceSpecification: unitText ? { ...spec, unitText } : spec, seller: { '@id': ORG } };
+};
+// the studio as the local business its Google Business Profile describes (same @id as the Organization's
+// department, so the two are one entity)
+export const studioRef = { '@id': `${SITE.origin}/#office-${regional[0].city.toLowerCase()}` };

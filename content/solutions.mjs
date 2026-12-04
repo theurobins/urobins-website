@@ -6,6 +6,11 @@
 // Fields: `short` is the label on the home page wall, `kind`/`acc` its CSS mockup and accent colour,
 // `services` the related service pages, `milestones` a realistic 45-day MVP plan.
 
+import { baseRange } from './estimate.mjs';
+import { range } from '../src/lib/money.mjs';
+
+const P = (id) => range(baseRange(id));
+
 export const SOLUTIONS = [
   {
     slug: 'fintech-dashboard',
@@ -59,9 +64,9 @@ export const SOLUTIONS = [
     short: 'Healthcare app',
     kind: 'phone',
     acc: '#38d996',
-    title: 'Healthcare App Development in India | Urobins',
-    description: 'Healthcare apps and portals for clinics, labs and health startups: bookings, teleconsultation, records and ABDM-ready data, with privacy built in from day one.',
-    eyebrow: 'Healthcare app development',
+    title: 'Healthcare App, Clinic CRM & Doctor Marketing in India | Urobins',
+    description: 'Healthcare apps, clinic CRMs and digital marketing for doctors, clinics and hospitals in India: bookings, teleconsultation, records and patient follow-up.',
+    eyebrow: 'Healthcare apps, clinic CRM & marketing',
     h1Html: ['Healthcare apps', '<em>patients actually use</em>'],
     lede: 'Appointment and teleconsultation apps, patient portals, lab and pharmacy ordering and clinic back offices, built to be simple for patients, quick for staff and careful with health data.',
     problem: [
@@ -94,8 +99,10 @@ export const SOLUTIONS = [
       ['Is the app ready for ABDM and ABHA?', 'We design the data model and consent flows so ABDM integration can be added cleanly, and integrate it when your product and registration require it.'],
       ['How do you protect patient data?', 'Encryption, strict role-based access, consent records, audit logs and backups in cloud accounts you own, plus a privacy review before launch.'],
       ['Do you build for both patients and staff?', 'Yes. Most projects need a patient app or site and a staff dashboard; we design both together so the data flows cleanly between them.'],
+      ['Can you build a CRM for clinics or hospitals?', 'Yes. Enquiries, appointments, follow-ups and WhatsApp reminders in one place, with patient details visible only to the staff who need them.'],
+      ['Do you do digital marketing for doctors and clinics?', 'Yes. Local SEO and the Google Business Profile, search ads for the treatments people look for, and WhatsApp appointment reminders, kept within the rules that apply to medical advertising in India.'],
     ],
-    services: ['mobile-app-development', 'web-development', 'cloud-devops'],
+    services: ['mobile-app-development', 'crm-development', 'digital-marketing', 'web-development', 'cloud-devops'],
     work: [],
   },
   {
@@ -229,8 +236,9 @@ export const SOLUTIONS = [
       ['Can it connect to hotel or flight inventory?', 'Yes, through supplier or aggregator APIs where you have access. Many operators start with their own packages and add inventory APIs later.'],
       ['Do you handle part-payments and refunds?', 'Yes. Deposits, balance reminders, cancellation rules and refunds are part of the booking flow.'],
       ['How do we compete with aggregators?', 'With fast direct booking, destination content that ranks in search and WhatsApp service travellers like. Our SEO and digital marketing team can run that growth after launch.'],
+      ['Can you build a CRM for a travel agency?', 'Yes. Enquiries from your site, ads and WhatsApp in one pipeline, with quotes, itineraries, payment reminders and follow-ups tracked for every traveller.'],
     ],
-    services: ['mobile-app-development', 'web-development', 'seo-services'],
+    services: ['mobile-app-development', 'web-development', 'seo-services', 'crm-development'],
     work: [],
   },
   {
@@ -274,8 +282,10 @@ export const SOLUTIONS = [
       ['Do you handle subscriptions with GST?', 'Yes. We set up Razorpay or Stripe subscriptions with GST-compliant invoices for Indian customers and international billing where you need it.'],
       ['Will the marketing site rank on Google?', 'We build it for search from the first commit: fast pages, structured data, clean URLs and content mapped to search intent. Rankings still take time and content, which our SEO team can help with.'],
       ['Can you take over an existing SaaS codebase?', 'Yes. We start with a technical audit, then improve and extend what you have instead of rebuilding by default.'],
+      ['Do you design UI/UX for SaaS products?', 'Yes. Onboarding, dashboards, billing and settings flows designed in Figma and tested with real users before any code, then built by the same team.'],
+      ['Can you run B2B lead generation for our SaaS?', 'Yes. LinkedIn and Google Search campaigns, content offers and free-trial or demo funnels, with every lead scored and synced to your CRM.'],
     ],
-    services: ['web-development', 'mvp-development', 'seo-services'],
+    services: ['web-development', 'mvp-development', 'seo-services', 'ui-ux-branding', 'lead-generation'],
     work: ['urobins', 'couponbaazi'],
   },
   {
@@ -284,10 +294,10 @@ export const SOLUTIONS = [
     short: 'E-commerce app',
     kind: 'shop',
     acc: '#ff6a3d',
-    title: 'E-commerce Store & App Development in India | Urobins',
-    description: 'Shopify and custom e-commerce stores and apps for Indian brands: fast product pages, UPI and COD checkout, shipping, GST invoices and marketing that sells.',
-    eyebrow: 'E-commerce development',
-    h1Html: ['E-commerce stores', '<em>that sell, not just list</em>'],
+    title: 'Shopify & E-commerce Website Development Company India | Urobins',
+    description: 'Shopify and e-commerce website development company in India: stores and apps with UPI and COD, shipping, GST invoices and marketing that sells.',
+    eyebrow: 'Shopify & e-commerce development company',
+    h1Html: ['Shopify and e-commerce stores', '<em>that sell, not just list</em>'],
     lede: 'Shopify stores, custom storefronts and shopping apps for D2C brands and retailers: fast product pages, a checkout that converts, shipping and invoicing that run themselves, and marketing to bring buyers in.',
     problem: [
       'A store can look beautiful and still lose sales to slow pages, confusing product choices or a checkout that asks for too much. Every extra second and step costs orders.',
@@ -318,9 +328,11 @@ export const SOLUTIONS = [
       ['Shopify or a custom e-commerce website?', 'Shopify suits most brands launching or growing a catalogue, because it handles checkout, hosting and apps. Custom builds make sense for marketplaces, unusual pricing or deep integrations. We recommend after discovery.'],
       ['Can you add cash on delivery and UPI?', 'Yes. We set up UPI, cards, netbanking and COD through Indian gateways, with rules that limit risky COD orders.'],
       ['Do you build shopping apps too?', 'Yes. We build Flutter apps for iOS and Android that share the store’s catalogue and orders.'],
-      ['Will you help us get sales after launch?', 'Yes. Our SEO and digital marketing team runs Google and Meta campaigns and SEO, tracked to revenue.'],
+      ['Will you help us get sales after launch?', 'Yes. Our performance marketing team runs Google Shopping, Performance Max and Meta catalogue ads optimised for return on ad spend, with UGC videos from our content studio and SEO, all tracked to revenue.'],
+      ['How much does an e-commerce website cost in India?', `An online store with UPI and COD, shipping, GST invoices and a sales dashboard costs ${P('store')} plus 18% GST with us, on Shopify or custom-built. Shopify’s own plan, paid apps and payment gateway fees are paid to them at cost, in your name.`],
+      ['Are you a Shopify development company?', 'Yes. We build Shopify stores with custom themes, Indian payments and shipping apps, move stores over from WooCommerce and other platforms, and build custom when Shopify does not fit.'],
     ],
-    services: ['web-development', 'digital-marketing', 'seo-services'],
+    services: ['web-development', 'performance-marketing', 'content-studio', 'seo-services'],
     work: ['swarica', 'ajar-organics'],
   },
   {
@@ -329,11 +341,13 @@ export const SOLUTIONS = [
     short: 'Real-estate portal',
     kind: 'crm',
     acc: '#3fd1ff',
-    title: 'Real Estate Portal & Property App Development | Urobins',
-    description: 'Property portals and real-estate CRMs: search by city, locality and budget, free owner listings, lead routing and WhatsApp follow-up. See our live 95Acre build.',
-    eyebrow: 'Real-estate portal development',
-    h1Html: ['Real-estate portals', '<em>built the way India searches</em>'],
-    lede: 'Property listing portals, builder and project websites and real-estate CRMs: search by city, locality and budget, listings owners can post themselves, and every enquiry routed to the right person fast.',
+    // the industry whose buyers search the whole idea-to-revenue chain (keyword research, 3 Dec 2026):
+    // marketing, leads, CRM, WhatsApp and SEO "for real estate", plus portals
+    title: 'Real Estate Digital Marketing, CRM & Portal Development | Urobins',
+    description: 'Digital marketing, lead generation, CRM and WhatsApp follow-up for real-estate builders and brokers, plus property portals. See our live 95Acre build.',
+    eyebrow: 'Real estate: marketing, CRM & portals',
+    h1Html: ['Real-estate marketing, CRM', '<em>and portals, from one team</em>'],
+    lede: 'Digital marketing and lead generation for builders and brokers, real-estate CRMs with WhatsApp follow-up, and property portals and project websites: search by city, locality and budget, and every enquiry routed to the right person fast.',
     problem: [
       'Property buyers start with a place, a type and a budget, and they describe them their own way: plots in gaj, flats by BHK, prices in lakh and crore. Search that ignores this frustrates them.',
       'For brokers and builders, the money is in the follow-up. Leads from portals, ads and WhatsApp scatter across phones and spreadsheets, and the slowest reply loses the deal.',
@@ -364,8 +378,12 @@ export const SOLUTIONS = [
       ['Can owners post properties for free?', 'Yes. Free self-serve posting with sign-in is standard, and you can add paid plans, featured listings or moderation as you grow.'],
       ['Can enquiries go straight to agents on WhatsApp?', 'Yes. Leads are assigned by locality, project or round robin, and the agent gets a WhatsApp alert with the details.'],
       ['Will the portal rank for local property searches?', 'We build city and locality pages, fast listing pages and structured data from the start. Rankings then grow with fresh listings and content.'],
+      ['Are you a digital marketing agency for real estate?', 'Yes. For builders, brokers and property portals we run project-wise Google and Meta lead campaigns, landing pages with RERA details, social media and SEO for city and locality searches, and track every lead to a site visit.'],
+      ['How do you generate real-estate leads?', 'Google Search for people looking in your city and budget, Meta lead forms and click-to-WhatsApp ads for new launches, and portal leads, all landing in one CRM with an instant WhatsApp reply and site-visit reminders.'],
+      ['Does WhatsApp marketing work for real estate?', 'Yes, with opted-in contacts on the official WhatsApp Business Platform: launch updates, price lists and site-visit reminders, with every reply logged in your CRM.'],
+      ['Do you work with builders, construction firms and interior designers?', 'Yes. They get the same mix: project or portfolio websites, lead campaigns, a CRM for enquiries and quotes, and WhatsApp follow-up.'],
     ],
-    services: ['web-development', 'crm-development', 'seo-services'],
+    services: ['lead-generation', 'crm-development', 'digital-marketing', 'business-automation', 'web-development', 'seo-services'],
     work: ['95acre'],
   },
   {
@@ -453,9 +471,11 @@ export const SOLUTIONS = [
       ['Can a restaurant really get customers to order direct?', 'Many regulars will, if ordering is as easy as an aggregator and there is a reason to switch, such as a lower price or loyalty points. We build the ordering, and our marketing team can run the campaigns that move regulars over.'],
       ['Do we need our own delivery riders?', 'No. You can use your own riders with our rider app, a third-party delivery partner through its API, or both.'],
       ['Does it work for multiple outlets or a cloud kitchen?', 'Yes. Outlets, delivery zones, menus and timings are managed from one admin, with orders routed to the right kitchen.'],
+      ['Do you do social media marketing for restaurants and hotels?', 'Yes. Reels, posts and local ads that bring people to order direct or book a table or room, run by our social media team alongside the ordering site.'],
+      ['Can we send WhatsApp offers to our customers?', 'Yes, to customers who opted in, through the official WhatsApp Business Platform: order updates, offers and booking reminders for restaurants and hotels.'],
       ['What does the order tracking look like?', 'Customers get a live map and ETA from kitchen to door. The order-tracking screen sketched on our home page, an order on its way from Koramangala to Indiranagar, is an illustration of that flow rather than a client project.'],
     ],
-    services: ['mobile-app-development', 'web-development', 'digital-marketing'],
+    services: ['mobile-app-development', 'web-development', 'social-media-management', 'business-automation'],
     work: [],
   },
 ];

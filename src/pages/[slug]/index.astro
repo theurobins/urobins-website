@@ -1,7 +1,10 @@
 ---
 // One page per service in content/site.mjs (SERVICES), each aimed at one cluster of searches. Its case
-// studies (content/work.mjs `related`) and guides (a post's `related`) are listed automatically
+// studies (content/work.mjs `related`) and guides (a post's `related`) are listed automatically. Its
+// prices come from content/pricing.mjs (PACKAGES), its fine print from the service's `compliance`
 import { SITE, SERVICES } from '../../../content/site.mjs';
+import { PACKAGES, priceLabel } from '../../../content/pricing.mjs';
+import { EXCLUSIONS } from '../../../content/estimate.mjs';
 import PageShell from '../../components/PageShell.astro';
 import Glass from '../../components/Glass.astro';
 import Arrow from '../../components/Arrow.astro';
@@ -24,6 +27,9 @@ const n = s.process.length;
 const bookKind = s.booking || 'discuss';
 const work = workFor(s.slug);
 const guides = postsFor(await getPosts(), [s.slug]).slice(0, 3);
+const packages = PACKAGES[s.slug] || [];
+// the free idea session books straight from its hero; every other service offers a free call
+const bookLabel = s.slug === 'idea-session' ? 'Book your free idea session' : 'Book a free call';
 const head = {
   title: s.title,
   description: s.description,
@@ -50,8 +56,10 @@ const head = {
         <div class="page-hero__foot">
           <p class="page-hero__lede">{s.lede}</p>
           <div class="page-hero__actions">
-            <a class="pill pill--brand pill--lg" href={booking(bookKind)} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label={`${s.slug}_hero_book`}>Book a free 15-min call <Arrow /></a>
-            <a class="pill pill--glass pill--lg" href="/estimate/" data-track="cta_click" data-track-label={`${s.slug}_hero_estimate`}>Get a rough estimate</a>
+            <a class="pill pill--brand pill--lg" href={booking(bookKind)} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label={`${s.slug}_hero_book`}>{bookLabel} <Arrow /></a>
+            {packages.length > 0
+              ? <a class="pill pill--glass pill--lg" href="#prices" data-track="cta_click" data-track-label={`${s.slug}_hero_prices`}>See prices</a>
+              : <a class="pill pill--glass pill--lg" href="/estimate/" data-track="cta_click" data-track-label={`${s.slug}_hero_estimate`}>See your price in 2 minutes</a>}
           </div>
         </div>
         <ul class="page-hero__chips">
@@ -77,6 +85,30 @@ const head = {
       </ul>
     </section>
 
+    {packages.length > 0 && (
+      <section class="sp-sec" id="prices" aria-labelledby="prices-title">
+        <div class="section__head" data-rv>
+          <p class="eyebrow">Prices</p>
+          <h2 class="section__title" id="prices-title" set:html={lines(['Fixed prices,', '<em>written down</em>'])} />
+          <p class="section__lede">Every price is for a defined scope, plus 18% GST, with what one unit of work buys stated up front. A written proposal confirms it before you pay anything. <a href="/pricing/">How our pricing works</a>.</p>
+        </div>
+        <ul class={`price-grid price-grid--${Math.min(packages.length, 3)}`}>
+          {packages.map((p: any) => (
+            <li class="price" data-rv>
+              <h3 class="price__name">{p.name}</h3>
+              <p class="price__amount">{priceLabel(p)}</p>
+              <dl class="price__facts">
+                <div><dt>What it buys</dt><dd>{p.unit}</dd></div>
+                <div><dt>Timeline</dt><dd>{p.time}</dd></div>
+              </dl>
+              <ul class="price__points">{p.points.map((x: string) => <li>{x}</li>)}</ul>
+            </li>
+          ))}
+        </ul>
+        <p class="price__note">Not in the price: {EXCLUSIONS.slice(1).map((x) => x.replace(/\.$/, '').toLowerCase()).join('; ')}.</p>
+      </section>
+    )}
+
     <section class="sp-sec why" aria-labelledby="why-title">
       <div class="why__head" data-rv>
         <p class="eyebrow">Why Urobins</p>
@@ -98,8 +130,8 @@ const head = {
     <section class="sp-sec" aria-labelledby="steps-title">
       <div class="section__head" data-rv>
         <p class="eyebrow">How we work</p>
-        <h2 class="section__title" id="steps-title" set:html={lines(['Four steps,', '<em>one team</em>'])} />
-        <p class="section__lede">A fixed-scope first sprint, then a working build to review every two weeks until launch and beyond.</p>
+        <h2 class="section__title" id="steps-title" set:html={lines(['How it', '<em>works</em>'])} />
+        <p class="section__lede">The same team from the first conversation to the result, with progress you can see at every step.</p>
       </div>
       <ol class="steps">
         {s.process.map(([t, d], i) => (
@@ -132,6 +164,19 @@ const head = {
     )}
 
     {s.slug === 'mvp-development' && <TrustModels id="mvp-engage" />}
+
+    {s.compliance && (
+      <section class="sp-sec" aria-labelledby="rules-title">
+        <div class="section__head" data-rv>
+          <p class="eyebrow">Rules we follow</p>
+          <h2 class="section__title" id="rules-title" set:html={lines(['Done properly,', '<em>by the rules</em>'])} />
+          <p class="section__lede">What the law, the platforms and our own terms ask of this work, and how we meet it. <a href="/trust/">All our terms</a>.</p>
+        </div>
+        <ul class="rules">
+          {s.compliance.map(([t, d]: string[]) => <li data-rv><h3>{t}</h3><p>{d}</p></li>)}
+        </ul>
+      </section>
+    )}
 
     <section class="sp-sec" aria-labelledby="facts-title">
       <div class="facts" data-rv>
@@ -169,7 +214,7 @@ const head = {
       <div class="qa__head" data-rv>
         <p class="eyebrow">FAQ</p>
         <h2 class="section__title" id="faq-title" set:html={lines(['Questions,', '<em>answered</em>'])} />
-        <p class="section__lede">Something else on your mind? <a href={wa(s.whatsappText)} target="_blank" rel="noopener">Ask us directly</a>; we reply within one business day.</p>
+        <p class="section__lede">Something else on your mind? <a href={wa(s.whatsappText)} target="_blank" rel="noopener">Ask us directly</a>; a person replies {SITE.reply.inline}.</p>
       </div>
       <div class="faq qa__list" data-rv>
         {s.faqs.map(([q, a]) => (
@@ -196,8 +241,8 @@ const head = {
     <section class="sp-sec" aria-labelledby="related-title">
       <div class="section__head" data-rv>
         <p class="eyebrow">More from Urobins</p>
-        <h2 class="section__title" id="related-title" set:html={lines(['Everything under', '<em>one roof</em>'])} />
-        <p class="section__lede">Most products need more than one of these. One accountable team means nothing gets lost between agencies. <a href="/services/">See every service</a>.</p>
+        <h2 class="section__title" id="related-title" set:html={lines(['One team,', '<em>every stage</em>'])} />
+        <p class="section__lede">From the first idea to paying customers, one accountable team means nothing gets lost between agencies. <a href="/services/">See every service</a>.</p>
       </div>
       <ul class="rel">
         {others.map((o, i) => (

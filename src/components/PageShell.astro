@@ -1,11 +1,14 @@
 ---
-// The document around a service page or the 404: head, shared symbols, nav, footer, call button and
-// the pages' small script (page.js: no GSAP or Lenis). The page fills <main>.
+// The document around every page, the home page included: head, shared symbols, nav, footer, call
+// button and the pages' small script (page.js: no GSAP or Lenis). The page fills <main>.
+// `locale` (default English) sets <html lang>, the hreflang cluster, the nav and footer strings and the
+// language switcher's links (src/i18n/ui.ts). A page in a language still under review is noindex.
 import BaseHead from './BaseHead.astro';
 import Symbols from './Symbols.astro';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import BookCall from './BookCall.astro';
+import { LOCALES, splitPath, isIndexable, alternates, switcherLinks, type Locale } from '../i18n/ui';
 import '../styles/style.css';
 import '../styles/page.css';
 
@@ -16,29 +19,36 @@ interface Props {
   // which Cal.com call the floating button and the footer offer ('discuss' or 'scaling')
   bookKind?: string;
   footer: { ctaHtml: string[]; waText: string; current?: string | null };
+  // the torch-lit nav logo (on by default, every page)
+  torch?: boolean;
+  locale?: Locale;
 }
-const { head, bodyClass, waText, bookKind = 'discuss', footer } = Astro.props;
+const { head, bodyClass, waText, bookKind = 'discuss', footer, torch = true, locale = 'en' } = Astro.props;
+// the page's English path, which keys its other languages ('/hinglish/pricing/' -> '/pricing/')
+const [, enPath] = splitPath(head.path);
+const indexable = isIndexable(locale) && !head.noindex;
+const langLinks = switcherLinks(locale, enPath);
 ---
 <!doctype html>
-<html lang="en">
+<html lang={LOCALES[locale].htmlLang} dir={LOCALES[locale].dir} data-theme="light" data-locale={locale} data-script={LOCALES[locale].script}>
 
 <head>
-<BaseHead {...head} />
+<BaseHead {...head} locale={locale} noindex={!indexable} alternates={indexable ? alternates(enPath) : []} markdown={locale === 'en' && head.markdown !== false} />
 </head>
 
 <body class={bodyClass}>
 
 <Symbols />
 
-<SiteHeader waText={waText} />
+<SiteHeader waText={waText} torch={torch} locale={locale} langLinks={langLinks} />
 
   <main id="main">
 <slot />
   </main>
 
-<SiteFooter {...footer} bookKind={bookKind} />
+<SiteFooter {...footer} bookKind={bookKind} locale={locale} langLinks={langLinks} />
 
-<BookCall kind={bookKind} />
+<BookCall kind={bookKind} locale={locale} />
 
   <script>
     import '../scripts/page.js';

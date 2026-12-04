@@ -1,12 +1,16 @@
-// What we build: four capability cards, each with a scene a business owner recognises: an online
-// store taking a UPI order; a release going live and a sale-day traffic spike absorbed; an Instagram
-// lead answered on WhatsApp and won; a business climbing to #1 on a "near me" search. Sample brands
-// and data throughout. The cards rise in as the section arrives; the loops only run while the
-// section is on screen. Phones get a numbered index instead.
+// The home page's five stage cards, each with a scene a founder recognises: a one-page plan from a
+// free idea session (Validate); an online store taking a UPI order (Build); a release going live and a
+// sale-day traffic spike absorbed (Launch); a business climbing to #1 on a "near me" search (Grow); an
+// Instagram lead answered on WhatsApp and won (Convert). Sample brands and data throughout. home.js
+// loads this module as the section comes near; the loops only run while the section is on screen.
+// Phones get a numbered index instead.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { revealRise } from './reveal.js';
 import { PHONE } from './breakpoints.js';
+
+// main.js used to register the plugin for the whole home page; this module now loads on its own
+gsap.registerPlugin(ScrollTrigger);
 
 // loops rewrite counters every frame: only touch the DOM when the text actually changes
 const setText = (el, v) => { v = String(v); if (el.textContent !== v) el.textContent = v; };
@@ -27,7 +31,27 @@ const art = (kind, c1, c2) => {
   return `<svg class="prod__art" viewBox="0 0 40 50" aria-hidden="true">${body}</svg>`;
 };
 
+// the sample plan in the Validate card
+const PLAN_ROWS = [
+  ['Who it is for', 'Clinics with 2 to 5 doctors that book on WhatsApp'],
+  ['Smallest version', 'Online slots, WhatsApp reminders, a patient list'],
+  ['Leave for later', 'Video consults and insurance claims'],
+  ['Biggest risk', 'Front-desk staff keep using the paper register'],
+  ['Budget and time', '₹3L–₹6L + GST · about 6 weeks'],
+];
+
 const scenes = {
+  // --- Validate: a free idea session's written plan, its rows checked off and a verdict stamped ---
+  plan: () => `<div class="scene scene--plan">
+    <div class="doc">
+      <div class="doc__hd"><b>One-page plan</b><span class="sample-pill" title="An illustrative plan, not client data">Sample</span></div>
+      <p class="doc__name">Clinic booking app<small>Free idea session · 45 min</small></p>
+      <ul class="doc__rows">${PLAN_ROWS.map(([k, v]) => `<li class="doc__row"><i class="doc__tick"></i><div><b>${k}</b><span>${v}</span></div></li>`).join('')}</ul>
+      <div class="doc__verdict"><span class="doc__stamp">Go: build it small</span><p>Test with three clinics before adding video consults.</p></div>
+    </div>
+    <div class="cal"><p class="cal__k">Free idea session</p><b>Tue, 11:00–11:45</b><span>Video call · a strategist and an engineer</span><div class="cal__who"><i>You</i><i>UR</i></div></div>
+    <div class="remind plan__sent"><i>📄</i><div><b>Your plan is ready</b><span>Within 48 hours of the call, yours to keep</span></div></div>
+  </div>`,
   apps: () => `<div class="scene scene--apps">
     <div class="shop">
       <div class="shop__bar"><i></i><i></i><i></i><span class="shop__url"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>yourbrand.in</span></div>
@@ -143,6 +167,7 @@ const scenes = {
 // the phone rows draw each scene at this design width, then scale it to fit
 const SCENE_W = 500;
 const INDEX = {
+  plan: { chips: ['Free idea session', 'One-page plan', 'Validation sprint', 'Pitch decks'] },
   apps: { chips: ['E-commerce', 'UPI & COD', 'iOS & Android', 'Order tracking', 'Web apps'] },
   dev: { chips: ['Zero-downtime deploys', 'Auto-scaling', 'Nightly backups', 'AWS', 'Google Cloud'] },
   crm: { chips: ['Instagram & Google leads', 'WhatsApp automation', 'Reminders', 'Pipeline reports'] },
@@ -225,7 +250,7 @@ function buildIndex(section, cards) {
   };
 }
 
-export function initCapabilities({ reduced }) {
+export function initCapabilities({ reduced, reveal = true }) {
   const section = document.querySelector('.caps');
   if (!section) return { resize() { } };
   const cards = [...section.querySelectorAll('.cap')];
@@ -244,10 +269,10 @@ export function initCapabilities({ reduced }) {
     if (narrow.matches) {
       const index = buildIndex(section, cards), loops = buildScenes(section, cards, reduced);
       teardown = () => { loops(); index(); };
-      if (first) revealRise(cards, { trigger: section.querySelector('.caps__grid'), start: 'top 86%', y: 24, stagger: 0.08 });
+      if (first && reveal) revealRise(cards, { trigger: section.querySelector('.caps__grid'), start: 'top 86%', y: 24, stagger: 0.08 });
     } else {
       teardown = buildScenes(section, cards, reduced);
-      if (first) revealRise(cards, { trigger: section, start: 'top 72%', stagger: 0.12 });
+      if (first && reveal) revealRise(cards, { trigger: section, start: 'top 72%', stagger: 0.12 });
     }
     first = false;
   };
@@ -285,7 +310,33 @@ function buildScenes(section, cards, reduced) {
     q('.serp__qt') && (q('.serp__qt').textContent = 'bakery near me');
     q('.biz--you')?.classList.add('is-top');
     gsap.set(q('.lead--live'), { opacity: 0 });
+    // plan: every row checked, the verdict stamped
+    qa('.doc__row').forEach((r) => r.classList.add('is-done'));
+    gsap.set([q('.doc__stamp'), q('.plan__sent')], { opacity: 1 });
     return teardown;
+  }
+
+  // --- plan: the session is booked, the plan's rows are checked one by one, the verdict is stamped and
+  // the founder is told the plan is theirs ---
+  const doc = q('.doc');
+  if (doc) {
+    const rows = qa('.doc__row'), stamp = q('.doc__stamp'), sent = q('.plan__sent'), cal = q('.cal');
+    const reset = () => {
+      rows.forEach((r) => r.classList.remove('is-done'));
+      gsap.set(stamp, { opacity: 0, scale: 1.5, rotate: -14 });
+      gsap.set(sent, { opacity: 0 });
+      gsap.set(cal, { opacity: 0, y: 14 });
+    };
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.4, onRepeat: reset });
+    tl.call(reset, null, 0)
+      .to(cal, { opacity: 1, y: 0, duration: 0.6, ease: 'back.out(1.6)' }, 0.3);
+    rows.forEach((r, i) => tl.call(() => r.classList.add('is-done'), null, 1.3 + i * 0.55));
+    tl.to(stamp, { opacity: 1, scale: 1, rotate: -6, duration: 0.45, ease: 'back.out(2.4)' }, 4.4)
+      .fromTo(sent, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: 'back.out(1.6)', immediateRender: false }, 5.3)
+      .to(sent, { opacity: 0, y: 8, duration: 0.4 }, 8.4)
+      .to(cal, { opacity: 0, duration: 0.4 }, 9.0)
+      .set({}, {}, 9.8);
+    loops.push(tl);
   }
 
   // --- product scene: a shopper adds the bestseller to the cart, pays ₹898 by UPI on the phone, the

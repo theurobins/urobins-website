@@ -1,0 +1,12 @@
+---
+// /<location>/: one English landing page per city, state or country in content/locations.mjs (Mathura
+// has its own page, /mathura-vrindavan/). Template: src/components/LocationPage.astro
+import LocationPage from '../../components/LocationPage.astro';
+import { TEMPLATE_LOCATIONS } from '../../../content/locations.mjs';
+
+export function getStaticPaths() {
+  return TEMPLATE_LOCATIONS.map((l) => ({ params: { location: l.slug }, props: { l } }));
+}
+const { l } = Astro.props;
+---
+<LocationPage l={l} />

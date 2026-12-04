@@ -1,0 +1,140 @@
+---
+// /hinglish/pricing/, /bn/pricing/, /pa/pricing/: the published prices, in that language. Every figure
+// is read from content/estimate.mjs and content/pricing.mjs, the same files as the English /pricing/,
+// so the languages can never disagree on a number. The full table and the example bundle stay on the
+// English page.
+import { PRODUCTS, baseRange } from '../../../content/estimate.mjs';
+import { PACKAGES } from '../../../content/pricing.mjs';
+import PageShell from '../PageShell.astro';
+import Glass from '../Glass.astro';
+import Arrow from '../Arrow.astro';
+import { lines, pad } from '../../lib/text.mjs';
+import { range, money } from '../../lib/money.mjs';
+import { withUplift, PRICING_REGION, PRICING_NOTE, WEST_PCT, GULF_PCT } from '../../../content/regional-pricing.mjs';
+import { pageLd, faqNode } from '../../lib/schema.mjs';
+import { lastmodOf } from '../../lib/pages.mjs';
+import { t, pagesOf, prefixed, LOCALES, type Locale } from '../../i18n/ui';
+
+interface Props { locale: Exclude<Locale, 'en'> }
+const { locale } = Astro.props;
+const P = pagesOf(locale).pricing;
+const U = t(locale).ui;
+const path = prefixed(locale, '/pricing/');
+// India's languages see rupees plus GST; the global ones approximate dollars before taxes (U.plusGst)
+const cur = LOCALES[locale].market === 'global' ? 'usd' : 'inr';
+// the global pages show the rate most of their readers pay, and state the rule (content/regional-pricing.mjs)
+const region = cur === 'usd' ? PRICING_REGION[locale] || 'base' : 'base';
+const regionalNote = cur === 'usd' && PRICING_NOTE[locale] ? PRICING_NOTE[locale](WEST_PCT, GULF_PCT) : '';
+const builds = ['website', 'store', 'mvp', 'app', 'crm', 'software'].map((id) => PRODUCTS.find((p: any) => p.id === id)).filter(Boolean);
+// the monthly packages: [copy key, service page, package]
+const monthly = [
+  ['seo', 'seo-services', PACKAGES['seo-services'][0], P.monthly.perMonth],
+  ['marketing', 'digital-marketing', PACKAGES['digital-marketing'][0], P.monthly.perPlatform],
+  ['social', 'social-media-management', PACKAGES['social-media-management'][0], P.monthly.perMonth],
+  ['cloud', 'cloud-devops', PACKAGES['cloud-devops'][0], P.monthly.perMonth],
+] as const;
+const head = {
+  title: P.title,
+  description: P.description,
+  path,
+  ogImage: '/assets/og/home.jpg',
+  ogAlt: P.title,
+  jsonld: pageLd({ path, title: P.title, description: P.description, crumb: 'Pricing', date: await lastmodOf(path), lang: LOCALES[locale].htmlLang, extra: [faqNode(P.faq.items)] }),
+};
+const waText = pagesOf(locale).contact.waText;
+---
+<PageShell head={head} bodyClass="page" waText={waText} locale={locale} footer={{ ctaHtml: P.cta, waText, current: '/pricing/' }}>
+
+    <section class="page-hero page-hero--short" aria-labelledby="page-title">
+      <Glass />
+      <div class="page-hero__in">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href={prefixed(locale, '/')}>{U.crumbHome}</a></li>
+            <li aria-current="page">{P.eyebrow}</li>
+          </ol>
+        </nav>
+        <p class="eyebrow page-hero__eyebrow">{P.eyebrow}</p>
+        <h1 class="page-hero__title" id="page-title" set:html={lines(P.h1Html)} />
+        <div class="page-hero__foot">
+          <p class="page-hero__lede">{P.lede}</p>
+          <div class="page-hero__actions">
+            <a class="pill pill--brand pill--lg" href="/estimate/" data-track="cta_click" data-track-label={`pricing_hero_estimate_${locale}`}>{U.estimate} <Arrow /></a>
+            <a class="pill pill--glass pill--lg" href="/idea-session/" data-track="cta_click" data-track-label={`pricing_hero_idea_${locale}`}>{U.ctaFull}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="build-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">{P.build.eyebrow}</p>
+        <h2 class="section__title" id="build-title" set:html={lines(P.build.titleHtml)} />
+        <p class="section__lede">{P.build.lede}</p>
+        {regionalNote && <p class="section__lede loc-regional">{regionalNote}</p>}
+      </div>
+      <ul class="rel">
+        {builds.map((p: any, i: number) => {
+          const [n, x] = P.products[p.id as keyof typeof P.products];
+          return (
+            <li data-rv>
+              <a class="rel__item" href={`/${p.service}/`}>
+                <span class="rel__num" aria-hidden="true">{pad(i + 1)}</span>
+                <span class="rel__name">{n}</span>
+                <span class="rel__blurb">{x} <b class="loc-price">{range(withUplift(baseRange(p.id), region), cur)} {U.plusGst}</b></span>
+                <Arrow />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="monthly-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">{P.monthly.eyebrow}</p>
+        <h2 class="section__title" id="monthly-title" set:html={lines(P.monthly.titleHtml)} />
+        <p class="section__lede">{P.monthly.lede}</p>
+      </div>
+      <ul class="rel">
+        {monthly.map(([key, slug, pkg, per], i) => {
+          const [n, x] = P.monthly.items[key];
+          return (
+            <li data-rv>
+              <a class="rel__item" href={`/${slug}/`}>
+                <span class="rel__num" aria-hidden="true">{pad(i + 1)}</span>
+                <span class="rel__name">{n}</span>
+                <span class="rel__blurb">{x} <b class="loc-price">{money(withUplift(pkg.price as number, region), cur)} {cur === 'usd' ? U.plusGst : '+ GST'}, {per}</b></span>
+                <Arrow />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="pay-title">
+      <div class="facts" data-rv>
+        <div class="facts__head">
+          <p class="eyebrow">{P.payments.eyebrow}</p>
+          <h2 class="facts__title" id="pay-title" set:html={lines(P.payments.titleHtml)} />
+          <p class="facts__lede">{P.payments.extras}</p>
+        </div>
+        <dl class="glance__list co">
+          {P.payments.steps.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+      </div>
+      <p class="loc-more" data-rv><a href="/pricing/" lang="en" hreflang="en">{P.full} <Arrow /></a></p>
+    </section>
+
+    <section class="sp-sec qa" id="faq" aria-labelledby="faq-title">
+      <div class="qa__head" data-rv>
+        <p class="eyebrow">{P.faq.eyebrow}</p>
+        <h2 class="section__title" id="faq-title" set:html={lines(P.faq.titleHtml)} />
+      </div>
+      <div class="faq qa__list" data-rv>
+        {P.faq.items.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </section>
+
+</PageShell>

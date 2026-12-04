@@ -1,0 +1,89 @@
+---
+// /lead-calculator/ (plan 2.5): a lead-to-revenue calculator, usable without a form (ad spend ÷ cost per
+// lead × contact rate × close rate × average sale). It shows the visitor's numbers today beside the same
+// month with a higher contact rate from replying faster; both contact rates are the visitor's own
+// assumptions, labelled as such. Worked by src/scripts/calculator.js; without JavaScript the form still
+// shows the example's results, printed at build time. Copy: CALC_PAGE
+import { CALC_PAGE } from '../../../content/pages-more.mjs';
+import PageShell from '../../components/PageShell.astro';
+import Glass from '../../components/Glass.astro';
+import Arrow from '../../components/Arrow.astro';
+import { lines } from '../../lib/text.mjs';
+import { pageLd } from '../../lib/schema.mjs';
+import { lastmodOf } from '../../lib/pages.mjs';
+import { CALC_FIELDS, calc, fmtCalc } from '../../lib/calc.mjs';
+
+const C = CALC_PAGE;
+const ex = Object.fromEntries(CALC_FIELDS.map((f) => [f.id, f.value]));
+const today = calc(ex, ex.contact), faster = calc(ex, ex.contactFast);
+const waText = "Hi Urobins, I used your lead calculator and want faster follow-up on my leads.";
+const head = {
+  title: C.title,
+  description: C.description,
+  path: '/lead-calculator/',
+  ogImage: '/assets/og/digital-marketing.jpg',
+  ogAlt: 'Urobins lead-to-revenue calculator',
+  jsonld: pageLd({
+    path: '/lead-calculator/', title: C.title, description: C.description, crumb: 'Lead-to-revenue calculator', date: await lastmodOf('/lead-calculator/'), og: '/assets/og/digital-marketing.jpg',
+    extra: [(url: string) => ({ '@type': 'WebApplication', '@id': `${url}#app`, name: 'Urobins lead-to-revenue calculator', url, applicationCategory: 'BusinessApplication', operatingSystem: 'Any (runs in the browser)', isAccessibleForFree: true, description: C.lede, publisher: { '@id': 'https://urobins.com/#organization' } })],
+  }),
+};
+const ROWS: [string, keyof typeof today][] = [['Leads a month', 'leads'], ['Leads you reach', 'reached'], ['New customers', 'customers'], ['Revenue', 'revenue'], ['Cost per customer', 'cpa'], ['Revenue per ₹1 of ads', 'roas']];
+---
+<PageShell head={head} bodyClass="page" waText={waText} footer={{ ctaHtml: ['Leads going', '<em>cold?</em>'], waText, current: '/lead-calculator/' }}>
+
+    <section class="page-hero page-hero--short" aria-labelledby="page-title">
+      <Glass />
+      <div class="page-hero__in">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li aria-current="page">Lead-to-revenue calculator</li>
+          </ol>
+        </nav>
+        <p class="eyebrow page-hero__eyebrow">{C.eyebrow}</p>
+        <h1 class="page-hero__title" id="page-title" set:html={lines(C.h1Html)} />
+        <div class="page-hero__foot">
+          <p class="page-hero__lede">{C.lede}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-label="Calculator">
+      <form class="calc" id="calc" novalidate>
+        <fieldset class="calc__in">
+          <legend class="eyebrow">Your numbers</legend>
+          {CALC_FIELDS.map((f) => (
+            <label class="est__field">
+              <span class="est__field-k">{f.label} <em>{f.hint}</em></span>
+              <span class="calc__input"><span aria-hidden="true">{f.pre}</span><input type="number" name={f.id} value={f.value} min={f.min} max={f.max} step={f.step} inputmode="decimal"><span aria-hidden="true">{f.post}</span></span>
+            </label>
+          ))}
+          <p class="calc__note">{C.note}</p>
+        </fieldset>
+        <div class="calc__out" aria-live="polite">
+          <table>
+            <thead><tr><th scope="col"><span class="sr-only">Result</span></th><th scope="col">Today</th><th scope="col">Replying faster</th></tr></thead>
+            <tbody>
+              {ROWS.map(([label, k]) => (
+                <tr><th scope="row">{label}</th><td data-today={k}>{fmtCalc(k, today[k])}</td><td data-fast={k}>{fmtCalc(k, faster[k])}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="calc__gain">Faster follow-up is worth about <strong data-gain>{fmtCalc('revenue', faster.revenue - today.revenue)}</strong> more revenue a month, from the same ad spend.</p>
+          <p class="calc__why">Why it matters: in a study of 1.25 million sales leads, firms that tried to reach a lead within an hour were nearly seven times as likely to qualify it as those that waited an hour or more (Harvard Business Review, 2011). Your own contact rates are what count here.</p>
+          <div class="est__actions">
+            <a class="pill pill--brand pill--lg" href="/business-automation/" data-track="cta_click" data-track-label="calc_automation">See how we reply in seconds <Arrow /></a>
+            <a class="pill pill--glass pill--lg" href="/digital-marketing/" data-track="cta_click" data-track-label="calc_marketing">Lower your cost per lead</a>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <script>
+      import { initCalc } from '../../scripts/calculator.js';
+      const form = document.getElementById('calc');
+      if (form) initCalc(form as HTMLFormElement);
+    </script>
+
+</PageShell>

@@ -1,13 +1,14 @@
 ---
-// /services/: the hub. Every service page, the products we build (solutions) and the engagement models,
-// so search engines and visitors reach every service from one indexable page. Copy: SERVICES_PAGE
-import { SERVICES, SERVICES_PAGE } from '../../../content/site.mjs';
+// /services/: the hub. Every service page grouped by its stage (STAGES, plan 2.1), the products we build
+// (solutions) and the engagement models, so search engines and visitors reach every service from one
+// indexable page. Copy: SERVICES_PAGE
+import { SERVICES, SERVICES_PAGE, STAGES } from '../../../content/site.mjs';
 import { SOLUTIONS } from '../../../content/solutions.mjs';
 import PageShell from '../../components/PageShell.astro';
 import Glass from '../../components/Glass.astro';
 import Arrow from '../../components/Arrow.astro';
 import TrustModels from '../../components/TrustModels.astro';
-import { pad, lines, booking } from '../../lib/text.mjs';
+import { pad, lines } from '../../lib/text.mjs';
 import { servicesLd } from '../../lib/schema.mjs';
 import { lastmodOf } from '../../lib/pages.mjs';
 
@@ -20,7 +21,7 @@ const head = {
   ogAlt: 'Urobins services: MVPs, web and app development, CRM, cloud, SEO and digital marketing',
   jsonld: servicesLd(await lastmodOf('/services/')),
 };
-const [flagship, ...rest] = SERVICES;
+const bySlug = (h: string) => SERVICES.find((x) => `/${x.slug}/` === h);
 ---
 <PageShell head={head} bodyClass="page" waText={waText} footer={{ ctaHtml: ['Not sure where', '<em>to start?</em>'], waText, current: '/services/' }}>
 
@@ -38,45 +39,40 @@ const [flagship, ...rest] = SERVICES;
         <div class="page-hero__foot">
           <p class="page-hero__lede">{SERVICES_PAGE.lede}</p>
           <div class="page-hero__actions">
-            <a class="pill pill--brand pill--lg" href={booking()} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label="services_hero_book">Book a free 15-min call <Arrow /></a>
-            <a class="pill pill--glass pill--lg" href="/estimate/" data-track="cta_click" data-track-label="services_hero_estimate">Get a rough estimate</a>
+            <a class="pill pill--brand pill--lg" href="/idea-session/" data-track="cta_click" data-track-label="services_hero_idea">Book a free idea session <Arrow /></a>
+            <a class="pill pill--glass pill--lg" href="/pricing/" data-track="cta_click" data-track-label="services_hero_pricing">See our prices</a>
           </div>
         </div>
         <ul class="page-hero__chips">
           <li>One in-house team</li>
           <li>45-day production MVPs</li>
-          <li>Code &amp; cloud you own</li>
-          <li>Bengaluru &amp; Mathura</li>
+          <li>Everything in your name</li>
+          <li>Prices published, plus GST</li>
         </ul>
       </div>
     </section>
 
-    <section class="sp-sec" aria-labelledby="svc-title">
-      <div class="section__head" data-rv>
-        <p class="eyebrow">What we do</p>
-        <h2 class="section__title" id="svc-title" set:html={lines(['Seven services,', '<em>one accountable team</em>'])} />
-        <p class="section__lede">Most products need more than one of these. Pick the one you need now; the same team can take on the rest.</p>
-      </div>
-      <a class="flagship" href={`/${flagship.slug}/`} data-rv>
-        <span class="flagship__tag">Flagship</span>
-        <span class="flagship__name">{flagship.name}</span>
-        <span class="flagship__text">{flagship.blurb}</span>
-        <span class="flagship__chips">{flagship.chips.map((c) => <i>{c}</i>)}</span>
-        <span class="flagship__more">See the 45-day plan <Arrow /></span>
-      </a>
-      <ul class="rel">
-        {rest.map((o, i) => (
-          <li data-rv>
-            <a class="rel__item" href={`/${o.slug}/`}>
-              <span class="rel__num" aria-hidden="true">{pad(i + 2)}</span>
-              <span class="rel__name">{o.name}</span>
-              <span class="rel__blurb">{o.blurb}</span>
-              <Arrow />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
+    {STAGES.map((st) => (
+      <section class="sp-sec stage-sec" id={st.id} aria-labelledby={`st-${st.id}`}>
+        <div class="section__head" data-rv>
+          <p class="eyebrow">{st.n} · {st.name}</p>
+          <h2 class="section__title" id={`st-${st.id}`}>{st.title}</h2>
+          <p class="section__lede">{st.text}</p>
+        </div>
+        <ul class="rel">
+          {st.items.map(([n, h], i) => (
+            <li data-rv>
+              <a class="rel__item" href={h}>
+                <span class="rel__num" aria-hidden="true">{pad(i + 1)}</span>
+                <span class="rel__name">{n}</span>
+                <span class="rel__blurb">{bySlug(h)?.blurb}</span>
+                <Arrow />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
 
     <section class="sp-sec" aria-labelledby="sol-title">
       <div class="section__head" data-rv>

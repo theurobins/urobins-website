@@ -49,7 +49,7 @@ const calls = [SITE.booking.discuss, SITE.booking.scaling];
           </div>
         </div>
         <ul class="page-hero__chips">
-          <li>Reply within one business day</li>
+          <li>A person replies {SITE.reply.inline}</li>
           <li>Mutual NDA on request</li>
           <li>{cities}</li>
           <li>Clients across India &amp; worldwide</li>
@@ -77,7 +77,7 @@ const calls = [SITE.booking.discuss, SITE.booking.scaling];
         <li class="start__card" data-rv style="--i:2">
           <p class="start__num" aria-hidden="true">03</p>
           <h3 class="start__name">Chat right now</h3>
-          <p class="start__text">Message us on WhatsApp or write to <a href={mailto('Project inquiry')}>{SITE.email}</a>. A real person replies within one business day.</p>
+          <p class="start__text">Message us on WhatsApp or write to <a href={mailto('Project inquiry')}>{SITE.email}</a>. A real person replies {SITE.reply.inline}.</p>
           <div class="start__links"><a class="pill pill--glass" href={wa(CONTACT.whatsappText)} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-label="contact_card">WhatsApp us <Arrow /></a></div>
         </li>
       </ul>
@@ -120,7 +120,7 @@ const calls = [SITE.booking.discuss, SITE.booking.scaling];
       <div class="inquiry-wrap" data-rv>
         <form class="inquiry" id="inquiry" action={endpoint} method="post" data-endpoint={endpoint} data-wa={SITE.whatsapp} data-email={SITE.email}>
           <p class="eyebrow">Send a brief</p>
-          <p class="inquiry__note">Fill in what you can; a few lines is enough. It comes straight to our inbox and we reply within one business day.</p>
+          <p class="inquiry__note">Fill in what you can; a few lines is enough. It comes straight to our inbox and a person replies {SITE.reply.inline}.</p>
           <input type="hidden" name="access_key" value={formKey}>
           <input type="hidden" name="from_name" value="urobins.com contact form">
           <input type="hidden" name="redirect" value="https://urobins.com/contact/">
@@ -181,7 +181,7 @@ const calls = [SITE.booking.discuss, SITE.booking.scaling];
         <div class="inquiry-done" id="inquiry-done" tabindex="-1" hidden>
           <p class="eyebrow">Brief received</p>
           <h3 class="inquiry-done__title">Thank you. <em>We are on it.</em></h3>
-          <p>Your brief is in our inbox. Expect a reply within one business day with next steps and a rough timeline. Want to talk sooner?</p>
+          <p>Your brief is in our inbox. A person replies {SITE.reply.inline} ({SITE.reply.hours}). Want to talk sooner?</p>
           <div class="inquiry__actions">
             <a class="pill pill--brand" href={SITE.booking.discuss.url} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label="contact_thanks_book">Book a free 15-min call <Arrow /></a>
             <button class="pill pill--glass" type="button" data-again>Send another brief</button>

@@ -56,7 +56,7 @@ const head = {
           <div class="page-hero__foot">
             <p class="page-hero__lede">{p.data.description}</p>
           </div>
-          <p class="byline"><span class="byline__img byline__img--mark" aria-hidden="true"><svg viewBox="0 0 340 303"><use href="#logo-mark" /></svg></span>By <a href="/about/">the Urobins team</a>{modified > published && <> · Updated <time datetime={modified}>{longDate(modified)}</time></>}</p>
+          <p class="byline"><span class="byline__img byline__img--mark" aria-hidden="true"><svg viewBox="0 0 340 303"><use href="#logo-mark" /></svg></span>By <a href="/about/">the Urobins team</a> · <a href="/editorial-standards/">How we write</a>{modified > published && <> · Updated <time datetime={modified}>{longDate(modified)}</time></>}</p>
         </div>
       </header>
 
@@ -99,7 +99,7 @@ const head = {
           )}
           <div class="post__cta">
             <p class="eyebrow">Work with Urobins</p>
-            <p>Want this handled for you? Tell us about your project and we reply within one business day.</p>
+            <p>Want this handled for you? Tell us about your project and a person replies {SITE.reply.inline}.</p>
             <a class="pill pill--brand" href="/contact/" data-track="cta_click" data-track-label="post_aside_start">Start a project <Arrow /></a>
             <a class="post__est" href="/estimate/">Or get a rough estimate <Arrow /></a>
           </div>

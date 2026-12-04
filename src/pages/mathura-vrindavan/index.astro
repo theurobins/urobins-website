@@ -1,0 +1,128 @@
+---
+// /mathura-vrindavan/ (plan 2.8, 1.9): the studio's own page, the one the Vrindavan Google Business
+// Profile links to. Its name, address and phone match the profile exactly (SITE.offices), its prices
+// are the published ones (content/estimate.mjs), and it is the only location page: no city-by-service
+// grid (Google's doorway-page policy). Add real local projects to it as they ship. Copy: LOCAL_PAGE
+import { SITE } from '../../../content/site.mjs';
+import { LOCAL_PAGE } from '../../../content/pages-more.mjs';
+import { PRODUCTS, baseRange } from '../../../content/estimate.mjs';
+import { WORK } from '../../../content/work.mjs';
+import PageShell from '../../components/PageShell.astro';
+import Glass from '../../components/Glass.astro';
+import Arrow from '../../components/Arrow.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import { lines, pad, officeLine, booking, wa } from '../../lib/text.mjs';
+import { priced } from '../../lib/money.mjs';
+import { pageLd, faqNode, studioRef } from '../../lib/schema.mjs';
+import { lastmodOf } from '../../lib/pages.mjs';
+import { t } from '../../i18n/ui';
+
+const L = LOCAL_PAGE;
+const studio = SITE.offices.find((o) => o.kind === 'regional');
+const problems = L.problems.map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean);
+const work = WORK.filter((w) => w.slug !== 'urobins');
+const waText = "Hi Urobins, I'd like to visit your Vrindavan studio.";
+const head = {
+  title: L.title,
+  description: L.description,
+  path: '/mathura-vrindavan/',
+  ogImage: '/assets/og/web-development.jpg',
+  ogAlt: 'Urobins studio in Vrindavan, Mathura',
+  jsonld: pageLd({
+    path: '/mathura-vrindavan/', title: L.title, description: L.description, crumb: 'Mathura & Vrindavan', date: await lastmodOf('/mathura-vrindavan/'), og: '/assets/og/web-development.jpg',
+    extra: [(url: string) => ({ ...studioRef, '@type': 'ProfessionalService', name: SITE.name, url }), faqNode(L.faqs)],
+  }),
+};
+---
+<PageShell head={head} bodyClass="page" waText={waText} footer={{ ctaHtml: ['Come and see', '<em>the studio</em>'], waText, current: '/mathura-vrindavan/' }}>
+
+    <section class="page-hero" aria-labelledby="page-title">
+      <Glass />
+      <div class="page-hero__in">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li aria-current="page">Mathura &amp; Vrindavan</li>
+          </ol>
+        </nav>
+        <p class="eyebrow page-hero__eyebrow">{L.eyebrow}</p>
+        <h1 class="page-hero__title" id="page-title" set:html={lines(L.h1Html)} />
+        <div class="page-hero__foot">
+          <p class="page-hero__lede">{L.lede}</p>
+          <div class="page-hero__actions">
+            <a class="pill pill--brand pill--lg" href={booking()} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label="local_hero_book">Book a visit or call <Arrow /></a>
+            <a class="pill pill--glass pill--lg" href={wa(waText)} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-label="local_hero_whatsapp">WhatsApp the studio</a>
+          </div>
+          {/* the same page in Hinglish (content/locations.mjs, built by src/components/LocationPage.astro) */}
+          <p class="loc-lang"><a href="/hinglish/mathura-vrindavan/" lang="hi-Latn" hreflang="hi-Latn" data-lang-link="hinglish">{t('hinglish').ui.readIn} <Arrow /></a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="visit-title">
+      <div class="facts" data-rv>
+        <div class="facts__head">
+          <p class="eyebrow">Visit</p>
+          <h2 class="facts__title" id="visit-title">The studio, <em>by appointment</em></h2>
+          <p class="facts__lede">Book a time first, so the people you need are in the room.</p>
+        </div>
+        <dl class="glance__list co">
+          <div><dt>Address</dt><dd>{officeLine(studio)}</dd></div>
+          <div><dt>Phone and WhatsApp</dt><dd><a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a></dd></div>
+          <div><dt>Email</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
+          <div><dt>Replies</dt><dd>{SITE.reply.sentence}</dd></div>
+          {SITE.maps && <div><dt>Map</dt><dd><a href={SITE.maps} target="_blank" rel="noopener">Open in Google Maps</a></dd></div>}
+        </dl>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="local-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">What local businesses ask for</p>
+        <h2 class="section__title" id="local-title" set:html={lines(['Built for how', '<em>you already sell</em>'])} />
+        <p class="section__lede">The same published prices, plus GST, as every client. <a href="/estimate/">See the price for your exact scope</a>.</p>
+      </div>
+      <ul class="rel">
+        {problems.map((p, i) => (
+          <li data-rv>
+            <a class="rel__item" href={`/${p.service}/`}>
+              <span class="rel__num" aria-hidden="true">{pad(i + 1)}</span>
+              <span class="rel__name">{p.name}</span>
+              <span class="rel__blurb">{p.text} {priced(baseRange(p.id))}.</span>
+              <Arrow />
+            </a>
+          </li>
+        ))}
+        <li data-rv>
+          <a class="rel__item" href="/seo-services/">
+            <span class="rel__num" aria-hidden="true">{pad(problems.length + 1)}</span>
+            <span class="rel__name">Google Maps and local SEO</span>
+            <span class="rel__blurb">Your Business Profile, a local page and a steady way to ask for reviews.</span>
+            <Arrow />
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="cases-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">Shipped from the studio</p>
+        <h2 class="section__title" id="cases-title" set:html={lines(['Work we have', '<em>built and launched</em>'])} />
+      </div>
+      <ul class="work-grid">
+        {work.slice(0, 4).map((w, i) => <WorkCard w={w} i={i} level={3} />)}
+      </ul>
+    </section>
+
+    <section class="sp-sec qa" id="faq" aria-labelledby="faq-title">
+      <div class="qa__head" data-rv>
+        <p class="eyebrow">FAQ</p>
+        <h2 class="section__title" id="faq-title" set:html={lines(['Local questions,', '<em>answered</em>'])} />
+        <p class="section__lede">Our guide to <a href="/blog/local-seo-mathura-vrindavan/">local SEO in Mathura and Vrindavan</a> covers Google Maps in detail.</p>
+      </div>
+      <div class="faq qa__list" data-rv>
+        {L.faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </section>
+
+</PageShell>

@@ -1,6 +1,6 @@
 ---
 // /about/: the company at a glance, its team, principles and where it works. Copy: ABOUT in content/site.mjs
-import { SITE, HOME, SERVICES, ABOUT, TEAM, GLANCE } from '../../../content/site.mjs';
+import { SITE, STAGES, SERVICES, ABOUT, TEAM, GLANCE } from '../../../content/site.mjs';
 import { WORK } from '../../../content/work.mjs';
 import PageShell from '../../components/PageShell.astro';
 import Glass from '../../components/Glass.astro';
@@ -18,7 +18,7 @@ const head = {
   ogAlt: `Urobins: ${text(ABOUT.h1Html.join(' '))}`,
   jsonld: aboutLd(await lastmodOf('/about/')),
 };
-const n = HOME.process.length;
+const n = STAGES.length;
 ---
 <PageShell head={head} bodyClass="page" waText={ABOUT.whatsappText} footer={{ ctaHtml: ABOUT.cta, waText: ABOUT.whatsappText, current: '/about/' }}>
 
@@ -120,15 +120,15 @@ const n = HOME.process.length;
     <section class="sp-sec" aria-labelledby="steps-title">
       <div class="section__head" data-rv>
         <p class="eyebrow">How we work</p>
-        <h2 class="section__title" id="steps-title" set:html={lines(['Four steps,', '<em>one team</em>'])} />
-        <p class="section__lede">A fixed-scope first sprint, then a working build to review every two weeks until launch and beyond.</p>
+        <h2 class="section__title" id="steps-title" set:html={lines(['Five stages,', '<em>one team</em>'])} />
+        <p class="section__lede">Start at any stage. The people who plan your product build it, launch it and sell it, with a release to review every two weeks.</p>
       </div>
       <ol class="steps">
-        {HOME.process.map(([t, d], i) => (
+        {STAGES.map((st, i) => (
           <li class="step" data-rv style={`--i:${i}`}>
             <p class="step__num" aria-hidden="true">{pad(i + 1)} / {pad(n)}</p>
-            <h3 class="step__title">{t}</h3>
-            <p class="step__text">{d}</p>
+            <h3 class="step__title">{st.name}</h3>
+            <p class="step__text">{st.text} {st.items.map(([nm, h], k) => <Fragment>{k ? ', ' : ''}<a href={h}>{nm}</a></Fragment>)}.</p>
           </li>
         ))}
       </ol>

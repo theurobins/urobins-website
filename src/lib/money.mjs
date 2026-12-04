@@ -2,7 +2,7 @@
 // Markdown twin) and the browser (src/scripts/estimate.js), so both print the same figures.
 import { USD_RATE } from '../../content/estimate.mjs';
 
-// ₹9,999, ₹39,999, ₹1.4L, ₹12L, ₹1.2Cr
+// ₹60,000, ₹95,000, ₹1.4L, ₹12L, ₹1.2Cr
 export function inr(n) {
   if (n >= 1e7) return `₹${trim(n / 1e7)}Cr`;
   if (n >= 1e5) return `₹${trim(n / 1e5)}L`;
@@ -21,6 +21,8 @@ const trim = (x) => String(Math.round(x * 10) / 10).replace(/\.0$/, '');
 
 export const money = (n, cur = 'inr') => (cur === 'usd' ? usd(n) : inr(n));
 export const range = ([lo, hi], cur = 'inr') => `${money(lo, cur)}–${money(hi, cur)}`;
+// a price as it first appears anywhere: the tax said at once, never added later (no drip pricing)
+export const priced = (r, cur = 'inr') => (cur === 'usd' ? `${range(r, 'usd')} before taxes` : `${range(r)} + 18% GST`);
 
 // "~21 days · 3 weekly demos" (a week or less reads in days, with no demo count)
 export function timeline(days) {

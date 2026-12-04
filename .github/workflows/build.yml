@@ -1,0 +1,31 @@
+# Builds the site on every pull request and every push to main, so a change that breaks the build
+# (a deleted asset that is still imported, a syntax error in a content file) is caught before Firebase's
+# predeploy build trips over it. Make this check required in the branch protection rule for main.
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # every internal link and asset resolves, and every sitemap URL exists in the build
+      - run: npm run check

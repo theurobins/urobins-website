@@ -1,0 +1,53 @@
+---
+// /editorial-standards/ (decision D2): the site names no individual people, so this page says how its
+// guides and pages are written, sourced, checked and corrected. Copy: EDITORIAL_PAGE
+import { SITE } from '../../../content/site.mjs';
+import { EDITORIAL_PAGE } from '../../../content/pages-more.mjs';
+import PageShell from '../../components/PageShell.astro';
+import Glass from '../../components/Glass.astro';
+import { lines, pad } from '../../lib/text.mjs';
+import { pageLd } from '../../lib/schema.mjs';
+import { lastmodOf } from '../../lib/pages.mjs';
+
+const E = EDITORIAL_PAGE;
+const waText = "Hi Urobins, I'd like to report a correction.";
+const head = {
+  title: E.title,
+  description: E.description,
+  path: '/editorial-standards/',
+  ogAlt: 'Urobins editorial standards',
+  jsonld: pageLd({ path: '/editorial-standards/', title: E.title, description: E.description, crumb: 'Editorial standards', date: await lastmodOf('/editorial-standards/') }),
+};
+---
+<PageShell head={head} bodyClass="page" waText={waText} footer={{ ctaHtml: ['Spotted', '<em>a mistake?</em>'], waText, current: '/editorial-standards/' }}>
+
+    <section class="page-hero page-hero--short" aria-labelledby="page-title">
+      <Glass />
+      <div class="page-hero__in">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li aria-current="page">Editorial standards</li>
+          </ol>
+        </nav>
+        <p class="eyebrow page-hero__eyebrow">{E.eyebrow}</p>
+        <h1 class="page-hero__title" id="page-title" set:html={lines(E.h1Html)} />
+        <div class="page-hero__foot">
+          <p class="page-hero__lede">{E.lede}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-label="Our standards">
+      <ol class="tlist">
+        {E.rules.map(([t, d], i) => (
+          <li data-rv>
+            <span class="tlist__num" aria-hidden="true">{pad(i + 1)}</span>
+            <div><h3>{t}</h3><p>{d}</p></div>
+          </li>
+        ))}
+      </ol>
+      <p class="price__note">Corrections and questions: <a href={`mailto:${SITE.email}?subject=${encodeURIComponent('Correction')}`}>{SITE.email}</a>. Read the <a href="/blog/">guides</a>, or how we work with clients on our <a href="/trust/">terms page</a>.</p>
+    </section>
+
+</PageShell>

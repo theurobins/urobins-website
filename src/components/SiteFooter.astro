@@ -1,16 +1,26 @@
 ---
-// The inner pages' and 404's footer: the call to action (send a brief, or book a free call), contact
-// details, every service, the company links and the legal links
-import { SITE, SERVICES } from '../../content/site.mjs';
-import { wa, tel, lines, booking, YEAR, COMPANY_LINKS, LEGAL_LINKS } from '../lib/text.mjs';
+// Every page's footer: the call to action (the free idea session, or a price in two minutes), contact
+// details, every service grouped by its stage, the company links, the legal links, and the company's
+// offices and GSTIN (plan 0.5)
+import { SITE, STAGES } from '../../content/site.mjs';
+import { wa, tel, lines, YEAR, COMPANY_LINKS, LEGAL_LINKS } from '../lib/text.mjs';
 import Arrow from './Arrow.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { t, localHref, LOCALES, type Locale, type SwitchLink } from '../i18n/ui';
 
 // current: the service slug, or the path of a company page ('/about/'), marked as the current page
 // bookKind: which Cal.com call the footer offers ('discuss' or 'scaling')
-interface Props { ctaHtml: string[]; waText: string; current?: string | null; bookKind?: string }
-const { ctaHtml, waText, current = null, bookKind = 'discuss' } = Astro.props;
-const marquee = ['Websites', 'Mobile apps', 'MVPs', 'CRM workflows', 'Cloud infrastructure', 'Technical SEO', 'Performance marketing'];
+// locale and langLinks: the page's language and the switcher's links (PageShell)
+interface Props { ctaHtml: string[]; waText: string; current?: string | null; bookKind?: string; locale?: Locale; langLinks: SwitchLink[] }
+const { ctaHtml, waText, current = null, bookKind = 'discuss', locale = 'en', langLinks } = Astro.props;
+const T = t(locale).ui;
+const L = (href: string) => localHref(locale, href);
+const label = (n: string, h: string) => (locale === 'en' ? n : T.links[h] || n);
+const marquee = ['Idea validation', 'Product design', 'MVPs', 'Web & mobile apps', 'CRM & automation', 'Cloud', 'SEO & ads', 'Content studio'];
 const company = [['Home', '/'], ...COMPANY_LINKS, ['FAQ', '/#faq']];
+// each service once, in stage order (the CRM page is in two stages)
+const seen = new Set();
+const serviceLinks = STAGES.flatMap((st) => st.items).filter(([, h]) => (seen.has(h) ? false : seen.add(h)));
 const isCurrent = (h: string) => (current && current.startsWith('/') && current.startsWith(h) && h !== '/' ? 'page' : undefined);
 ---
   <footer class="contact" id="contact">
@@ -20,40 +30,40 @@ const isCurrent = (h: string) => (current && current.startsWith('/') && current.
     <div class="contact__cta">
       <h2 class="contact__title" set:html={lines(ctaHtml)} />
       <div class="contact__actions">
-        <p>Tell us what you are building. We reply within one business day with next steps and a rough timeline.</p>
+        <p>{locale === 'en' ? `Start with a free idea session and leave with a written one-page plan, or see your price first. A person replies ${SITE.reply.inline}.` : T.footer.lead}</p>
         <div class="contact__btns">
-          <a class="pill pill--brand pill--lg" href="/contact/" data-track="cta_click" data-track-label="footer_start_project">Start a project <Arrow /></a>
-          <a class="pill pill--glass pill--lg" href={booking(bookKind)} target="_blank" rel="noopener" data-track="discovery_call_click">Book a free 15-min call</a>
+          <a class="pill pill--brand pill--lg" href="/idea-session/" data-track="cta_click" data-track-label="footer_idea_session">{T.ctaFull} <Arrow /></a>
+          <a class="pill pill--glass pill--lg" href="/estimate/" data-track="cta_click" data-track-label="footer_estimate">{T.estimate}</a>
         </div>
         <dl class="contact__list">
           <div>
-            <dt>General inquiries</dt>
+            <dt>{T.footer.general}</dt>
             <dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd>
           </div>
           <div>
-            <dt>Client &amp; technical support</dt>
+            <dt>{T.footer.support}</dt>
             <dd><a href={`mailto:${SITE.support}`}>{SITE.support}</a></dd>
           </div>
           <div>
-            <dt>Phone / WhatsApp</dt>
-            <dd><a href={tel} set:html={SITE.phone.replace(/ /g, '&nbsp;')} /> &middot; <a href={wa(waText)} target="_blank" rel="noopener" data-track="whatsapp_click">WhatsApp</a></dd>
+            <dt>{T.footer.phone}</dt>
+            <dd><a href={tel} set:html={SITE.phone.replace(/ /g, '&nbsp;')} /> &middot; <a href={wa(waText)} target="_blank" rel="noopener" data-track="whatsapp_click">{T.whatsapp}</a></dd>
           </div>
         </dl>
       </div>
     </div>
     <div class="contact__cols contact__cols--links">
       <nav class="resources" aria-labelledby="ft-services">
-        <h2 class="eyebrow" id="ft-services">Services</h2>
+        <h2 class="eyebrow" id="ft-services">{T.footer.services}</h2>
         <ul>
-          {SERVICES.map((s) => (
-            <li><a href={`/${s.slug}/`} aria-current={s.slug === current ? 'page' : undefined}>{s.name} <Arrow /></a></li>
+          {serviceLinks.map(([n, h]) => (
+            <li><a href={h} aria-current={current && h === `/${current}/` ? 'page' : isCurrent(h)}>{n} <Arrow /></a></li>
           ))}
         </ul>
       </nav>
       <nav class="resources" aria-labelledby="ft-company">
-        <h2 class="eyebrow" id="ft-company">Company</h2>
+        <h2 class="eyebrow" id="ft-company">{T.footer.company}</h2>
         <ul>
-          {company.map(([n, h]) => <li><a href={h} aria-current={isCurrent(h)}>{n} <Arrow /></a></li>)}
+          {company.map(([n, h]) => <li><a href={L(h)} aria-current={isCurrent(h)}>{label(n, h)} <Arrow /></a></li>)}
         </ul>
       </nav>
     </div>
@@ -63,12 +73,14 @@ const isCurrent = (h: string) => (current && current.startsWith('/') && current.
         <svg class="contact__mark-w" viewBox="0 0 881 211" aria-hidden="true"><use href="#logo-word" /></svg>
       </p>
       <div class="contact__meta">
-        <ul class="social" aria-label="Urobins on social media">
+        <LanguageSwitcher links={langLinks} label={T.lang.label} currentLabel={T.lang.current(LOCALES[locale].name)} />
+        <ul class="social" aria-label={T.social}>
           {SITE.social.map(([n, h, ic]) => (
-            <li><a href={h} target="_blank" rel="noopener me" aria-label={`Urobins on ${n}`} title={n}><svg aria-hidden="true"><use href={`#${ic}`} /></svg></a></li>
+            <li><a href={h} target="_blank" rel="noopener me" aria-label={T.socialOn(n)} title={n}><svg aria-hidden="true"><use href={`#${ic}`} /></svg></a></li>
           ))}
         </ul>
-        <p>&copy; {YEAR} Urobins. Engineering and growth for ambitious brands. <span class="contact__legal">{LEGAL_LINKS.map(([n, h]) => <a href={h} aria-current={isCurrent(h)}>{n}</a>)}</span></p>
+        <p class="contact__where">{SITE.locationLine}{SITE.legal.gstin && <Fragment> · GSTIN {SITE.legal.gstin}</Fragment>}</p>
+        <p>&copy; {YEAR} Urobins. {T.footer.tagline} <span class="contact__legal">{LEGAL_LINKS.map(([n, h]) => <a href={h} aria-current={isCurrent(h)}>{label(n, h)}</a>)}<a href="/privacy-policy/#cookies" data-consent-open>{T.footer.cookies}</a></span></p>
       </div>
     </div>
   </footer>

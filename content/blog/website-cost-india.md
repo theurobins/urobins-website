@@ -5,13 +5,16 @@ description: "Why website quotes in India range so widely, the eight things that
 published: 2026-11-22
 category: Web development
 takeaways:
+  - "At Urobins (December 2026), a production-ready business website costs {price:website} plus 18% GST and an online store {price:store}; a single-page or 2–3 page site costs much less."
   - "Website prices in India vary widely because “a website” can mean a five-page brochure site, an online store or a custom web application."
   - "Eight things set the price: type of site, number of unique page designs, custom versus template design, features and integrations, content, SEO groundwork, who builds it, and support after launch."
   - "Budget for yearly costs too: domain renewal, hosting, paid plugins or apps, maintenance and security updates."
   - "Compare quotes by scope, ownership and support, not the headline number."
 faqs:
   - q: "How much does a basic business website cost in India?"
-    a: "It depends on the number of pages, whether the design is custom or a template, who writes the content and what support is included. A clear brief listing pages, features and examples you like gets you quotes you can compare like for like."
+    a: "It depends on the number of pages, whether the design is custom or a template, who writes the content and what support is included. A clear brief listing pages, features and examples you like gets you quotes you can compare like for like. For reference, our production-ready business websites are {price:website} plus GST (December 2026), and single-page or 2–3 page sites cost much less."
+  - q: "How much does a website cost per month in India?"
+    a: "After launch, the running costs are domain renewal, hosting and any paid plugins or apps, plus maintenance for security updates and backups. Our cloud care plan, with monitoring, nightly backups, security patching and 8 hours of changes a month, is {package:cloud-devops}."
   - q: "Why do website quotes in India vary so much?"
     a: "Quotes cover very different work. A low quote may use a template, leave content and SEO to you, skip testing and exclude support, while a higher one may include custom design, copywriting, speed and SEO work, and maintenance. Compare the scope line by line."
   - q: "What yearly costs come with a website?"
@@ -25,7 +28,7 @@ related: [web-development, seo-services]
 
 “How much for a website?” is the first question almost every business asks us, and the honest answer is: it depends on what you mean by a website. A five-page site for a clinic, an online store with 500 products and a customer portal with logins are all “websites”, and they are different projects.
 
-This guide explains what actually drives the price in India, the costs that come every year after launch, and how to get quotes you can compare. We do not publish a price list, because two projects with the same page count can need very different work. What we can do is show you exactly where the money goes.
+Our own prices, as of December 2026: a production-ready business website is {price:website} plus 18% GST, a single-page or 2–3 page site costs much less, and an online store is {price:store}. The rest of this guide explains what actually drives the price in India, the costs that come every year after launch, and how to get quotes you can compare, ours included.
 
 ## Why are website quotes in India so different?
 
@@ -77,7 +80,7 @@ A website is not a one-time purchase. Plan for:
 - **Hosting**, monthly or yearly, depending on traffic and the type of site.
 - **SSL certificate**, often free with modern hosting.
 - **Paid themes, plugins or apps**, many of which are yearly licences.
-- **Maintenance**: security updates, backups, uptime monitoring and fixes.
+- **Maintenance**: security updates, backups, uptime monitoring and fixes. Ours is a monthly plan, {package:cloud-devops}, for one site.
 - **Payment gateway fees** on each transaction for online stores.
 - **Marketing**: SEO, ads and content to bring visitors to the site.
 
@@ -103,4 +106,4 @@ Then ask each one the same questions: what exactly is included, who owns the dom
 
 ## How we price at Urobins
 
-We start with a short discovery call, then send a written proposal with a fixed scope for the first phase and a timeline, rather than an open-ended hourly estimate. You own the domain, the code and the cloud accounts from day one. If you have a project in mind, [tell us about it](/contact/) and we reply within one business day.
+Every price is for a defined scope, plus 18% GST: business websites {price:website} and online stores {price:store}. Our [website cost calculator](/estimate/) gives your range in about two minutes without asking for your details, and after a short call we send a written proposal with a fixed scope, price and timeline for the first phase. You own the domain, the code and the cloud accounts from day one. If you have a project in mind, [tell us about it](/contact/): a person replies within 45 minutes in business hours.

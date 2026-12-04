@@ -1,0 +1,114 @@
+---
+// /hinglish/contact/, /bn/contact/, /pa/contact/: every way to reach the team, in that language. The
+// detailed inquiry form (Web3Forms, hCaptcha, its validation messages) stays on the English /contact/,
+// which this page links to; WhatsApp, a call and email work in any language.
+import { SITE } from '../../../content/site.mjs';
+import PageShell from '../PageShell.astro';
+import Glass from '../Glass.astro';
+import Arrow from '../Arrow.astro';
+import { wa, tel, mailto, lines, officeLine, booking } from '../../lib/text.mjs';
+import { pageLd, faqNode } from '../../lib/schema.mjs';
+import { lastmodOf } from '../../lib/pages.mjs';
+import { t, pagesOf, prefixed, LOCALES, type Locale } from '../../i18n/ui';
+
+interface Props { locale: Exclude<Locale, 'en'> }
+const { locale } = Astro.props;
+const C = pagesOf(locale).contact;
+const U = t(locale).ui;
+const path = prefixed(locale, '/contact/');
+const head = {
+  title: C.title,
+  description: C.description,
+  path,
+  ogImage: '/assets/og/home.jpg',
+  ogAlt: C.title,
+  jsonld: pageLd({ path, title: C.title, description: C.description, crumb: C.eyebrow, date: await lastmodOf(path), type: 'ContactPage', lang: LOCALES[locale].htmlLang, extra: [faqNode(C.faq.items)] }),
+};
+const ways = [
+  [C.ways.whatsapp, wa(C.waText), true, 'whatsapp_click'],
+  [C.ways.book, booking(), true, 'discovery_call_click'],
+  [C.ways.call, tel, false, 'cta_click'],
+  [C.ways.email, mailto('Project inquiry'), false, 'cta_click'],
+] as const;
+---
+<PageShell head={head} bodyClass="page" waText={C.waText} locale={locale} footer={{ ctaHtml: C.cta, waText: C.waText, current: '/contact/' }}>
+
+    <section class="page-hero" aria-labelledby="page-title">
+      <Glass />
+      <div class="page-hero__in">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href={prefixed(locale, '/')}>{U.crumbHome}</a></li>
+            <li aria-current="page">{C.eyebrow}</li>
+          </ol>
+        </nav>
+        <p class="eyebrow page-hero__eyebrow">{C.eyebrow}</p>
+        <h1 class="page-hero__title" id="page-title" set:html={lines(C.h1Html)} />
+        <div class="page-hero__foot">
+          <p class="page-hero__lede">{C.lede}</p>
+          <div class="page-hero__actions">
+            <a class="pill pill--brand pill--lg" href={wa(C.waText)} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-label={`contact_hero_whatsapp_${locale}`}>{C.ways.whatsapp[0]} <Arrow /></a>
+            <a class="pill pill--glass pill--lg" href={booking()} target="_blank" rel="noopener" data-track="discovery_call_click" data-track-label={`contact_hero_book_${locale}`}>{U.bookCall}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sp-sec start" aria-labelledby="ways-title">
+      <div class="section__head" data-rv>
+        <p class="eyebrow">{C.ways.eyebrow}</p>
+        <h2 class="section__title" id="ways-title" set:html={lines(C.ways.titleHtml)} />
+      </div>
+      <ul class="start__grid start__grid--4">
+        {ways.map(([[name, text], href, ext, track], i) => (
+          <li class="start__card" data-rv style={`--i:${i}`}>
+            <p class="start__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+            <h3 class="start__name">{name}</h3>
+            <p class="start__text">{text}</p>
+            <div class="start__links"><a class={`pill ${i ? 'pill--glass' : 'pill--brand'}`} href={href} {...(ext ? { target: '_blank', rel: 'noopener' } : {})} data-track={track}>{href.startsWith('tel:') ? SITE.phone : href.startsWith('mailto:') ? SITE.email : name} <Arrow /></a></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="brief-title">
+      <div class="facts" data-rv>
+        <div class="facts__head">
+          <p class="eyebrow">{C.brief.eyebrow}</p>
+          <h2 class="facts__title" id="brief-title" set:html={lines(C.brief.titleHtml)} />
+          <p class="facts__lede"><a href="/contact/#inquiry" lang="en" hreflang="en">{C.brief.form} <Arrow /></a></p>
+        </div>
+        <dl class="glance__list co">
+          {C.brief.items.map((x, i) => <div><dt>{String(i + 1).padStart(2, '0')}</dt><dd>{x}</dd></div>)}
+          <div><dt>{C.hours.title}</dt><dd>{C.hours.text}</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sp-sec" aria-labelledby="offices-title">
+      <div class="facts" data-rv>
+        <div class="facts__head">
+          <p class="eyebrow">{C.offices.eyebrow}</p>
+          <h2 class="facts__title" id="offices-title" set:html={lines(C.offices.titleHtml)} />
+          <p class="facts__lede">{C.offices.visit}</p>
+        </div>
+        <dl class="glance__list co">
+          {SITE.offices.map((o: any) => <div><dt>{o.kind === 'head' ? C.offices.head : C.offices.regional}</dt><dd><address lang="en">{officeLine(o)}</address></dd></div>)}
+          <div><dt>{U.footer.phone}</dt><dd><a href={tel}>{SITE.phone}</a></dd></div>
+          <div><dt>{U.footer.general}</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
+          <div><dt>{U.footer.support}</dt><dd><a href={`mailto:${SITE.support}`}>{SITE.support}</a></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sp-sec qa" id="faq" aria-labelledby="faq-title">
+      <div class="qa__head" data-rv>
+        <p class="eyebrow">{C.faq.eyebrow}</p>
+        <h2 class="section__title" id="faq-title" set:html={lines(C.faq.titleHtml)} />
+      </div>
+      <div class="faq qa__list" data-rv>
+        {C.faq.items.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </section>
+
+</PageShell>
