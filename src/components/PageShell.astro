@@ -8,6 +8,7 @@ import Symbols from './Symbols.astro';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import BookCall from './BookCall.astro';
+import UrobinsAnalytics from '@urobins/analytics/astro';
 import { LOCALES, splitPath, isIndexable, alternates, switcherLinks, type Locale } from '../i18n/ui';
 import '../styles/style.css';
 import '../styles/page.css';
@@ -49,6 +50,11 @@ const langLinks = switcherLinks(locale, enPath);
 <SiteFooter {...footer} bookKind={bookKind} locale={locale} langLinks={langLinks} />
 
 <BookCall kind={bookKind} locale={locale} />
+
+{/* Urobins Desk Site Intelligence (first-party, bundled with the page's own script): urobins.com only, and
+   cookieless until the visitor's consent is known (analytics.js passes the choice on). Contact-form emails
+   link the visitor to the CRM lead. PUBLIC_UROBINS_ANALYTICS_KEY empty = off */}
+<UrobinsAnalytics publicKey={import.meta.env.PUBLIC_UROBINS_ANALYTICS_KEY} apiUrl={import.meta.env.PUBLIC_UROBINS_API_URL} hosts={['urobins.com']} requireConsent captureEmails />
 
   <script>
     import '../scripts/page.js';

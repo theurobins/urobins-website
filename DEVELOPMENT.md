@@ -24,7 +24,13 @@ npm run check      # after a build: fails on a broken internal link or a sitemap
 
 Public settings live in `.env` (Astro hands `PUBLIC_*` values to the browser, so nothing secret belongs
 there): `PUBLIC_WEB3FORMS_KEY` and `PUBLIC_FORM_ENDPOINT` for the contact form, `PUBLIC_GA_ID` (GA4) and
-`PUBLIC_META_PIXEL_ID` for analytics. Leave a value empty to switch that feature off.
+`PUBLIC_META_PIXEL_ID` for analytics, `PUBLIC_UROBINS_ANALYTICS_KEY` and `PUBLIC_UROBINS_API_URL` for Urobins
+Desk Site Intelligence. Leave a value empty to switch that feature off.
+
+Site Intelligence uses `@urobins/analytics`, installed from `vendor/urobins-analytics-<version>.tgz` (built
+in the Desk repo: `pnpm --filter @urobins/analytics build && pnpm --filter @urobins/analytics pack`). To
+update it, replace the tarball and `npm install ./vendor/<new file>`; once the package is on npm, depend on
+the registry version instead.
 
 ## Structure
 
@@ -61,7 +67,7 @@ there): `PUBLIC_WEB3FORMS_KEY` and `PUBLIC_FORM_ENDPOINT` for the contact form, 
 | `src/scripts/home-glass.js`, `hero-gl.js` | The hero's ribbed glass in the brand blue (`new HeroGL(canvas, { blue: true })`): it fades in over the CSS glass as the ribs come into focus, then the light drifts; it renders only while on screen and the tab is visible, at 30 fps once settled. `gpu.js` keeps it off software renderers (headless Chrome, PageSpeed), where the CSS glass stays; `funnel.js` only supplies `BAR_COUNT`. Never with reduced motion |
 | `src/scripts/calculator.js`, `src/lib/calc.mjs` | The /lead-calculator/ page: fields and maths shared by the build (the example's results print without JavaScript) and the browser; numbers kept on the visitor's device only |
 | `src/scripts/capabilities.js` | The home page's five stage cards, each with a scene a founder recognises: a one-page plan checked off and stamped (Validate); an online store taking a UPI order (Build); a pull request deploying and a sale-day spike absorbed by auto-scaling (Launch); a business climbing to #1 for a "near me" search (Grow, badged "Sample view"); an Instagram lead answered on WhatsApp and won (Convert). Placeholder brands only. Loops only run while on screen. Phones get a numbered accordion instead |
-| `src/scripts/analytics.js` | GA4 and the Meta Pixel (`PUBLIC_GA_ID`, `PUBLIC_META_PIXEL_ID`), only on urobins.com, loaded after the first interaction or a few idle seconds so they never touch the first paint. Click events by delegation: `data-track="<event>"` on any link or button, plus every WhatsApp (`whatsapp_click`) and Cal.com (`discovery_call_click`) link; `track()` sends `estimate_completed` and `contact_form_submit` |
+| `src/scripts/analytics.js` | GA4 and the Meta Pixel (`PUBLIC_GA_ID`, `PUBLIC_META_PIXEL_ID`), only on urobins.com, loaded after the first interaction or a few idle seconds so they never touch the first paint. Click events by delegation: `data-track="<event>"` on any link or button, plus every WhatsApp (`whatsapp_click`) and Cal.com (`discovery_call_click`) link; `track()` sends `estimate_completed` and `contact_form_submit`. Urobins Desk Site Intelligence (`<UrobinsAnalytics>` in PageShell) records clicks and forms itself; `track()` also passes events to it, and the consent choice is passed on |
 | Theme | One theme: light (owner, 3 Dec 2026). `PageShell.astro` sets `data-theme="light"` on `<html>`; the dark tokens in `style.css` remain only for the product scenes and mockups, which read as screenshots. The lamp and the theme switch were removed |
 | `src/scripts/inquiry.js` | The /contact/ form: posts to Web3Forms with `fetch` and shows the result inline, with hCaptcha loaded only once the visitor starts on the form; "Send via WhatsApp instead" and "Open in email" draft the same brief without a captcha. Fills in a brief handed over by the estimator |
 | `src/scripts/estimate.js` | The /estimate/ wizard, kept short: what you need, how big, then the timeline and price straight away (no form before the price, plan 0.2). One "Email me this quote" button opens a `<dialog>`: email to send it to, name/phone/business optional, separate unticked boxes for a WhatsApp copy and one call; the lead goes to Urobins Desk with the notice version and the time agreed, the Web3Forms inbox as a backup. An AI-built app or "something else" skips the size step and gets a free quote. Picks resume on return (localStorage, never contact details) |

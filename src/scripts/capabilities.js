@@ -181,7 +181,8 @@ function buildIndex(section, cards) {
     const tag = card.querySelector('.tag'), title = card.querySelector('.cap__title'), text = card.querySelector('.cap__text');
     const more = card.querySelector('.cap__more');
     const ic = tag ? tag.querySelector('.tag__ic').outerHTML : '';
-    const kind = tag ? tag.textContent.trim() : '';
+    // the row's number column already shows "01": the label keeps only the stage name
+    const kind = tag ? tag.textContent.trim().replace(/^\d+\s*·\s*/, '') : '';
     const n = String(i + 1).padStart(2, '0');
     const visual = card.querySelector('.cap__visual');
     tag && tag.remove();
