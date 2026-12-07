@@ -4,7 +4,8 @@
 // "Email me this quote", opens a dialog: email to send it to, name/phone/business optional, separate
 // unticked boxes for a WhatsApp copy and one call, and the privacy notice whose version and time are filed
 // with the lead in Urobins Desk (PUBLIC_LEADS_ENDPOINT). Worked by src/scripts/estimate.js; numbers in
-// content/estimate.mjs. Without JavaScript, a price table and the contact links.
+// content/estimate.mjs. Without JavaScript, a price table and the contact links. data-ub-no-capture: the
+// lead already reaches Desk this way, so Site Intelligence must not file the email as a second lead.
 import { SITE, ESTIMATE_PAGE, ESTIMATE_NOTICE } from '../../../content/site.mjs';
 import { PRODUCTS, SCOPES, MIN_DAYS, MAX_DAYS, EXCLUSIONS, PRICE_REASONS, QUOTE_NOTE, estimateFor } from '../../../content/estimate.mjs';
 import PageShell from '../../components/PageShell.astro';
@@ -52,7 +53,7 @@ const LABEL = 'A planning range before GST. Your fixed price follows a free call
     {/* with JavaScript, only step 1 shows from the first paint (no layout shift when the wizard starts) */}
     <script is:inline>document.documentElement.classList.add('est-js')</script>
     <section class="sp-sec" aria-label="Estimator">
-      <form class="est" id="est" data-mail={SITE.email} data-leads={leadsEndpoint} data-endpoint={formEndpoint} data-key={formKey} novalidate>
+      <form class="est" id="est" data-ub-no-capture data-mail={SITE.email} data-leads={leadsEndpoint} data-endpoint={formEndpoint} data-key={formKey} novalidate>
         <ol class="est__progress" aria-hidden="true">
           <li class="is-on">What you need</li><li>Size</li><li>Your estimate</li>
         </ol>

@@ -13,6 +13,13 @@
 // Events, by delegation: any link or button with data-track="<event>" (and an optional
 // data-track-label), plus every WhatsApp link (whatsapp_click) and Cal.com link (discovery_call_click)
 // even without the attribute. Scripts call track() for estimate_completed and contact_form_submit.
+//
+// Urobins Desk Site Intelligence (<UrobinsAnalytics> in PageShell) sees the same events first-party:
+// it records data-track clicks, outbound links and forms by itself, and track() passes on the events
+// scripts raise. It counts visitors cookieless until the consent choice is known: outside the banner
+// regions that is "granted" from the start (as for GA), inside them the visitor's own choice.
+import { setConsent as consentUrobins, track as trackUrobins } from '@urobins/analytics';
+
 const GA = import.meta.env.PUBLIC_GA_ID || '';
 const PIXEL = import.meta.env.PUBLIC_META_PIXEL_ID || '';
 const LIVE = /^(www\.)?urobins\.com$/.test(location.hostname);
@@ -29,6 +36,12 @@ const NEEDS_OPT_IN = /^Europe\//.test(tz) || /^Atlantic\/(Canary|Madeira|Azores|
 const PIXEL_STANDARD = { contact_form_submit: 'Lead', estimate_unlocked: 'Lead', discovery_call_click: 'Schedule', whatsapp_click: 'Contact' };
 
 export function track(name, params = {}) {
+  trackUrobins(name, params);
+  send(name, params);
+}
+
+// GA4 and the Pixel only (clicks: Urobins Desk analytics records those itself)
+function send(name, params = {}) {
   if (!ON) return;
   const data = { page_path: location.pathname, ...params };
   if (GA && window.gtag) window.gtag('event', name, data);
@@ -56,6 +69,7 @@ function loadTags() {
 // the consent banner, built only when it is needed (so the HTML stays lean for everyone else)
 function setConsent(value) {
   try { localStorage.setItem(CONSENT_KEY, value); } catch (e) { /* storage blocked: asked again next visit */ }
+  consentUrobins(value === 'granted');
   if (window.gtag) window.gtag('consent', 'update', { analytics_storage: value });
 }
 function showBanner(focus) {
@@ -87,7 +101,7 @@ export function initAnalytics() {
       || (/^https:\/\/wa\.me\//.test(href) ? 'whatsapp_click' : '')
       || (/^https:\/\/cal\.com\//.test(href) ? 'discovery_call_click' : '');
     if (!name) return;
-    track(name, { label: el.dataset.trackLabel || el.textContent.replace(/\s+/g, ' ').trim().slice(0, 80) });
+    send(name, { label: el.dataset.trackLabel || el.textContent.replace(/\s+/g, ' ').trim().slice(0, 80) });
   }, { capture: true });
 
   // "Cookie settings" links (every footer) reopen the choice, wherever the visitor is
@@ -98,8 +112,11 @@ export function initAnalytics() {
     showBanner(true);
   });
 
-  if (!ON) return;
   const choice = stored();
+  if (choice === 'granted' || (!choice && !NEEDS_OPT_IN)) consentUrobins(true);
+  else if (choice === 'denied') consentUrobins(false);
+
+  if (!ON) return;
   // queues first, so events tracked before the scripts arrive are sent once they do
   if (GA) {
     window.dataLayer = window.dataLayer || [];
